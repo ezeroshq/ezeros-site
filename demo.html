@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EzerOS Demo Church Staff Hub</title>
+<!-- EzerOS phone launcher: add this page to the home screen and it opens the church's hub like an app.
+     Made by tools/make_launcher.py; one page per church, published with the EzerOS site. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Demo Hub">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#3B82C4">
+<link rel="manifest" href="demo.webmanifest">
+<link rel="apple-touch-icon" href="demo-icon-180.png">
+<link rel="icon" type="image/png" href="demo-icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f4;font-family:"Open Sans",Arial,sans-serif;color:#2f3133;min-height:100vh}
+.w{max-width:460px;margin:0 auto;padding:36px 20px 40px;text-align:center}
+.ic{width:96px;height:96px;border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.12);display:block;margin:0 auto 18px}
+h1{font-family:Oswald,sans-serif;text-transform:uppercase;font-size:28px;margin:0 0 6px}p{color:#6b6e71;margin:0 0 18px;line-height:1.5}
+.open{display:block;background:#3B82C4;color:#fff;text-decoration:none;font-weight:700;font-size:17px;border-radius:14px;padding:15px;margin:0 0 22px}
+.how{background:#fff;border:1px solid #e2e2e0;border-radius:18px;padding:18px;text-align:left}.how h2{font-size:16px;margin:0 0 10px}
+.how ol{margin:0;padding-left:20px;line-height:1.7}.how b{color:#2f3133}.tab{display:flex;gap:6px;margin-bottom:12px}.tab button{flex:1;border:1px solid #e2e2e0;background:#fff;border-radius:10px;padding:8px;font:inherit;font-weight:700;cursor:pointer}
+.tab button.on{background:#2f3133;color:#fff;border-color:#2f3133}.pw{margin-top:22px;font-size:12px;color:#8a8d90}.pw b{color:#2f3133}.pw span{color:#3b82c4}
+</style>
+</head>
+<body>
+<div class="w">
+  <img class="ic" src="demo-icon-192.png" alt="">
+  <h1>EzerOS Demo Church Staff Hub</h1>
+  <p>Put the hub on your phone’s home screen. It opens like an app, signed in with your church Google account.</p>
+  <a class="open" id="open" href="https://script.google.com/a/macros/haverics.com/s/AKfycbzr61NTmbxcRusW6jptpK-D102KlqWPL2y5wXm-jGHS63-X7PXyKULVHYXSYai-JnT6/exec">Open the Staff Hub</a>
+  <div class="how">
+    <div class="tab"><button type="button" data-t="ios">iPhone</button><button type="button" data-t="and">Android</button></div>
+    <div id="ios"><h2>Add it to your iPhone</h2><ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol></div>
+    <div id="and"><h2>Add it to your Android phone</h2><ol><li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu.</li><li>Tap <b>Add to Home screen</b> (or <b>Install app</b>), then <b>Add</b>.</li></ol></div>
+  </div>
+  <div class="pw">Powered by <b>Ezer<span>OS</span></b></div>
+</div>
+<script>
+var HUB = "https://script.google.com/a/macros/haverics.com/s/AKfycbzr61NTmbxcRusW6jptpK-D102KlqWPL2y5wXm-jGHS63-X7PXyKULVHYXSYai-JnT6/exec";
+// Opened from the home screen icon: go straight to the hub.
+if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) location.replace(HUB);
+var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+function show(t) { document.getElementById('ios').style.display = t === 'ios' ? '' : 'none'; document.getElementById('and').style.display = t === 'and' ? '' : 'none';
+  [].forEach.call(document.querySelectorAll('.tab button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); }); }
+[].forEach.call(document.querySelectorAll('.tab button'), function (b) { b.onclick = function () { show(b.getAttribute('data-t')); }; });
+show(ios || !/Android/i.test(navigator.userAgent) ? 'ios' : 'and');
+</script>
+</body>
+</html>

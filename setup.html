@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EzerOS · Church setup</title>
+<meta name="description" content="Tell us about your church so we can set up your EzerOS staff hub.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, welcoming, a careful intake form a church office trusts.
+   IDEA: a church office's onboarding packet, one page at a time, with a running checklist.
+   PICTURE: the step rail (packet tabs) and the live staff roster with role pills.
+   COLOUR and TYPE: EzerOS ink #1D2B36 ground for the rail, sky #3B82C4 accent, light #EEF3F7 fields; Plus Jakarta Sans headings, Open Sans body.
+   LAYOUT: rail left, one step card right; stacks under 860px with the rail as a scrolling strip. */
+:root{--ink:#1d2b36;--sky:#3b82c4;--btn:#2a6db0;--mid:#7f95a6;--light:#eef3f7;--line:#dce4eb;--bg:#f7fafc;--warn:#b4432f;--ok:#2f8a5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Open Sans",Arial,sans-serif}
+h1,h2,h3{font-family:"Plus Jakarta Sans",sans-serif;font-weight:800;letter-spacing:-.015em;margin:0;line-height:1.1}
+a{color:var(--btn)}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#fff;border-bottom:1px solid var(--line)}
+.hd{max-width:1240px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:800 22px "Plus Jakarta Sans",sans-serif;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.saved{margin-left:auto;font-size:13px;color:var(--mid)}
+</style>
+<header><div class="hd">
+<a class="brand" href="index.html"><img src="logo.svg" alt="EzerOS" width="94" height="48" style="display:block;height:48px;width:auto"></a>
+<span style="color:var(--mid);font-weight:600">Church setup</span>
+<span class="saved" id="saved" aria-live="polite"></span>
+</div></header>
+
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:28px 24px 64px;display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.rail{flex:0 0 268px;background:var(--ink);color:#fff;border-radius:20px;padding:22px 18px;position:sticky;top:20px}
+.rail h2{font-size:19px;color:#fff;margin:0 6px 4px}
+.rail p{font-size:13px;color:#b9c8d4;margin:0 6px 16px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.steps button{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;color:#c9d6e0;text-align:left;padding:10px;border-radius:12px;cursor:pointer;min-height:44px}
+.steps button:hover{background:rgba(255,255,255,.07)}
+.steps button[aria-current=step]{background:rgba(255,255,255,.12);color:#fff;font-weight:700}
+.steps .n{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #5d7384;display:grid;place-items:center;font:700 13px "Plus Jakarta Sans",sans-serif}
+.steps .done .n{background:var(--sky);border-color:var(--sky);color:#fff}
+.steps button[aria-current=step] .n{border-color:#6aa9e0;color:#6aa9e0}
+.steps .off{display:none}
+.meter{height:6px;border-radius:4px;background:rgba(255,255,255,.14);margin:18px 6px 6px}
+.meter i{display:block;height:6px;border-radius:4px;background:#6aa9e0;width:0;transition:width .3s}
+.meterl{font-size:12px;color:#9fb2c1;margin:0 6px}
+.main{flex:1 1 640px}
+@media(max-width:860px){.rail{flex:1 1 100%;position:static;padding:14px}.rail p,.meter,.meterl{display:none}.steps{flex-direction:row;overflow-x:auto;gap:6px}.steps li{flex:none}.steps button{width:auto;padding:8px 10px}.steps .t{white-space:nowrap}}
+</style>
+<div class="wrap">
+<nav class="rail" aria-label="Setup steps">
+<h2>Your setup packet</h2>
+<p>About 20–30 minutes. Your answers save in this browser, so you can stop and come back.</p>
+<ol class="steps" id="steps"></ol>
+<div class="meter"><i id="meter"></i></div><div class="meterl" id="meterl"></div>
+</nav>
+
+<style>
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,34px);margin-bottom:18px}
+.card h1{font-size:clamp(28px,3.4vw,40px);margin-bottom:8px}
+.lead{color:#4c6273;max-width:68ch;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
+.f{display:flex;flex-direction:column;gap:6px}
+.f.full{grid-column:1/-1}
+label.l{font-weight:700;font-size:14px}
+.req::after{content:" *";color:var(--warn)}
+.hint{font-size:13px;color:var(--mid)}
+input[type=text],input[type=email],input[type=number],input[type=url],input[type=date],select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid #c9d5df;border-radius:12px;background:var(--light);font-size:16px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #9cc7ee;outline-offset:1px;border-color:var(--sky);background:#fff}
+input.bad{border-color:var(--warn);background:#fff6f4}
+.err{color:var(--warn);font-size:13px;min-height:0}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:6px}
+.b{min-height:44px;padding:11px 20px;border-radius:12px;border:0;background:var(--btn);color:#fff;font-weight:700;cursor:pointer}
+.b:hover{background:#1d4f80}
+.b.g{background:#fff;color:var(--ink);border:1px solid #c9d5df}
+.b.g:hover{background:var(--light)}
+.b.s{min-height:40px;padding:8px 14px;font-size:14px}
+.b:disabled{opacity:.55;cursor:default}
+.x{background:none;border:0;color:var(--mid);cursor:pointer;min-width:44px;min-height:44px;border-radius:10px;font-size:20px}
+.x:hover{background:var(--light);color:var(--warn)}
+</style>
+<main class="main" id="main" tabindex="-1"></main>
+</div>
+
+<style>
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.feat{grid-template-columns:minmax(0,1fr)}}
+.tog{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;background:#fff}
+.tog:has(input:checked){border-color:var(--sky);background:#f3f8fd}
+.tog input{width:22px;height:22px;margin-top:2px;accent-color:var(--btn);flex:none}
+.tog b{display:block}.tog span{font-size:13.5px;color:#4c6273}
+.person{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;background:#fff}
+.ph{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--light);display:grid;place-items:center;font:800 14px "Plus Jakarta Sans",sans-serif;color:var(--btn)}
+.ph b{flex:1;font-family:"Plus Jakarta Sans",sans-serif;font-size:16px}
+.p3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
+@media(max-width:700px){.p3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.p3{grid-template-columns:minmax(0,1fr)}}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:20px;border:1px solid #c9d5df;background:#fff;font-size:13.5px;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff}
+.more{margin-top:10px;font-size:14px}
+.more summary{color:var(--btn);font-weight:700;min-height:36px;display:flex;align-items:center}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{text-align:left;font-size:12.5px;color:var(--mid);font-weight:700;padding:6px 6px}
+table.t td{padding:5px 6px;vertical-align:middle}
+table.t input,table.t select{min-height:40px;padding:6px 8px;font-size:15px}
+.scroll{overflow-x:auto}
+.tick{width:22px;height:22px;accent-color:var(--btn)}
+.note{background:var(--light);border-radius:14px;padding:14px 16px;font-size:14px;color:#33495a}
+.drop{border:2px dashed #b8c9d7;border-radius:16px;padding:22px;text-align:center;background:#fbfdff}
+.drop.on{border-color:var(--sky);background:#f3f8fd}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 18px}
+@media(max-width:700px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sum div{background:var(--light);border-radius:14px;padding:14px}
+.sum b{display:block;font:800 clamp(24px,3vw,32px) "Plus Jakarta Sans",sans-serif;color:var(--btn)}
+.sum span{font-size:13px;color:#4c6273}
+.probs{margin:0;padding-left:20px}.probs li{margin:4px 0}
+.okmsg{color:var(--ok);font-weight:700}
+.done{text-align:center;padding:40px 10px}
+.done svg{margin:0 auto 14px;display:block}
+</style>
+
+<script>
+{
+// Where submissions go: the EzerOS Setup Intake web app (Apps Script). Set when it is deployed.
+const INTAKE_URL = 'https://script.google.com/macros/s/AKfycbzXgID99l1osM9812I4SDW-D-ZZmTtPa2uE8G-uSi1O6y95fMSFOkBBfpzvh4zizogy/exec';
+const KEY = 'ezeros_setup_v1';
+
+const ROLES = [['admins','Hub admin','Runs the hub. The first admin is the owner.'],['finance_approvers','Approves reimbursements','Approves and pays reimbursements, handles card receipts.'],
+  ['pto_team_viewers','Sees team time off','Sees everyone’s time-off balances.'],['hours_admins','Sees hourly hours','Sees every hourly worker’s hours.'],
+  ['corrections','Fixes time off & hours','Corrects time off and clock entries. Changes are logged.'],['handbook_admins','Handbook admin','Sees who signed the handbook, sends reminders.'],
+  ['budget_admins','Budget admin','Uploads statements and sees every budget.'],['board_admins','Board page admin','Manages the board page.'],['board_members','Board member','Can open the board page.']];
+const FEATURES = [['pto','Time off','Balances by type, requests and approvals, a shared Staff Out calendar.',true],
+  ['handbook','Handbook sign-off','Staff read and sign each new handbook version.',true],
+  ['reimbursements','Reimbursements & mileage','Staff submit purchases and trips; approvers approve and mark paid.',true],
+  ['corrections','Corrections','Admins fix time off and hours, with a log of every change.',true],
+  ['birthdays','Birthdays','A birthday banner and team birthday cards.',true],
+  ['time_clock','Time clock','Clock in and out for hourly staff, weekly hours to supervisors.',false],
+  ['card_receipts','Church card receipts','Weekly check for missing receipts, reminders, final notice on the 3rd.',false],
+  ['strikes','Card three-strike policy','Late receipts can earn strikes; approvers decide each one.',false],
+  ['budget','Budgets','Ministry budgets with monthly actuals from QuickBooks.',false],
+  ['board','Board of Directors page','Finances, time off, documents and approvals for the board.',false],
+  ['weekly_digest','Monday staff email','One short email each Monday: who’s out, birthdays, your time off, anything waiting on you.',true],
+  ['approvals','Approve from email','Time-off and reimbursement emails have Approve and Decline buttons.',true],
+  ['onboarding','New-staff checklist','New staff get a first-weeks checklist; supervisors see their progress.',true],
+  ['ask_handbook','Ask the handbook','Staff ask policy questions and get answers from your handbook.',true],
+  ['monthly_theme','Monthly colors','A new accent color each month.',false]];
+const TZ = [['America/New_York','Eastern'],['America/Chicago','Central'],['America/Denver','Mountain'],['America/Phoenix','Arizona'],['America/Los_Angeles','Pacific'],['America/Anchorage','Alaska'],['Pacific/Honolulu','Hawaii']];
+const TYPES0 = [{name:'Vacation',kind:'yearly',days:10,counts:'weekdays',paid:true,carryover:0,applies:'all'},{name:'Sick',kind:'yearly',days:5,counts:'weekdays',paid:true,carryover:0,applies:'all'},
+  {name:'Sundays off',kind:'yearly',days:4,counts:'sundays',paid:true,carryover:0,applies:'all'},{name:'Professional leave',kind:'yearly',days:5,counts:'weekdays',paid:true,carryover:0,applies:'salaried'},
+  {name:'Bereavement',kind:'per_event',days:3,counts:'weekdays',paid:true,carryover:0,applies:'all'}];
+
+const blank = () => ({ step: 0, church: { timezone: 'America/New_York', first_year: String(new Date().getMonth() >= 9 ? new Date().getFullYear() + 1 : new Date().getFullYear()), handbook_version: '1' },
+  features: Object.fromEntries(FEATURES.map(f => [f[0], f[3]])), staff: [newPerson(), newPerson()], timeoff: TYPES0.map(t => Object.assign({}, t)), timeoff_people: [],
+  board: [], budgetText: '', access: [], handbookName: '', logoName: '', tools: blankTools() });
+const PLATFORMS = [['monday','monday.com'],['slack','Slack'],['planning_center','Planning Center'],['asana','Asana'],['clickup','ClickUp'],['trello','Trello'],['teams','Microsoft Teams'],['google_chat','Google Chat']];
+const THERMO_BRANDS = [['','Choose…'],['sensi','Sensi (Emerson / Copeland)'],['ecobee','ecobee'],['nest','Google Nest'],['honeywell','Honeywell / Resideo'],['mysa','Mysa'],['other','Other'],['unsure','Not sure']];
+function blankTools() { return { platforms: {}, other_platforms: '', calendar_feed: '', monday_url: '', comms_url: '', facilities_url: '', instagram: '', facebook: '', banner_from_instagram: true, ig_connect: 'build',
+  thermo_smart: 'unsure', thermo_brand: '', thermo_count: '', thermo_rooms: '', home_assistant: 'no' }; }
+function newPerson() { return { name: '', email: '', title: '', pay: 'salaried', supervisor: '', hours_min: '', hours_max: '', birthday: '', birth_year: '', ft_since: '', card_name: '', card_last4: '', roles: [] }; }
+
+let S; try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; }
+if (!S || !S.church) S = blank();
+if (!S.tools) S.tools = blankTools();
+if (!S.tools.platforms) S.tools.platforms = {};
+let HB = null;   // handbook file chosen this session { name, type, data }
+let LOGO = null; // logo file chosen this session { name, type, data, url }
+let saveT = null;
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); el('saved').textContent = 'Saved in this browser · ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); } catch (e) { el('saved').textContent = 'Can’t save in this browser. Finish in one sitting.'; } }, 250); }
+
+const el = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const isUrl = v => /^(https?|webcal):\/\/\S+\.\S+/i.test(String(v || '').trim());
+const isEmail = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v || '').trim());
+const domain = () => String(S.church.church_domain || '').trim().replace(/^@/, '').toLowerCase();
+const initials = n => String(n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() || '?';
+
+const STEPS = [
+  { id: 'church', t: 'Your church', draw: drawChurch, ok: () => ['church_name', 'church_short_name', 'church_domain', 'sender_name', 'contact_name', 'contact_email', 'workspace_admin'].every(k => String(S.church[k] || '').trim()) },
+  { id: 'features', t: 'Features', draw: drawFeatures, ok: () => Object.values(S.features).some(Boolean) },
+  { id: 'tools', t: 'Tools & building', draw: drawTools, ok: () => ['comms_url', 'facilities_url', 'monday_url', 'calendar_feed'].every(k => !String(S.tools[k] || '').trim() || isUrl(S.tools[k])) },
+  { id: 'staff', t: 'Staff', draw: drawStaff, ok: () => S.staff.some(p => p.name && isEmail(p.email)) && S.staff.some(p => p.roles.includes('admins')) },
+  { id: 'timeoff', t: 'Time off', draw: drawTimeoff, show: () => S.features.pto, ok: () => S.timeoff.some(t => t.name) },
+  { id: 'board', t: 'Board & budget', draw: drawBoard, show: () => S.features.board || S.features.budget, ok: () => true },
+  { id: 'handbook', t: 'Handbook', draw: drawHandbook, ok: () => !S.features.handbook || !!String(S.church.handbook_url || '').trim() || !!S.handbookName },
+  { id: 'review', t: 'Review & send', draw: drawReview, ok: () => !!S.sentId }
+];
+const visible = () => STEPS.filter(s => !s.show || s.show());
+
+function drawRail() {
+  const vs = visible(), cur = STEPS[S.step], V = S.visited || {}, done = s => s.ok() && (V[s.id] || s.id === 'review');
+  el('steps').innerHTML = vs.map((s, i) => '<li><button type="button" data-go="' + STEPS.indexOf(s) + '" class="' + (done(s) && s !== cur ? 'done' : '') + '"' + (s === cur ? ' aria-current="step"' : '') + '><span class="n">' + (done(s) && s !== cur ? '✓' : i + 1) + '</span><span class="t">' + s.t + '</span></button></li>').join('');
+  const n = vs.filter(done).length;
+  el('meter').style.width = Math.round(n / vs.length * 100) + '%';
+  el('meterl').textContent = n + ' of ' + vs.length + ' sections complete';
+}
+function go(i) { if (STEPS[i].show && !STEPS[i].show()) i = STEPS.indexOf(visible().filter(s => STEPS.indexOf(s) > i)[0] || STEPS[STEPS.length - 1]); S.visited = S.visited || {}; S.visited[STEPS[S.step].id] = 1; S.step = i; save(); render(); el('main').focus(); scrollTo({ top: 0, behavior: 'smooth' }); }
+function next() { const vs = visible(), k = vs.indexOf(STEPS[S.step]); if (k < vs.length - 1) go(STEPS.indexOf(vs[k + 1])); }
+function prev() { const vs = visible(), k = vs.indexOf(STEPS[S.step]); if (k > 0) go(STEPS.indexOf(vs[k - 1])); }
+function navBtns(nextLabel) { const vs = visible(), k = vs.indexOf(STEPS[S.step]);
+  return '<div class="nav">' + (k > 0 ? '<button class="b g" type="button" data-act="prev">← Back</button>' : '<span></span>') + (k < vs.length - 1 ? '<button class="b" type="button" data-act="next">' + (nextLabel || 'Continue →') + '</button>' : '') + '</div>'; }
+function render() { if (!visible().includes(STEPS[S.step])) S.step = 0; drawRail(); el('main').innerHTML = STEPS[S.step].draw(); wire(); }
+
+// ── field helpers ──
+function field(path, label, o) {
+  o = o || {}; const v = get(path);
+  const id = 'f_' + path.replace(/\W/g, '_');
+  let input;
+  if (o.options) input = '<select id="' + id + '" data-path="' + path + '">' + o.options.map(x => '<option value="' + esc(x[0]) + '"' + (String(v) === String(x[0]) ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('') + '</select>';
+  else input = '<input id="' + id + '" type="' + (o.type || 'text') + '" data-path="' + path + '" value="' + esc(v) + '"' + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + (o.check ? ' data-check="' + o.check + '"' : '') + (o.auto ? ' autocomplete="' + o.auto + '"' : '') + '>';
+  return '<div class="f' + (o.full ? ' full' : '') + '"><label class="l' + (o.req ? ' req' : '') + '" for="' + id + '">' + esc(label) + '</label>' + input + (o.hint ? '<span class="hint">' + o.hint + '</span>' : '') + '<span class="err" id="e_' + id + '"></span></div>';
+}
+function get(path) { return path.split('.').reduce((o, k) => (o == null ? '' : o[k]), S) ?? ''; }
+function set(path, v) { const ks = path.split('.'), last = ks.pop(); const o = ks.reduce((x, k) => x[k], S); o[last] = v; save(); }
+
+// ── 1. Church ──
+function drawChurch() {
+  return '<section class="card"><h1>Tell us about your church</h1><p class="lead">The basics we need to build your hub inside your church’s Google Workspace. Fields marked * are required.</p>' +
+    '<div class="note" style="margin-bottom:18px"><b>You won’t do any technical work.</b> Before your build, whoever manages your Google Workspace creates one account for us, <b>ezeros@' + esc(domain() || 'yourchurch.org') + '</b>, and gives it administrator rights. We build, connect and maintain everything from there, and you can remove that access at any time.</div><div class="grid">' +
+    field('church.church_name', 'Church legal name', { req: 1, ph: 'Grace Community Church', hint: 'As it appears on your nonprofit paperwork.' }) +
+    field('church.church_short_name', 'Short name', { req: 1, ph: 'Grace', hint: 'Used in emails: “Grace Staff Assistant”.' }) +
+    field('church.church_domain', 'Staff email domain', { req: 1, ph: 'gracechurch.org', hint: 'The part after @ in staff Google Workspace emails.' }) +
+    field('church.church_city', 'City', { ph: 'Raleigh', hint: 'Helps clean up merchant names on card statements.' }) +
+    field('church.timezone', 'Time zone', { req: 1, options: TZ }) +
+    field('church.sender_name', 'How staff emails are signed', { req: 1, ph: 'Pastor Sam', hint: 'Reminder and welcome emails use this.' }) +
+    field('church.contact_name', 'Main contact name', { req: 1, auto: 'name', hint: 'Who we work with during setup.' }) +
+    field('church.contact_email', 'Main contact email', { req: 1, type: 'email', check: 'email', auto: 'email' }) +
+    field('church.workspace_admin', 'Who manages your Google Workspace?', { req: 1, type: 'email', check: 'email', hint: 'Their email. They’ll create the EzerOS account below.' }) +
+    field('church.alerts_to', 'Who should we email if something stops working?', { type: 'email', check: 'email', hint: 'Usually your hub admin. Leave blank to use the main contact.' }) +
+    field('church.first_year', 'First year on the hub', { req: 1, type: 'number', hint: 'The year your time-off balances start.' }) +
+    field('church.accent_color', 'Accent color (optional)', { ph: '#3B82C4', hint: 'A hex color from your church’s brand. Leave blank for the standard look.' }) +
+    '<div class="f full"><span class="l">Church logo (optional)</span><div class="drop" id="logodrop" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">' +
+    (LOGO ? '<img src="' + LOGO.url + '" alt="Your logo" style="max-height:56px;max-width:200px;object-fit:contain;background:#fff;border-radius:6px;padding:4px">' : '') +
+    '<div><p style="margin:0 0 10px">' + (LOGO ? '<b>' + esc(LOGO.name) + '</b> is ready to send.' : S.logoName ? 'You chose <b>' + esc(S.logoName) + '</b> earlier. Choose it again to include it.' : 'Shown at the top of staff reminder emails. PNG works best, up to 5 MB.') + '</p>' +
+    '<label class="b g s" style="display:inline-flex;align-items:center;cursor:pointer">' + (LOGO ? 'Choose a different file' : 'Choose a file') + '<input type="file" id="logofile" accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml" style="position:absolute;opacity:0;width:1px;height:1px"></label>' +
+    (LOGO ? ' <button class="b g s" type="button" data-act="nologo">Remove</button>' : '') + '<span class="err" id="logoerr"></span></div></div></div>' +
+    '</div></section>' + navBtns();
+}
+
+// ── 2. Features ──
+function drawFeatures() {
+  return '<section class="card"><h1>Choose what you want at launch</h1><p class="lead">Start with what your staff need most. Every feature can be turned on later.</p><div class="feat">' +
+    FEATURES.map(f => '<label class="tog"><input type="checkbox" data-feat="' + f[0] + '"' + (S.features[f[0]] ? ' checked' : '') + '><div><b>' + esc(f[1]) + '</b><span>' + esc(f[2]) + '</span></div></label>').join('') +
+    '</div></section>' + navBtns();
+}
+
+// ── 2b. Tools & building ──
+function drawTools() {
+  const T = S.tools, yn = [['yes', 'Yes'], ['no', 'No'], ['unsure', 'Not sure']];
+  return '<section class="card"><h1>Tools your team uses</h1><p class="lead">Check everything your staff already works in. The hub links to these instead of replacing them.</p><div class="feat">' +
+    PLATFORMS.map(x => '<label class="tog"><input type="checkbox" data-pathb="tools.platforms.' + x[0] + '"' + (T.platforms[x[0]] ? ' checked' : '') + '><div><b>' + esc(x[1]) + '</b></div></label>').join('') + '</div><div class="grid" style="margin-top:16px">' +
+    field('tools.other_platforms', 'Anything else?', { full: 1, ph: 'e.g. Breeze, Church Community Builder, Notion' }) +
+    field('tools.calendar_feed', 'Church calendar link (iCal / .ics)', { full: 1, ph: 'https://… or webcal://…', hint: 'From CCB, Planning Center, Breeze or Google Calendar. We copy your church events into a calendar staff see on the hub. Leave blank to skip.' }) +
+    (T.platforms.monday ? field('tools.monday_url', 'Your monday.com board or workspace link', { full: 1, type: 'url', check: 'url', ph: 'https://yourchurch.monday.com/…', hint: 'Staff get a “My Work” link to it on the hub.' }) : '') +
+    '</div></section>' +
+    '<section class="card"><h1>Request forms</h1><p class="lead">If your team already has forms for these, paste the links. They become tiles on the hub. Leave blank to hide the tile.</p><div class="grid">' +
+    field('tools.comms_url', 'Comms request link', { full: 1, type: 'url', check: 'url', ph: 'https://forms.gle/…', hint: 'Graphics, video, announcements and promo.' }) +
+    field('tools.facilities_url', 'Facilities request link', { full: 1, type: 'url', check: 'url', ph: 'https://forms.gle/…', hint: 'Repairs, room setup and cleaning.' }) +
+    '</div></section>' +
+    '<section class="card"><h1>Hub banner photos</h1><p class="lead">Every Monday the hub can pull your newest Instagram photos into the banner at the top. Your Instagram needs to be a business or creator account; we’ll walk you through connecting it.</p><div class="grid">' +
+    field('tools.instagram', 'Instagram handle', { ph: '@yourchurch' }) + field('tools.facebook', 'Facebook page (optional)', { type: 'url', ph: 'https://facebook.com/yourchurch' }) +
+    '<label class="tog full" style="grid-column:1/-1"><input type="checkbox" data-pathb="tools.banner_from_instagram"' + (T.banner_from_instagram ? ' checked' : '') + '><div><b>Use our newest Instagram photos in the banner</b><span>Otherwise you can send us a few photos to use.</span></div></label>' +
+    (T.banner_from_instagram && String(T.instagram || '').trim() ? field('tools.ig_connect', 'When should we connect Instagram?', { full: 1, options: [['build', 'During our build: a 10-minute call where your Facebook Page admin clicks Approve'], ['later', 'Later, after the hub is live'], ['admin', 'Send the steps to our Page admin to do on their own']], hint: 'Connecting needs someone who manages your church’s Facebook Page, which your Instagram is linked to. Until then the banner uses photos you send us.' }) : '') +
+    '</div></section>' +
+    '<section class="card"><h1>Thermostats</h1><p class="lead">The hub can show room temperatures and let staff adjust them, if your thermostats are smart (Wi-Fi) and can connect to Home Assistant, a small box that runs in your building.</p><div class="grid">' +
+    field('tools.thermo_smart', 'Are your thermostats smart (Wi-Fi)?', { options: yn }) + field('tools.thermo_brand', 'Brand', { options: THERMO_BRANDS }) +
+    field('tools.thermo_count', 'How many?', { type: 'number', ph: '6' }) + field('tools.home_assistant', 'Do you already use Home Assistant?', { options: yn }) +
+    field('tools.thermo_rooms', 'Rooms or zones', { full: 1, ph: 'Sanctuary, Lobby, Kids wing, Offices' }) +
+    '</div></section>' + navBtns();
+}
+
+// ── 3. Staff ──
+function drawStaff() {
+  const card = S.features.card_receipts, people = S.staff.map((p, i) => [i, p]).filter(x => x[1].name || x[1].email || true);
+  const sups = S.staff.filter(p => p.name && isEmail(p.email));
+  const roleList = ROLES.filter(r => (r[0] !== 'budget_admins' || S.features.budget) && (!/^board/.test(r[0]) || S.features.board) && (r[0] !== 'hours_admins' || S.features.time_clock) && (r[0] !== 'handbook_admins' || S.features.handbook) && (r[0] !== 'corrections' || S.features.corrections) && (r[0] !== 'finance_approvers' || S.features.reimbursements || S.features.card_receipts));
+  return '<section class="card"><h1>Who will use the hub?</h1><p class="lead">Add everyone on staff who will sign in. Then choose what each person can do. If nobody has a role, the hub admin does it.</p>' +
+    '<details class="note more" style="margin:0 0 16px"><summary>What do the roles mean?</summary><ul class="probs">' + roleList.map(r => '<li><b>' + esc(r[1]) + ':</b> ' + esc(r[2]) + '</li>').join('') + '</ul></details>' +
+    people.map(([i, p]) => {
+      const pre = 'staff.' + i + '.';
+      return '<div class="person"><div class="ph"><span class="av" aria-hidden="true">' + esc(initials(p.name)) + '</span><b>' + esc(p.name || 'New person') + '</b><button class="x" type="button" data-del="staff" data-i="' + i + '" aria-label="Remove ' + esc(p.name || 'this person') + '">×</button></div>' +
+        '<div class="p3">' + field(pre + 'name', 'Full name', { req: 1 }) + field(pre + 'email', 'Church email', { req: 1, type: 'email', check: 'staffemail' }) + field(pre + 'title', 'Job title') +
+        field(pre + 'pay', 'Pay type', { options: [['salaried', 'Salaried'], ['hourly', 'Hourly']] }) +
+        field(pre + 'supervisor', 'Supervisor', { options: [['', '—']].concat(sups.filter(s => s !== p).map(s => [s.email.toLowerCase(), s.name])) }) +
+        field(pre + 'birthday', 'Birthday (MM-DD)', { ph: '03-14' }) + field(pre + 'start_date', 'Started on staff', { type: 'date' }) +
+        (S.timeoff.some(t => t.kind === 'yearly' && String(t.tiers || '').trim()) ? field(pre + 'ft_since', 'Full-time since (year)', { type: 'number', ph: '2018', hint: 'Sets their time off by years of service.' }) : '') + '</div>' +
+        '<div class="pills" role="group" aria-label="Roles for ' + esc(p.name || 'this person') + '">' + roleList.map(r => '<button type="button" class="pill" data-role="' + r[0] + '" data-i="' + i + '" aria-pressed="' + p.roles.includes(r[0]) + '">' + (p.roles.includes(r[0]) ? '✓ ' : '+ ') + esc(r[1]) + '</button>').join('') + '</div>' +
+        ((p.pay === 'hourly' && S.features.time_clock) || card ? '<details class="more" open><summary>More for ' + esc(p.name || 'this person') + '</summary><div class="p3" style="margin-top:8px">' +
+          (p.pay === 'hourly' && S.features.time_clock ? field(pre + 'hours_min', 'Weekly hours min', { type: 'number' }) + field(pre + 'hours_max', 'Weekly hours max', { type: 'number' }) : '') +
+          (card ? field(pre + 'card_name', 'Name on church card', { hint: 'Exactly as on the statement.' }) + field(pre + 'card_last4', 'Card last 4') : '') + '</div></details>' : '') +
+        '</div>';
+    }).join('') +
+    '<button class="b g" type="button" data-add="staff">+ Add a person</button></section>' + navBtns();
+}
+
+// ── 4. Time off ──
+function drawTimeoff() {
+  const staff = S.staff.filter(p => p.name && isEmail(p.email)), yearly = S.timeoff.filter(t => t.name && t.kind === 'yearly');
+  return '<section class="card"><h1>Time off</h1><p class="lead">List the kinds of time off your handbook gives. We started you with common ones: change, remove or add your own. Days are per year unless it’s counted per event. If time off grows with years of service, fill in <b>By years of service</b> as years:days, for example <b>4:20, 10:25, 16:30</b> (4+ years get 20 days). The Days column is for newer staff. Days someone wins or is given go on top during the year.</p>' +
+    '<div class="scroll"><table class="t"><thead><tr><th>Type</th><th>Counted</th><th>Days</th><th>Uses up</th><th>Who gets it</th><th>Paid</th><th>Carry over</th><th>By years of service</th><th></th></tr></thead><tbody>' +
+    S.timeoff.map((t, i) => { const pre = 'timeoff.' + i + '.';
+      return '<tr><td style="min-width:160px"><input type="text" data-path="' + pre + 'name" value="' + esc(t.name) + '" aria-label="Type name"></td>' +
+        '<td style="min-width:130px"><select data-path="' + pre + 'kind" aria-label="How it’s counted"><option value="yearly"' + (t.kind === 'yearly' ? ' selected' : '') + '>Per year</option><option value="per_event"' + (t.kind === 'per_event' ? ' selected' : '') + '>Per event</option></select></td>' +
+        '<td style="width:84px"><input type="number" min="0" step="0.5" data-path="' + pre + 'days" value="' + esc(t.days) + '" aria-label="Days"></td>' +
+        '<td style="min-width:130px"><select data-path="' + pre + 'counts" aria-label="Which days it uses"><option value="weekdays"' + (t.counts === 'weekdays' ? ' selected' : '') + '>Weekdays</option><option value="sundays"' + (t.counts === 'sundays' ? ' selected' : '') + '>Sundays</option><option value="days"' + (t.counts === 'days' ? ' selected' : '') + '>Any day</option></select></td>' +
+        '<td style="min-width:130px"><select data-path="' + pre + 'applies" aria-label="Who gets it"><option value="all"' + (t.applies === 'all' ? ' selected' : '') + '>All staff</option><option value="salaried"' + (t.applies === 'salaried' ? ' selected' : '') + '>Salaried</option><option value="hourly"' + (t.applies === 'hourly' ? ' selected' : '') + '>Hourly</option></select></td>' +
+        '<td><input class="tick" type="checkbox" data-pathb="' + pre + 'paid"' + (t.paid !== false ? ' checked' : '') + ' aria-label="Paid"></td>' +
+        '<td style="width:84px"><input type="number" min="0" step="0.5" data-path="' + pre + 'carryover" value="' + esc(t.carryover || 0) + '" aria-label="Days that carry over"></td>' +
+        '<td style="min-width:170px">' + (t.kind === 'yearly' ? '<input type="text" data-path="' + pre + 'tiers" value="' + esc(t.tiers || '') + '" placeholder="4:20, 10:25, 16:30" aria-label="Days by years of service (years:days)">' : '') + '</td>' +
+        '<td><button class="x" type="button" data-del="timeoff" data-i="' + i + '" aria-label="Remove ' + esc(t.name || 'type') + '">×</button></td></tr>'; }).join('') +
+    '</tbody></table></div><button class="b g s" type="button" data-add="timeoff" style="margin-top:8px">+ Add a type</button></section>' +
+    '<section class="card"><h2 style="font-size:22px;margin-bottom:6px">People with different amounts</h2><p class="lead" style="margin-bottom:14px">Everyone gets the days above. Add someone here if their allowance is different, for example more vacation after five years.</p>' +
+    (staff.length && yearly.length ? '<div class="scroll"><table class="t"><thead><tr><th>Person</th><th>Type</th><th>Days per year</th><th></th></tr></thead><tbody>' +
+      S.timeoff_people.map((o, i) => { const pre = 'timeoff_people.' + i + '.';
+        return '<tr><td style="min-width:180px"><select data-path="' + pre + 'email" aria-label="Person"><option value="">Choose…</option>' + staff.map(p => '<option value="' + esc(p.email.toLowerCase()) + '"' + (o.email === p.email.toLowerCase() ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('') + '</select></td>' +
+          '<td style="min-width:160px"><select data-path="' + pre + 'type" aria-label="Type"><option value="">Choose…</option>' + yearly.map(t => '<option' + (o.type === t.name ? ' selected' : '') + '>' + esc(t.name) + '</option>').join('') + '</select></td>' +
+          '<td style="width:110px"><input type="number" min="0" step="0.5" data-path="' + pre + 'days" value="' + esc(o.days) + '" aria-label="Days per year"></td>' +
+          '<td><button class="x" type="button" data-del="timeoff_people" data-i="' + i + '" aria-label="Remove">×</button></td></tr>'; }).join('') +
+      '</tbody></table></div><button class="b g s" type="button" data-add="timeoff_people" style="margin-top:8px">+ Add an exception</button>'
+      : '<div class="note">Add your staff first, then come back to set different amounts.</div>') + '</section>' + navBtns();
+}
+
+// ── 5. Board & budget ──
+function chairField() {
+  const opts = S.board.filter(b => isEmail(b.email)).map(b => [b.email.trim().toLowerCase(), b.name || b.email])
+    .concat(S.staff.filter(p => isEmail(p.email) && p.roles.includes('board_members')).map(p => [p.email.trim().toLowerCase(), p.name || p.email]));
+  return '<div class="grid" style="margin-bottom:14px">' + field('church.board_chair', 'Board chair', { options: [['', 'Choose…']].concat(opts), hint: 'Board meetings start and are scheduled from this Google account, with Gemini taking notes.' }) +
+    field('church.board_vice_chair', 'Vice chair (optional)', { options: [['', 'None']].concat(opts) }) + '</div>';
+}
+function drawBoard() {
+  let h = '';
+  if (S.features.board) h += '<section class="card"><h1>Board of Directors</h1><p class="lead">Board members who aren’t on staff. Staff on the board can be marked “Board member” on the Staff step.</p>' + chairField() + '' +
+    '<div class="scroll"><table class="t"><thead><tr><th>Full name</th><th>Email</th><th>Role</th><th></th></tr></thead><tbody>' +
+    S.board.map((b, i) => '<tr><td><input type="text" data-path="board.' + i + '.name" value="' + esc(b.name) + '" aria-label="Full name"></td><td><input type="email" data-path="board.' + i + '.email" value="' + esc(b.email) + '" aria-label="Email"></td><td><input type="text" data-path="board.' + i + '.role" value="' + esc(b.role) + '" placeholder="Chair" aria-label="Role"></td><td><button class="x" type="button" data-del="board" data-i="' + i + '" aria-label="Remove">×</button></td></tr>').join('') +
+    '</tbody></table></div><button class="b g s" type="button" data-add="board" style="margin-top:8px">+ Add a board member</button></section>';
+  if (S.features.budget) {
+    const rows = parseBudget(S.budgetText), cats = Array.from(new Set(rows.map(r => r.category))), staff = S.staff.filter(p => p.name && isEmail(p.email));
+    h += '<section class="card"><h1 style="font-size:clamp(24px,3vw,32px)">Budget</h1><p class="lead">Paste your budget from a spreadsheet: account code, category, account name and annual amount, one line each. Or skip this and send it to us later.</p>' +
+      '<textarea id="budget" rows="7" placeholder="5001	Missions	Missions Giving	12000" aria-label="Budget lines">' + esc(S.budgetText) + '</textarea>' +
+      '<p class="hint" id="bhint" style="margin:8px 0 0">' + (rows.length ? rows.length + ' lines in ' + cats.length + ' categories · $' + Math.round(rows.reduce((a, r) => a + r.amount, 0)).toLocaleString() + ' total' : 'Tabs or commas between columns both work.') + '</p>' +
+      (cats.length && staff.length ? '<h2 style="font-size:20px;margin:22px 0 8px">Who sees which budget</h2><div class="scroll"><table class="t"><thead><tr><th>Leader</th><th>Categories (comma-separated)</th><th>Plans months</th><th></th></tr></thead><tbody>' +
+        S.access.map((x, i) => '<tr><td style="min-width:170px"><select data-path="access.' + i + '.email" aria-label="Leader"><option value="">Choose…</option>' + staff.map(p => '<option value="' + esc(p.email.toLowerCase()) + '"' + (x.email === p.email.toLowerCase() ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('') + '</select></td>' +
+          '<td style="min-width:220px"><input type="text" list="cats" data-path="access.' + i + '.categories" value="' + esc(x.categories) + '" aria-label="Categories"></td><td><input class="tick" type="checkbox" data-pathb="access.' + i + '.plans"' + (x.plans ? ' checked' : '') + ' aria-label="Plans months"></td>' +
+          '<td><button class="x" type="button" data-del="access" data-i="' + i + '" aria-label="Remove">×</button></td></tr>').join('') +
+        '</tbody></table></div><datalist id="cats">' + cats.map(c => '<option value="' + esc(c) + '">').join('') + '</datalist><button class="b g s" type="button" data-add="access" style="margin-top:8px">+ Add a leader</button>' : '') + '</section>';
+  }
+  return h + navBtns();
+}
+function parseBudget(t) {
+  return String(t || '').split(/\r?\n/).map(l => l.split(/\t|,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(x => x.replace(/^"|"$/g, '').trim())).filter(c => c.length >= 4 && c[1] && c[2])
+    .map(c => ({ code: c[0], category: c[1], account: c[2], amount: Number(String(c[3]).replace(/[$,\s]/g, '')) || 0 })).filter(r => !/^(account )?code$/i.test(r.code));
+}
+
+// ── 6. Handbook ──
+function drawHandbook() {
+  return '<section class="card"><h1>Your staff handbook</h1><p class="lead">Staff sign each new version on the hub. Send us the handbook and we’ll use it to fill in your time-off rules, holidays and reimbursement policy, so you only check our work.</p><div class="grid">' +
+    field('church.handbook_url', 'Handbook link (Google Doc)', { type: 'url', full: 1, ph: 'https://docs.google.com/document/d/…', hint: 'Share it so anyone at your church with the link can view.' }) +
+    field('church.handbook_version', 'Current version', { ph: '1', hint: 'Staff sign again whenever this changes.' }) + '<div></div>' +
+    '<div class="f full"><span class="l">Or upload the handbook file</span><div class="drop" id="drop"><p style="margin:0 0 10px">' + (HB ? '<b>' + esc(HB.name) + '</b> is ready to send.' : S.handbookName ? 'You chose <b>' + esc(S.handbookName) + '</b> earlier. Choose it again to include it.' : 'PDF or Word, up to 15 MB.') + '</p>' +
+    '<label class="b g s" style="display:inline-flex;align-items:center;cursor:pointer">Choose a file<input type="file" id="hbfile" accept=".pdf,.doc,.docx,.odt,.txt" style="position:absolute;opacity:0;width:1px;height:1px"></label><span class="err" id="hberr"></span></div></div>' +
+    '</div></section>' + navBtns('Review →');
+}
+
+// ── 7. Review ──
+function answers() {
+  const ppl = S.staff.filter(p => p.name || p.email).map(p => Object.assign({}, p, { email: String(p.email).trim().toLowerCase() }));
+  return { church: S.church, features: S.features, staff: ppl, timeoff: S.features.pto ? S.timeoff.filter(t => t.name) : [], timeoff_people: S.timeoff_people.filter(o => o.email && o.type),
+    board: S.features.board ? S.board.filter(b => b.name || b.email) : [], budget: S.features.budget ? parseBudget(S.budgetText) : [], access: S.features.budget ? S.access.filter(x => x.email) : [], tools: S.tools };
+}
+function drawReview() {
+  if (S.sentId) return '<section class="card done"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#2f8a5b"/><path d="M19 33l9 9 17-19" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+    '<h1>Thank you. Your setup is with us.</h1><p class="lead" style="margin:10px auto">Reference <b>' + esc(S.sentId) + '</b>. We’ll review it and reach out within two business days to schedule your build.</p>' +
+    '<p class="lead" style="margin:10px auto"><b>One thing to do before then:</b> have your Google Workspace admin create the account <b>ezeros@' + esc(domain() || 'yourchurch.org') + '</b> with administrator rights. We’ll set it up with you on a short call. You can close this page.</p>' +
+    '<button class="b g" type="button" data-act="restart">Start a new setup</button></section>';
+  const a = answers(), on = FEATURES.filter(f => a.features[f[0]]);
+  const missing = visible().filter(s => s.id !== 'review' && !s.ok());
+  return '<section class="card"><h1>Review and send</h1><p class="lead">Check the summary, then send it to EzerOS. Nothing goes live until we’ve reviewed it with you.</p>' +
+    '<div class="sum"><div><b>' + a.staff.filter(p => p.name).length + '</b><span>staff</span></div><div><b>' + on.length + '</b><span>features</span></div><div><b>' + a.timeoff.length + '</b><span>time-off types</span></div><div><b>' + a.staff.filter(p => p.roles.includes('admins')).length + '</b><span>hub admins</span></div></div>' +
+    '<p><b>' + esc(a.church.church_name || 'Your church') + '</b> · ' + esc(domain() || 'no domain yet') + ' · ' + esc((TZ.filter(t => t[0] === a.church.timezone)[0] || ['', ''])[1]) + ' time</p>' +
+    '<p><b>Features:</b> ' + (on.map(f => esc(f[1])).join(', ') || 'none') + '</p>' +
+    (a.timeoff.length ? '<p><b>Time off:</b> ' + a.timeoff.map(t => esc(t.name) + ' (' + t.days + (t.kind === 'per_event' ? ' per event' : ' a year') + ')').join(', ') + '</p>' : '') +
+    (LOGO ? '<p><b>Logo:</b> ' + esc(LOGO.name) + '</p>' : '') +
+    (PLATFORMS.some(x => a.tools.platforms[x[0]]) || a.tools.other_platforms ? '<p><b>Tools:</b> ' + esc(PLATFORMS.filter(x => a.tools.platforms[x[0]]).map(x => x[1]).concat(a.tools.other_platforms ? [a.tools.other_platforms] : []).join(', ')) + '</p>' : '') +
+    (a.tools.instagram ? '<p><b>Instagram:</b> ' + esc(a.tools.instagram) + (a.tools.banner_from_instagram ? ' · weekly banner photos' : '') + '</p>' : '') +
+    (HB || a.church.handbook_url ? '<p><b>Handbook:</b> ' + (HB ? esc(HB.name) : 'link provided') + '</p>' : '') +
+    (missing.length ? '<div class="note" style="margin-top:12px"><b>Not finished yet:</b> ' + missing.map(s => '<a href="#" data-go="' + STEPS.indexOf(s) + '">' + esc(s.t) + '</a>').join(', ') + '</div>' : '') +
+    '<label class="tog" style="margin-top:16px"><input type="checkbox" data-pathb="church.announce_ok"' + (a.church.announce_ok ? ' checked' : '') + '><div><b>OK to announce us as an EzerOS founder church</b><span>We’d love to welcome you on our website, Instagram and Facebook. We only use your church’s name and city, and we’ll show you the post first.</span></div></label>' +
+    '<div id="check" style="margin-top:16px" aria-live="polite"></div>' +
+    '<div class="nav" style="margin-top:18px"><button class="b g" type="button" data-act="prev">← Back</button><span style="display:flex;gap:10px;flex-wrap:wrap"><button class="b g" type="button" data-act="download">Download a copy</button><button class="b" type="button" data-act="send"' + (missing.length ? ' disabled' : '') + '>Send to EzerOS</button></span></div></section>';
+}
+async function post(body) {
+  if (!INTAKE_URL) throw new Error('Sending isn’t switched on yet. Use “Download a copy” and email it to help@ezeros.com.');
+  const r = await fetch(INTAKE_URL, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Something went wrong.'); return j;
+}
+async function send(btn) {
+  btn.disabled = true; const box = el('check'); box.innerHTML = '<p>Sending…</p>';
+  try {
+    const j = await post({ action: 'submit', answers: answers(), handbook: HB, logo: LOGO ? { name: LOGO.name, type: LOGO.type, data: LOGO.data } : null });
+    S.sentId = j.id; S.problems = j.problems || []; save(); render();
+  } catch (e) { box.innerHTML = '<p class="err" style="font-size:15px">' + esc(e.message) + '</p>'; btn.disabled = false; }
+}
+function download() {
+  const blob = new Blob([JSON.stringify({ answers: answers(), handbookFile: HB ? HB.name : '', logoFile: LOGO ? LOGO.name : '' }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'EzerOS setup - ' + (S.church.church_short_name || 'church') + '.json'; document.body.appendChild(a); a.click(); a.remove();
+}
+
+// ── events ──
+function check(input) {
+  const kind = input.getAttribute('data-check'), v = input.value.trim(), e = el('e_' + input.id);
+  let msg = '';
+  if (v && (kind === 'email' || kind === 'staffemail') && !isEmail(v)) msg = 'That email doesn’t look right.';
+  if (v && kind === 'url' && !isUrl(v)) msg = 'Paste the full link, starting with https://';
+  if (!msg && v && kind === 'staffemail' && domain() && v.toLowerCase().split('@')[1] !== domain()) msg = 'Not on ' + domain() + '. Staff sign in with church accounts.';
+  input.classList.toggle('bad', !!msg); if (e) e.textContent = msg;
+}
+function wire() {
+  document.querySelectorAll('[data-path]').forEach(x => {
+    x.addEventListener(x.tagName === 'SELECT' ? 'change' : 'input', () => { set(x.getAttribute('data-path'), x.value); drawRail();
+      if (x.tagName === 'SELECT' && /\.(pay|kind)$/.test(x.getAttribute('data-path'))) render(); });
+    if (x.hasAttribute('data-check')) { x.addEventListener('blur', () => check(x)); if (x.value) check(x); }
+    if (/^staff\.\d+\.name$/.test(x.getAttribute('data-path'))) x.addEventListener('input', () => { const card = x.closest('.person'); card.querySelector('.ph b').textContent = x.value || 'New person'; card.querySelector('.av').textContent = initials(x.value); });
+  });
+  document.querySelectorAll('[data-pathb]').forEach(x => x.addEventListener('change', () => { set(x.getAttribute('data-pathb'), x.checked); if (/platforms\.monday$/.test(x.getAttribute('data-pathb'))) render(); }));
+  document.querySelectorAll('[data-feat]').forEach(x => x.addEventListener('change', () => { S.features[x.getAttribute('data-feat')] = x.checked; save(); drawRail(); }));
+  document.querySelectorAll('[data-role]').forEach(x => x.addEventListener('click', () => { const p = S.staff[+x.getAttribute('data-i')], r = x.getAttribute('data-role');
+    p.roles = p.roles.includes(r) ? p.roles.filter(y => y !== r) : p.roles.concat(r); save(); render(); }));
+  document.querySelectorAll('[data-add]').forEach(x => x.addEventListener('click', () => { const k = x.getAttribute('data-add');
+    S[k].push(k === 'staff' ? newPerson() : k === 'timeoff' ? { name: '', kind: 'yearly', days: 0, counts: 'weekdays', paid: true, carryover: 0, applies: 'all' } : k === 'access' ? { email: '', categories: '', plans: false } : k === 'board' ? { name: '', email: '', role: '' } : { email: '', type: '', days: '' });
+    save(); render(); const nf = k === 'staff' ? el('f_staff_' + (S.staff.length - 1) + '_name') : el('main').querySelector('tbody tr:last-child input, tbody tr:last-child select'); if (nf) nf.focus(); }));
+  document.querySelectorAll('[data-del]').forEach(x => x.addEventListener('click', () => { S[x.getAttribute('data-del')].splice(+x.getAttribute('data-i'), 1); save(); render(); }));
+  el('main').querySelectorAll('[data-go]').forEach(x => x.addEventListener('click', ev => { ev.preventDefault(); go(+x.getAttribute('data-go')); }));
+  document.querySelectorAll('[data-act]').forEach(x => x.addEventListener('click', () => { const a = x.getAttribute('data-act');
+    if (a === 'next') next(); if (a === 'prev') prev(); if (a === 'send') send(x); if (a === 'download') download();
+    if (a === 'nologo') { LOGO = null; S.logoName = ''; save(); render(); }
+    if (a === 'restart') { S = blank(); HB = null; LOGO = null; save(); render(); } }));
+  const bt = el('budget'); if (bt) bt.addEventListener('input', () => { S.budgetText = bt.value; save(); const rows = parseBudget(bt.value), h = el('bhint');
+    if (h) h.textContent = rows.length ? rows.length + ' lines in ' + new Set(rows.map(r => r.category)).size + ' categories · $' + Math.round(rows.reduce((a, r) => a + r.amount, 0)).toLocaleString() + ' total. Leader access appears when you continue.' : 'Tabs or commas between columns both work.'; });
+  const f = el('hbfile'), drop = el('drop');
+  const take = file => { if (!file) return; if (file.size > 15 * 1024 * 1024) { el('hberr').textContent = 'That file is over 15 MB. Share it as a Google Doc link instead.'; return; }
+    const r = new FileReader(); r.onload = () => { HB = { name: file.name, type: file.type, data: String(r.result).split(',')[1] }; S.handbookName = file.name; save(); render(); }; r.readAsDataURL(file); };
+  if (f) f.addEventListener('change', () => take(f.files[0]));
+  if (drop) { ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('on'); }));
+    ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('on'); }));
+    drop.addEventListener('drop', e => take(e.dataTransfer.files[0])); }
+  const lf = el('logofile'), ld = el('logodrop');
+  const takeLogo = file => { if (!file) return;
+    if (!/^image\/(png|jpe?g|svg\+xml)$/.test(file.type)) { el('logoerr').textContent = 'Use a PNG, JPG or SVG image.'; return; }
+    if (file.size > 5 * 1024 * 1024) { el('logoerr').textContent = 'That image is over 5 MB. Try a smaller copy.'; return; }
+    const r = new FileReader(); r.onload = () => { const url = String(r.result); LOGO = { name: file.name, type: file.type, data: url.split(',')[1], url: url }; S.logoName = file.name; save(); render(); }; r.readAsDataURL(file); };
+  if (lf) lf.addEventListener('change', () => takeLogo(lf.files[0]));
+  if (ld) { ['dragenter', 'dragover'].forEach(t => ld.addEventListener(t, e => { e.preventDefault(); ld.classList.add('on'); }));
+    ['dragleave', 'drop'].forEach(t => ld.addEventListener(t, e => { e.preventDefault(); ld.classList.remove('on'); }));
+    ld.addEventListener('drop', e => takeLogo(e.dataTransfer.files[0])); }
+  if (STEPS[S.step].id === 'review' && !S.sentId && INTAKE_URL) {
+    post({ action: 'check', answers: answers() }).then(j => { const box = el('check'); if (!box) return;
+      box.innerHTML = j.problems.length ? '<div class="note"><b>Things to check (' + j.problems.length + '):</b><ul class="probs">' + j.problems.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>You can still send it; we’ll sort these out with you.</div>' : '<p class="okmsg">Everything we need is here.</p>'; }).catch(() => {});
+  }
+}
+el('steps').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(+b.getAttribute('data-go')); });
+render();
+}
+</script>
+</body>
+</html>

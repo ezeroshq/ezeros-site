@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EzerOS Sample Church Hub</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Plus+Jakarta+Sans:wght@800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working staff portal, calm and practical. IDEA: the church's front desk on one screen.
+   PICTURE: the live hub itself. COLOUR: charcoal cards, white tiles field, one monthly accent.
+   TYPE: Oswald caps for headings, Open Sans for everything else. LAYOUT: banner, two columns, calendar. */
+:root{color-scheme:light dark;--acc:#E97B5F;--accL:#FFB4A6;--bg:light-dark(#f6f6f4,#151617);--card:light-dark(#fff,#1f2123);--ink:light-dark(#2f3133,#eceae6);--mute:light-dark(#6b6e71,#a3a6a9);--line:light-dark(#e2e2e0,#33363a);--dark:#4a4c4e;--red:#c62828;--green:#2f9e5b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Open Sans",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Oswald,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin:0;line-height:1.1}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:light-dark(#fff,#1b1c1e);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:10px max(4vw,14px);flex-wrap:wrap}
+.logo{font-family:Oswald,sans-serif;font-size:21px;font-weight:600;display:flex;align-items:center;gap:10px}
+.logo i{width:30px;height:30px;border-radius:50%;background:var(--ink);display:grid;place-items:center;color:var(--bg);font:600 15px Oswald,sans-serif;font-style:normal}
+.seg{display:flex;background:light-dark(#f1f1f0,#2a2c2f);border-radius:12px;padding:4px;gap:4px;margin-left:auto}
+.seg button{border:0;background:none;color:var(--mute);font-weight:700;font-size:14px;padding:8px 12px;border-radius:9px;min-height:40px}
+.seg button.on{background:var(--acc);color:#fff}
+.mo{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.mo select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:8px 10px;min-height:40px}
+.hero{position:relative;height:190px;overflow:hidden;background:#262829}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%}
+.hero h1{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:clamp(32px,6vw,58px);font-weight:500;text-align:center;padding:0 16px}
+.ig{position:absolute;right:14px;bottom:12px;z-index:1;display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:20px;padding:6px 14px;font-size:12.5px;font-weight:700;min-height:36px;max-width:calc(100% - 28px)}
+.ig:hover{background:rgba(0,0,0,.7)}.hero .ig svg{position:static;inset:auto;width:18px;height:18px;flex:none}
+.note{font-size:13px;color:var(--mute);text-align:center;padding:10px 16px 0}
+.pw{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mute);text-decoration:none;white-space:nowrap}.pw b{font:800 14px 'Plus Jakarta Sans',sans-serif;letter-spacing:-.02em;color:var(--ink)}.pw b span{color:#3b82c4}.pw svg{width:22px;height:22px;flex:none}
+</style>
+<header class="top">
+  <div class="logo"><i>C</i>Cedar Hill Hub</div>
+  <div class="seg" role="tablist" aria-label="View the hub as">
+    <button data-r="staff" class="on">Staff</button><button data-r="leader">Ministry leader</button><button data-r="board">Board</button>
+  </div>
+  <label class="mo">Monthly color <select id="month"></select></label>
+  <a class="pw" href="index.html" aria-label="Powered by EzerOS">Powered by <img src="logo.svg" alt="EzerOS" style="height:24px;width:auto;display:block"></a>
+</header>
+<section class="hero">
+  <svg aria-hidden="true" viewBox="0 0 1200 190" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".55"/><stop offset="1" stop-color="#1c1d1f" stop-opacity=".2"/></linearGradient></defs>
+  <rect width="1200" height="190" fill="#151617"/>
+  <svg x="0" y="0" width="230" height="190" viewBox="0 0 230 190"><rect width="230" height="190" fill="#1b2a4a"/><g fill="#7fb2ff" opacity=".35"><path d="M40 0 L70 0 L140 190 L60 190Z"/><path d="M150 0 L175 0 L200 190 L120 190Z"/></g><circle cx="55" cy="8" r="10" fill="#cfe1ff"/><circle cx="162" cy="8" r="10" fill="#cfe1ff"/><path d="M0 190 L0 160 Q20 150 30 165 L36 120 L44 120 L46 158 Q70 140 85 162 L95 118 L103 118 L104 158 Q130 145 150 165 L160 125 L168 125 L170 162 Q195 150 230 160 L230 190Z" fill="#0b1122"/></svg>
+  <svg x="236" y="0" width="244" height="92" viewBox="0 0 244 92"><rect width="244" height="92" fill="#f2a65a"/><circle cx="160" cy="58" r="22" fill="#ffd98a"/><path d="M0 92 L0 62 Q60 40 120 66 Q180 46 244 64 L244 92Z" fill="#7a4330"/></svg>
+  <svg x="236" y="98" width="244" height="92" viewBox="0 0 244 92"><rect width="244" height="92" fill="#c9a27e"/><rect x="92" y="34" width="46" height="44" rx="8" fill="#fbf7f1"/><path d="M138 44 q16 0 16 12 q0 12 -16 12" fill="none" stroke="#fbf7f1" stroke-width="6"/><g fill="none" stroke="#fbf7f1" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M104 26 q-5 -8 0 -16"/><path d="M118 26 q-5 -8 0 -16"/></g><rect x="80" y="78" width="70" height="6" rx="3" fill="#8a6a4c"/></svg>
+  <svg x="486" y="0" width="228" height="190" viewBox="0 0 228 190"><rect width="228" height="190" fill="#8fb7d9"/><path d="M0 190 L0 150 Q114 120 228 150 L228 190Z" fill="#5c8a5a"/><rect x="64" y="82" width="100" height="78" fill="#f4f1ea"/><path d="M54 86 L114 44 L174 86Z" fill="#d8d2c6"/><rect x="110" y="8" width="8" height="30" fill="#f4f1ea"/><rect x="101" y="16" width="26" height="7" fill="#f4f1ea"/><rect x="102" y="118" width="24" height="42" rx="12" fill="#7a5a3c"/></svg>
+  <svg x="720" y="0" width="240" height="92" viewBox="0 0 240 92"><rect width="240" height="92" fill="#4f7a5f"/><g fill="#21382b"><circle cx="40" cy="46" r="13"/><path d="M18 92 q22 -34 44 0Z"/><circle cx="92" cy="40" r="14"/><path d="M68 92 q24 -40 48 0Z"/><circle cx="146" cy="44" r="13"/><path d="M124 92 q22 -36 44 0Z"/><circle cx="198" cy="42" r="14"/><path d="M174 92 q24 -38 48 0Z"/></g></svg>
+  <svg x="720" y="98" width="240" height="92" viewBox="0 0 240 92"><rect width="240" height="92" fill="#2f7fa8"/><g fill="none" stroke="#8fd0ef" stroke-width="4" stroke-linecap="round"><path d="M0 40 q30 -12 60 0 t60 0 t60 0 t60 0"/><path d="M0 62 q30 -12 60 0 t60 0 t60 0 t60 0" opacity=".6"/></g><circle cx="120" cy="30" r="10" fill="#1d4f6a"/><path d="M100 54 q20 -26 40 0Z" fill="#1d4f6a"/></svg>
+  <svg x="966" y="0" width="234" height="190" viewBox="0 0 234 190"><rect width="234" height="190" fill="#f6d36b"/><circle cx="60" cy="60" r="28" fill="#e8594f"/><path d="M120 40 L160 110 L80 110Z" fill="#3b82c4"/><rect x="150" y="40" width="50" height="50" rx="8" fill="#3e9e7e"/><circle cx="170" cy="140" r="22" fill="#8e5ba8"/><path d="M20 160 q30 -30 60 0 t60 0" fill="none" stroke="#e8594f" stroke-width="6" stroke-linecap="round"/></svg>
+  
+  <rect width="1200" height="190" fill="#000" opacity=".42"/><rect width="1200" height="190" fill="url(#g)"/></svg>
+  <h1 id="heroT">Home | Staff Hub</h1>
+  <button class="ig" data-act="banner"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>New photos every Monday from your Instagram</button>
+</section>
+<p class="note">Sample hub with made-up people and numbers. Everything works on this page and resets when you reload.</p>
+
+<style>
+.wrap{max-width:1140px;margin:0 auto;padding:22px max(3vw,14px) 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.me{background:var(--dark);color:#fff;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px;min-height:330px}
+.me .r{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;opacity:.85}
+.pill{background:var(--acc);color:#fff;border-radius:20px;padding:4px 12px;font:600 13px Oswald,sans-serif;letter-spacing:.5px;text-transform:uppercase}
+.ring{display:flex;align-items:center;gap:18px}
+.ring svg{width:110px;height:110px;flex:none}.big{font:600 46px Oswald,sans-serif;line-height:1}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.3}.stat b{display:block;font:600 24px Oswald,sans-serif}
+.stat.btn{background:var(--acc);border:0;color:#fff;text-align:left}
+.yt button{background:none;border:0;color:#fff;opacity:.55;font:600 14px Oswald,sans-serif;margin-left:8px;padding:6px 2px;min-height:36px}.yt button.on{opacity:1;border-bottom:2px solid var(--accL)}
+.ln{font-size:14px}.ln .lt{display:flex;justify-content:space-between;gap:10px}.ln i{font-style:normal;opacity:.55}
+.bar{height:6px;border-radius:4px;background:rgba(255,255,255,.15);margin-top:4px}.bar div{height:100%;border-radius:4px;background:var(--accL)}
+.side{display:grid;gap:12px;align-content:start}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{flex:1 1 150px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:light-dark(#f1f1f0,#26282b);color:var(--ink);font-weight:700;font-size:14px;padding:6px 12px}
+.chip.th{background:light-dark(#e8f1fd,#1d2a3a);border-color:light-dark(#cfe0f7,#2c4360);color:light-dark(#2f6fc0,#8db8ee)}
+.out{display:flex;gap:12px;align-items:center;border-radius:12px;padding:10px 14px;background:light-dark(#fff1ee,#2e2220);border:1px solid light-dark(#f8d8d0,#4a302b)}
+.out .ic{width:34px;height:34px;border-radius:9px;background:var(--acc);display:grid;place-items:center;flex:none}
+.out b{color:light-dark(#b23b2a,#ff9b8a);font-size:14px}.out span{display:block;font-weight:700;font-size:14px}
+.tiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.tile{background:var(--acc);color:#fff;border:0;border-radius:16px;padding:16px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;transition:transform .15s}
+.tile:hover{transform:translateY(-2px)}
+.tile .ic{width:44px;height:44px;border-radius:11px;background:rgba(255,255,255,.2);display:grid;place-items:center}
+.tile b{font-size:17px;display:block}.tile span{font-size:13px;opacity:.9;display:flex;justify-content:space-between}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<main class="wrap">
+  <section class="me" id="me" aria-live="polite"></section>
+  <aside class="side">
+    <div class="chips" id="chips"></div>
+    <div class="out"><div class="ic"><svg class="i" viewBox="0 0 24 24" style="color:#fff"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><div><b>Out of office today</b><span id="outToday"></span></div></div>
+    <div class="tiles" id="tiles"></div>
+  </aside>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.hd h2{font-size:22px}
+.badge{border-radius:20px;padding:4px 12px;font:600 13px Oswald,sans-serif;background:light-dark(#e9f6ee,#1d3326);color:light-dark(#1e7b45,#7fd6a2);white-space:nowrap}
+.badge.warn{background:light-dark(#fdeaea,#3a1f1f);color:var(--red)}
+.sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.it{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line);margin-bottom:8px;background:none;color:var(--ink);width:100%;text-align:left;min-height:48px}
+.it.done{opacity:.45;text-decoration:line-through}.it .a{font-weight:700;white-space:nowrap}.it .d{color:var(--mute);font-size:13px}
+.empty{color:var(--mute);text-align:center;padding:24px 0}
+.link{color:var(--acc);font-weight:700;background:none;border:0;padding:8px 0;min-height:40px}
+</style>
+  <section class="card" id="lower"></section>
+
+<style>
+.mtg{margin-top:auto;display:grid;gap:10px}.mtg .nx{font-size:13.5px;opacity:.9}.mtg .nx b{display:block;font-size:14px;opacity:1}
+.stat.ghost{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.35);color:#fff;text-align:left}
+.bb .yr{display:flex;gap:6px}.bb .yr button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);font-weight:700}.bb .yr button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.bsum{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 14px}.bsum div{flex:1 1 140px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--mute)}.bsum b{display:block;font:600 24px Oswald,sans-serif;color:var(--ink)}
+.bc{border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.bc summary,.bl{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr)) 18px;gap:10px;align-items:center;padding:10px 14px}
+.bc summary{list-style:none;cursor:pointer;min-height:48px;font-weight:700}.bc summary::-webkit-details-marker{display:none}
+.bc summary i{font-style:normal;color:var(--mute);transition:transform .15s}.bc[open] summary i{transform:rotate(90deg)}
+.bn{text-align:right;font-size:14px}.bn small{display:block;font-weight:400;color:var(--mute);font-size:11.5px}
+.bl{border-top:1px solid var(--line);font-size:14px;padding:8px 14px}.bl .c{color:var(--mute);font-size:12px;margin-right:8px}
+.bbar{grid-column:1/-1;height:5px;border-radius:4px;background:var(--line)}.bbar div{height:100%;border-radius:4px;background:var(--acc)}
+.over{color:var(--red)}
+@media(max-width:600px){.bc summary,.bl{grid-template-columns:minmax(0,1fr) auto 16px}.hm{display:none}}
+</style>
+  <section class="card cal bb" id="bbud" hidden></section>
+
+<style>
+.cal{grid-column:1/-1}
+.ch{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:12px}.ch h2{font-size:clamp(26px,4vw,38px)}
+.nav{display:flex;gap:8px}.nav button{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;padding:0 12px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dow{font-size:12px;color:var(--mute);font-weight:700;text-transform:uppercase;padding:0 6px}
+.day{min-height:92px;border-radius:12px;background:light-dark(#f4f4f2,#232528);padding:6px;font-size:13px;font-weight:700}
+.day.o{opacity:.35}.day.sun{background:light-dark(#fff3ef,#2b2321)}
+.day.today>span{background:var(--acc);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-grid;place-items:center}
+.e{display:block;margin-top:3px;font-size:11px;line-height:16px;border-radius:5px;padding:0 5px;color:#fff;background:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.e.oc{background:var(--red)}.e.bd{background:#38b26b}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:12px}.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+@media(max-width:600px){.day{min-height:64px;padding:4px}.e{font-size:9.5px;padding:0 3px}}
+</style>
+  <section class="card cal">
+    <div class="ch"><div><h2 id="calT"></h2><div class="sub" style="margin:0">Staff out calendar</div></div>
+      <div class="nav"><button id="prev" aria-label="Previous month">‹</button><button id="today">Today</button><button id="next" aria-label="Next month">›</button></div></div>
+    <div class="grid" id="grid"></div>
+    <div class="leg"><span><i style="background:var(--acc)"></i>Staff out (name only, never the reason)</span><span><i style="background:var(--red)"></i>Offices closed</span><span><i style="background:#38b26b"></i>Birthdays</span></div>
+  </section>
+</main>
+
+<style>
+dialog{border:0;border-radius:20px;padding:0;width:min(460px,94vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dl{padding:22px;display:grid;gap:12px}.dl h2{font-size:24px}
+.dl label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}
+.dl input,.dl select,.dl textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;background:var(--bg);color:var(--ink);min-height:44px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.acts{display:flex;gap:10px;justify-content:flex-end}
+.acts button{min-height:44px;border-radius:12px;padding:0 18px;font-weight:700;border:1px solid var(--line);background:none;color:var(--ink)}
+.acts .go{background:var(--acc);border-color:var(--acc);color:#fff}
+.temp{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px}
+.temp b{font:600 28px Oswald,sans-serif}.temp button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font-weight:700}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:#2f3133;color:#fff;border-radius:12px;padding:12px 18px;font-weight:700;transition:transform .25s;z-index:20;max-width:92vw}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+<dialog id="dlg"><form class="dl" id="dlf" method="dialog"></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const PAL={1:['Winter Blue','#3B82C4','#A9CDF0'],2:['Rose','#D9547A','#F6B3C6'],3:['Sage','#3E9E7E','#A6DCC8'],4:['Iris','#7A6FF0','#C3BDFA'],5:['Mint','#2BA58C','#9FE0D2'],6:['Sky','#2F95D6','#A5D3F2'],7:['Watermelon','#E5534B','#F7B0AB'],8:['Amber','#D9822B','#F5CF9C'],9:['Terracotta','#B5654A','#E6BBA9'],10:['Pumpkin','#D96A2B','#F4BE9C'],11:['Plum','#8E5BA8','#D6BEE3'],12:['Coral','#E97B5F','#FFB4A6']};
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const money=n=>(n<0?'-$':'$')+Math.round(Math.abs(n)).toLocaleString('en-US');
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date();const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const IC={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>',mega:'<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"/>',wr:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',rc:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',car:'<path d="M5 16l1.5-5a2 2 0 0 1 2-1.5h7a2 2 0 0 1 2 1.5L19 16"/><rect x="3" y="16" width="18" height="4" rx="1"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',th:'<path d="M14 14.8V4.5a2 2 0 0 0-4 0v10.3a4 4 0 1 0 4 0z"/>'};
+const icon=k=>'<svg class="i" viewBox="0 0 24 24">'+IC[k]+'</svg>';
+
+const S={role:'staff',month:now.getMonth()+1,year:now.getFullYear(),pto:{allow:20,used:9},sundays:{allow:4,used:1},temp:70,
+ receipts:[{k:1,d:'Nov 18',m:'Costco',a:142.37},{k:2,d:'Nov 21',m:'Planning Center',a:49},{k:3,d:'Nov 29',m:'Hobby Lobby',a:63.12}],
+ reimb:[{d:'Nov 12',m:'Kroger, youth snacks',a:38.4,s:'Paid'}],
+ budget:{2026:[['4203','Men’s Ministry Events',8000,5120],['4205','Seniors Trips',3400,2710],['4209','Leader Development',1200,340]],2027:[['4203','Men’s Ministry Events',8500,0],['4205','Seniors Trips',3600,0],['4209','Leader Development',1500,0]]},
+ bYear:now.getFullYear(),
+ events:[]};
+IC.vid='<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>';
+const BB=[
+ ['Payroll',[['5010','Pastoral salaries',312000,286000],['5020','Staff wages',148000,135600],['5030','Payroll taxes & benefits',64000,58900]]],
+ ['Kids',[['4101','Curriculum',4200,3880],['4102','Events & VBS',6500,6120],['4103','Classroom supplies',2800,2410]]],
+ ['Youth',[['4151','Camps & retreats',14000,13200],['4152','Weekly programs',7500,6890],['4153','Student leaders',1800,950]]],
+ ['Family',[['4203','Men’s Ministry Events',8000,5120],['4205','Seniors Trips',3400,2710],['4207','Women’s Ministry',5000,4380],['4209','Leader Development',1200,340]]],
+ ['Worship',[['4301','Music licensing',2400,2400],['4302','Instruments & gear',5000,3700],['4303','Guest musicians',3600,3150]]],
+ ['Tech',[['4351','Equipment',9000,8240],['4352','Software & streaming',4800,4400],['4353','Repairs',2200,1180]]],
+ ['Missions',[['4401','Local outreach',12000,10900],['4402','Global partners',30000,27500],['4403','Benevolence',8000,7350]]],
+ ['Recovery',[['4451','Weekly meetings',3500,3100],['4452','Books & materials',1500,1240]]],
+ ['Special Events',[['4501','Easter',9000,8650],['4502','Christmas',12000,9800],['4503','Fall festival',6000,5870]]],
+ ['Office & Marketing',[['4601','Office supplies',6000,5420],['4602','Software subscriptions',9600,8800],['4603','Printing & signage',5000,4100],['4604','Insurance',28000,28000]]],
+ ['Building & Grounds',[['4701','Maintenance & repairs',22000,20900],['4702','Lawn & snow',9000,9420],['4703','Janitorial',14000,12800]]],
+ ['Utilities',[['4751','Electric',26000,23900],['4752','Water & sewer',4800,4350],['4753','Internet & phones',7200,6600]]],
+ ['Transportation',[['4801','Van fuel & upkeep',5500,4700]]],
+ ['Discretionary Funds',[['4901','Lead pastor',1000,620],['4902','Staff funds',1800,1260]]]];
+const B27={'4203':8500,'4205':3600,'4209':1500};
+function bbData(y){return y===now.getFullYear()?BB:BB.map(c=>[c[0],c[1].map(l=>[l[0],l[1],B27[l[0]]||Math.round(l[2]*1.03/50)*50,0])]);}
+const sumL=(ls,i)=>ls.reduce((x,l)=>x+l[i],0),sumC=(cs,i)=>cs.reduce((x,c)=>x+sumL(c[1],i),0);
+S.bbY=now.getFullYear();
+S.mtg=(function(){const y=now.getFullYear(),m=now.getMonth();for(let i=0;i<3;i++){const f=new Date(y,m+i,1),d=new Date(y,m+i,1+((2-f.getDay()+7)%7)+7,18,30);if(d>now)return d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})+' · 6:30 PM · Conference room';}})();
+const staff=['Dana Price','Marcus Lee','Priya Shah','Tom Walsh','Erin Cole','Luis Ortega'];
+(function seed(){const y=now.getFullYear(),m=now.getMonth();const E=S.events;
+ [[3,0],[4,0],[9,1],[10,1],[12,2],[17,3],[18,3],[23,4],[24,4],[24,5],[26,2]].forEach(([d,i])=>E.push({d:key(new Date(y,m,d)),t:staff[i],c:''}));
+ [[2,'Marcus Lee'],[19,'Erin Cole']].forEach(([d,n])=>E.push({d:key(new Date(y,m,d)),t:'🎂 '+n,c:'bd'}));
+ [24,25].forEach(d=>E.push({d:key(new Date(y,11,d)),t:'Offices closed',c:'oc'}));E.push({d:key(new Date(y,m,28)),t:'Offices closed',c:'oc'});
+ E.push({d:key(now),t:'Dana Price',c:''});})();
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),2600);}
+function theme(){const p=PAL[S.month];document.documentElement.style.setProperty('--acc',p[1]);document.documentElement.style.setProperty('--accL',p[2]);}
+function greet(){const h=now.getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening';}
+const dateLine=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+
+function drawMe(){const me=$('me');
+ if(S.role==='staff'){const left=S.pto.allow-S.pto.used,pct=S.pto.used/S.pto.allow,C=2*Math.PI*46;
+  me.innerHTML='<h2 style="font-size:26px">'+greet()+', Jordan</h2><div class="r"><span>'+dateLine+'</span><span class="pill">My PTO '+S.year+'</span></div>'+
+  '<div class="ring"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="12"/><circle cx="55" cy="55" r="46" fill="none" stroke="var(--accL)" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(C*pct)+' '+C+'" transform="rotate(-90 55 55)"/></svg><div><div class="big">'+left+'</div>PTO days left<br>of '+S.pto.allow+' in '+S.year+'</div></div>'+
+  '<div class="stats"><div class="stat"><b>'+S.pto.used+'</b>PTO days used</div><div class="stat"><b>'+(S.sundays.allow-S.sundays.used)+' of '+S.sundays.allow+'</b>Sundays off left</div><button class="stat btn" data-act="pto"><b>+</b>Request a day off</button></div>'+
+  '<div style="font-size:12.5px;opacity:.7;margin-top:auto">Only you can see this. Updates when a request is approved.</div>';}
+ else if(S.role==='leader'){const ls=S.budget[S.bYear]||[],A=ls.reduce((x,l)=>x+l[2],0),Sp=ls.reduce((x,l)=>x+l[3],0);
+  me.innerHTML='<h2 style="font-size:26px">'+greet()+', Sam</h2><div class="r"><span>'+dateLine+'</span><span class="pill">Men’s &amp; Seniors</span></div>'+
+  '<div class="r" style="opacity:1"><h3 style="font-size:15px">'+S.bYear+' budget</h3><span class="yt">'+[S.year,S.year+1].map(y=>'<button data-y="'+y+'" class="'+(y===S.bYear?'on':'')+'">'+y+'</button>').join('')+'</span></div>'+
+  '<div style="font-size:13px;opacity:.85"><b style="font-size:20px">'+money(A-Sp)+'</b> left of '+money(A)+' · '+money(Sp)+' spent</div>'+
+  ls.map(l=>'<div class="ln"><div class="lt"><span>'+esc(l[1])+' <i>'+l[0]+'</i></span><span>'+money(l[2]-l[3])+' left</span></div><div class="bar"><div style="width:'+Math.min(100,Math.round(l[3]/l[2]*100))+'%"></div></div></div>').join('');}
+ else{const cy=bbData(now.getFullYear()),exp=sumC(cy,3),bud=sumC(cy,2),inc=Math.round(exp*1.042/100)*100,pct=Math.round(exp/bud*100);
+  me.innerHTML='<h2 style="font-size:26px">'+greet()+', board</h2><div class="r"><span>'+dateLine+'</span><span class="pill">Board of directors</span></div>'+
+  '<div class="stats"><div class="stat"><b>'+money(inc)+'</b>Income, year to date</div><div class="stat"><b>'+money(exp)+'</b>Expenses, year to date</div><div class="stat"><b>'+money(inc-exp)+'</b>Net</div></div>'+
+  '<div class="ln"><div class="lt"><span>Budget used</span><span>'+pct+'% with 1 month left</span></div><div class="bar"><div style="width:'+pct+'%"></div></div></div>'+
+  '<div class="mtg"><div class="nx"><b>Next board meeting</b>'+esc(S.mtg)+'</div><div class="stats"><button class="stat btn" data-act="startmtg"><b>'+icon('vid')+'</b>Start meeting</button><button class="stat ghost" data-act="schedmtg"><b>'+icon('cal')+'</b>Schedule meeting</button></div></div>';}
+}
+function drawSide(){
+ $('chips').innerHTML='<button class="chip th" data-act="temp">'+icon('th')+'Room Temps <span style="font-weight:400">'+S.temp+'°</span></button>'+(S.role==='staff'?'<button class="chip" data-act="packet">'+icon('doc')+'My Packet</button>':'');
+ const out=[...new Set(S.events.filter(e=>e.d===key(now)&&!e.c).map(e=>e.t.split(' ')[0]))];$('outToday').textContent=out.join(', ')||'Everyone is in';
+ const T={staff:[['pto','cal','Request Time Off','Vacation, personal & sick'],['comms','mega','Comms Request','Graphics, video, promo'],['fac','wr','Facilities Request','Repairs, setup, cleaning'],['pol','doc','Policies & Handbook','Staff guidelines'],['reimb','rc','Reimbursements','Purchases & receipts'],['trip','car','Log a Trip','Mileage at the IRS rate']],
+  leader:[['ask','mail','Questions?','Email the office'],['comms','mega','Comms Request','Graphics, video, promo'],['fac','wr','Facilities Request','Repairs, setup, cleaning'],['reimb','rc','Reimbursements','Purchases & receipts']],
+  board:[['min','doc','Minutes','Notes & action items'],['bdg','rc','Full Budget','Every line, both years'],['docs','doc','Church Documents','Bylaws, beliefs & policies'],['ask','mail','Questions?','Email the office']]}[S.role];
+ $('tiles').innerHTML=T.map(t=>'<button class="tile" data-act="'+t[0]+'"><span class="ic">'+icon(t[1])+'</span><span style="display:block"><b>'+esc(t[2])+'</b><span>'+esc(t[3])+'<span aria-hidden="true">→</span></span></span></button>').join('');}
+function drawLower(){const L=$('lower');
+ if(S.role==='board'){const outs=S.events.filter(e=>!e.c&&e.d>=key(now)).sort((a,b)=>a.d<b.d?-1:1).slice(0,5);
+  L.innerHTML='<div class="hd"><h2>Staff time off</h2><span class="badge">Next 30 days</span></div><p class="sub">Names only. The reason is never shown.</p>'+outs.map(e=>'<div class="it" style="cursor:default"><span class="d">'+new Date(e.d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})+'</span><span>'+esc(e.t)+'</span><span></span></div>').join('');return;}
+ const open=S.receipts.filter(r=>!r.done);
+ L.innerHTML='<div class="hd"><h2>Missing receipts</h2><span class="badge'+(open.length?' warn':'')+'">'+(open.length?open.length+' missing':'All caught up')+'</span></div>'+
+ '<p class="sub">'+(open.length?money(open.reduce((x,r)=>x+r.a,0))+' in card charges without a receipt · due the 3rd. Tap a charge to add its receipt.':'Every card charge has a receipt. Thank you!')+'</p>'+
+ S.receipts.map(r=>'<button class="it'+(r.done?' done':'')+'" data-rc="'+r.k+'"'+(r.done?' disabled':'')+'><span class="d">'+r.d+'</span><span>'+esc(r.m)+'</span><span class="a">'+money(r.a)+'</span></button>').join('')+
+ '<input type="file" id="rcf" accept="image/*,application/pdf" hidden><button class="link" data-act="reimb">Paid out of pocket? Submit a reimbursement →</button>';}
+function drawBud(){const el=$('bbud');el.hidden=S.role!=='board';if(el.hidden)return;
+ const y0=now.getFullYear(),cats=bbData(S.bbY),A=sumC(cats,2),Sp=sumC(cats,3),fresh=Sp===0;
+ el.innerHTML='<div class="ch"><div><h2>Church budget</h2><div class="sub" style="margin:0">Every category and line. Tap a category to see its lines.</div></div><div class="yr">'+[y0,y0+1].map(y=>'<button data-by="'+y+'" class="'+(y===S.bbY?'on':'')+'">'+y+'</button>').join('')+'</div></div>'+
+ '<div class="bsum"><div><b>'+money(A)+'</b>Budget</div><div><b>'+money(Sp)+'</b>Spent'+(fresh?' (starts after January)':'')+'</div><div><b>'+money(A-Sp)+'</b>Left</div><div><b>'+(A?Math.round(Sp/A*100):0)+'%</b>Used</div></div>'+
+ cats.map(c=>{const a=sumL(c[1],2),s=sumL(c[1],3),p=a?Math.min(100,Math.round(s/a*100)):0;
+  return '<details class="bc"><summary><span>'+esc(c[0])+'</span><span class="bn hm">'+money(a)+'<small>Budget</small></span><span class="bn hm">'+money(s)+'<small>Spent</small></span><span class="bn'+(s>a?' over':'')+'">'+money(a-s)+'<small>Left</small></span><i aria-hidden="true">›</i><span class="bbar"><div style="width:'+p+'%"></div></span></summary>'+
+  c[1].map(l=>'<div class="bl"><span><span class="c">'+l[0]+'</span>'+esc(l[1])+'</span><span class="bn hm">'+money(l[2])+'</span><span class="bn hm">'+money(l[3])+'</span><span class="bn'+(l[3]>l[2]?' over':'')+'">'+money(l[2]-l[3])+'</span><span></span></div>').join('')+'</details>';}).join('');}
+function drawCal(){const y=S.calY,m=S.calM;$('calT').textContent=MON[m]+' '+y;
+ const first=new Date(y,m,1),start=add(first,-first.getDay());let h=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>'<div class="dow">'+d+'</div>').join('');
+ for(let i=0;i<42;i++){const d=add(start,i);if(i>=35&&d.getMonth()!==m)break;const k=key(d),ev=S.events.filter(e=>e.d===k);
+  h+='<div class="day'+(d.getMonth()!==m?' o':'')+(d.getDay()===0?' sun':'')+(k===key(now)?' today':'')+'"><span>'+d.getDate()+'</span>'+ev.map(e=>{const w=e.t.split(' ');const t=e.c?e.t:(w.length>1?w[0]+' '+w[1][0]+'.':e.t);return '<span class="e '+e.c+'" title="'+esc(e.t)+'">'+esc(t)+'</span>';}).join('')+'</div>';}
+ $('grid').innerHTML=h;}
+function all(){theme();$('heroT').textContent={staff:'Home | Staff Hub',leader:'Home | Leaders Hub',board:'Board of Directors'}[S.role];drawMe();drawSide();drawLower();drawBud();drawCal();}
+
+const D=$('dlg'),F=$('dlf');
+function dlg(html,onOk,lbl){F.innerHTML=html+'<div class="acts"><button value="x" type="button" data-close>Cancel</button>'+(onOk?'<button class="go" value="ok">'+(lbl||'Submit')+'</button>':'')+'</div>';
+ F.onsubmit=e=>{e.preventDefault();if(onOk&&onOk()!==false)D.close();};D.showModal();const f=F.querySelector('input,select,textarea');if(f)f.focus();}
+F.addEventListener('click',e=>{if(e.target.closest('[data-close]'))D.close();});
+const FORMS={
+ pto:()=>dlg('<h2>Request time off</h2><div class="row2"><label>First day<input type="date" id="f1" required value="'+key(add(now,7))+'"></label><label>Last day<input type="date" id="f2" required value="'+key(add(now,8))+'"></label></div><label>Type<select id="f3"><option>Vacation</option><option>Personal</option><option>Sick</option><option>Sunday off</option></select></label><label>Note for your supervisor<textarea id="f4" rows="2" placeholder="Optional"></textarea></label>',()=>{
+  const a=new Date($('f1').value+'T12:00'),b=new Date($('f2').value+'T12:00');if(b<a){toast('The last day is before the first day.');return false;}
+  let n=0;for(let d=a;d<=b;d=add(d,1)){S.events.push({d:key(d),t:'Jordan Reyes',c:''});n++;}
+  if($('f3').value==='Sunday off')S.sundays.used++;else S.pto.used=Math.min(S.pto.allow,S.pto.used+n);
+  S.calY=a.getFullYear();S.calM=a.getMonth();all();toast('Approved for the demo: on the calendar as “Jordan R.”, reason hidden.');}),
+ reimb:()=>dlg('<h2>Request reimbursement</h2><div class="row2"><label>Date<input type="date" id="r1" value="'+key(now)+'"></label><label>Amount<input id="r2" inputmode="decimal" placeholder="$0.00" required></label></div><label>Store<input id="r3" placeholder="e.g. Target" required></label><label>What was it for?<input id="r4" placeholder="e.g. Snacks for small group"></label><label>Receipt photo<input type="file" accept="image/*,application/pdf"></label>',()=>{
+  const a=parseFloat($('r2').value.replace(/[^0-9.]/g,''));if(!a){toast('Enter the amount.');return false;}S.reimb.unshift({d:'Today',m:$('r3').value,a:a,s:'Submitted'});toast('Submitted: '+money(a)+' at '+$('r3').value+'. Approvers get an email.');}),
+ trip:()=>dlg('<h2>Log a trip</h2><label>From<input id="t1" value="Church office"></label><label>To<input id="t2" placeholder="e.g. Hospital visit, Main St"></label><label>Round-trip miles<input id="t3" inputmode="decimal" value="18"></label>',()=>{const mi=parseFloat($('t3').value)||0;toast(mi+' miles logged · '+money(mi*0.7)+' at the IRS rate.');}),
+ comms:()=>dlg('<h2>Comms request</h2><label>What do you need?<select><option>Graphic</option><option>Video</option><option>Announcement</option><option>Social post</option></select></label><label>Event or topic<input required placeholder="e.g. Men’s breakfast"></label><label>Needed by<input type="date" value="'+key(add(now,14))+'"></label>',()=>toast('Sent to the comms team.')),
+ fac:()=>dlg('<h2>Facilities request</h2><label>Room<select><option>Auditorium</option><option>Youth room</option><option>Conference room</option><option>Fellowship hall</option></select></label><label>What’s needed?<textarea rows="3" required placeholder="e.g. 8 round tables set for Saturday"></textarea></label>',()=>toast('Sent to facilities.')),
+ temp:()=>{const draw=()=>{$('tv').textContent=S.temp+'°';};dlg('<h2>Room temps</h2><div class="temp"><span>Fellowship hall</span><span style="display:flex;gap:8px;align-items:center"><button type="button" id="dn" aria-label="2 degrees cooler">−2</button><b id="tv"></b><button type="button" id="up" aria-label="2 degrees warmer">+2</button></span></div><button type="button" class="link" id="set70">Set to 70° for 2 hours</button><div class="sub" style="margin:0">Staff can set 67–72°. Changes revert after 2 hours.</div>',null);draw();
+  $('dn').onclick=()=>{S.temp=Math.max(67,S.temp-2);draw();drawSide();};$('up').onclick=()=>{S.temp=Math.min(72,S.temp+2);draw();drawSide();};$('set70').onclick=()=>{S.temp=70;draw();drawSide();};},
+ pol:()=>dlg('<h2>Policies &amp; handbook</h2><div class="it" style="cursor:default"><span class="d">v8</span><span>Staff handbook</span><span class="a">Signed</span></div><div class="it" style="cursor:default"><span class="d">1 pg</span><span>Alcohol use quick reference</span><span></span></div><div class="it" style="cursor:default"><span class="d">1 pg</span><span>Church card policy</span><span></span></div>',null),
+ docs:()=>{dlg('<h2>Church documents</h2><p class="sub">The governing documents and staff policies, always the current version.</p>'+[['Bylaws','Adopted 2019 · amended 2025'],['Statement of Faith','What the church believes'],['Core Beliefs','Values and distinctives'],['Articles of Amendment','Filed with the state'],['Staff Handbook','Version 8 · December 2026']].map(d=>'<button type="button" class="it" data-doc="'+esc(d[0])+'"><span class="d">'+icon('doc')+'</span><span>'+esc(d[0])+'<span style="display:block;font-size:12.5px;color:var(--mute)">'+esc(d[1])+'</span></span><span class="a">Open →</span></button>').join(''),null);
+  F.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>toast('Demo: '+b.dataset.doc+' opens in Google Drive, view-only.'));},
+ banner:()=>dlg('<h2>Weekly banner</h2><p class="sub">Every Monday morning the hub pulls the newest photos your church posted to Instagram and lays them out as a collage in this banner. Nobody has to upload anything.</p><label>Photos in the collage<select><option>7 photos</option><option>5 photos</option><option>3 photos</option></select></label><label>Photo source<select><option>Instagram · @cedarhillchurch</option></select></label><label>Refresh<select><option>Every Monday</option><option>Every day</option></select></label><div class="sub" style="margin:0">Only photos are used. Videos and stories are skipped.</div>',null),
+ packet:()=>dlg('<h2>My packet</h2><p class="sub">Each contractor sees only their own onboarding packet: role, pay, days off, and the forms to sign.</p>',null),
+ ask:()=>dlg('<h2>Questions?</h2><p class="sub">This tile opens an email to the office: office@cedarhill.example</p>',null),
+ min:()=>dlg('<h2>Board minutes</h2><div class="it" style="cursor:default"><span class="d">Nov 11</span><span>Approve 2027 budget draft</span><span class="a">Done</span></div><div class="it" style="cursor:default"><span class="d">Nov 11</span><span>Roof bids, 3 quotes</span><span class="a">Open</span></div><p class="sub">Action items can be assigned to a board member. Everyone gets an email when one is marked done.</p>',null),
+ bdg:()=>$('bbud').scrollIntoView({behavior:'smooth',block:'start'}),
+ startmtg:()=>dlg('<h2>Start board meeting</h2><p class="sub">Opens a Google Meet in your own Google account. Turn on Gemini’s “Take notes for me” and the notes and action items are saved for the board. Only the board chair and vice chair see this button.</p><label>Meeting<select><option>'+esc(S.mtg)+'</option><option>Special meeting</option></select></label>',()=>toast('Demo: in your hub this opens Google Meet with Gemini taking notes.'),'Start meeting'),
+ schedmtg:()=>dlg('<h2>Schedule a meeting</h2><div class="row2"><label>Date<input type="date" id="m1" required value="'+key(add(now,14))+'"></label><label>Time<input type="time" id="m2" required value="18:30"></label></div><label>Where<select id="m3"><option>In person · Conference room</option><option>Google Meet</option></select></label><label>Agenda<textarea id="m4" rows="3" placeholder="Optional"></textarea></label>',()=>{const d=new Date($('m1').value+'T'+$('m2').value);if(isNaN(d)){toast('Pick a date and time.');return false;}
+  S.mtg=d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})+' · '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' · '+($('m3').value.indexOf('In')===0?'Conference room':'Google Meet');drawMe();toast('Calendar invites sent to every board member.');},'Schedule')};
+
+document.addEventListener('click',e=>{
+ const r=e.target.closest('[data-r]');if(r){S.role=r.dataset.r;document.querySelectorAll('[data-r]').forEach(b=>b.classList.toggle('on',b===r));all();return;}
+ const by=e.target.closest('[data-by]');if(by){S.bbY=+by.dataset.by;drawBud();return;}
+ const y=e.target.closest('[data-y]');if(y){S.bYear=+y.dataset.y;drawMe();return;}
+ const a=e.target.closest('[data-act]');if(a&&FORMS[a.dataset.act]){FORMS[a.dataset.act]();return;}
+ const rc=e.target.closest('[data-rc]');if(rc){S.pick=+rc.dataset.rc;$('rcf').click();}
+});
+document.addEventListener('change',e=>{if(e.target.id==='rcf'&&e.target.files[0]){const r=S.receipts.find(x=>x.k===S.pick);if(r){r.done=true;drawLower();toast('Receipt for '+r.m+' sent to the receipt app. Charge cleared.');}}
+ if(e.target.id==='month'){S.month=+e.target.value;theme();toast(PAL[S.month][0]+' is '+MON[S.month-1]+'’s color.');}});
+$('month').innerHTML=MON.map((m,i)=>'<option value="'+(i+1)+'"'+(i+1===S.month?' selected':'')+'>'+m+' · '+PAL[i+1][0]+'</option>').join('');
+S.calY=now.getFullYear();S.calM=now.getMonth();
+$('prev').onclick=()=>{S.calM--;if(S.calM<0){S.calM=11;S.calY--;}drawCal();};$('next').onclick=()=>{S.calM++;if(S.calM>11){S.calM=0;S.calY++;}drawCal();};$('today').onclick=()=>{S.calY=now.getFullYear();S.calM=now.getMonth();drawCal();};
+all();
+}
+</script>
+</body></html>

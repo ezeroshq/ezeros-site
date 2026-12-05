@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EzerOS · The staff hub for churches</title>
+<meta name="description" content="Ezer is Hebrew for helper. EzerOS puts time off, receipts, ministry budgets and board reports on one home page, built inside your church's Google Workspace.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:"Open Sans",Arial,sans-serif;color:#1d2b36;background:#f7fafc}
+h1,h2,h3{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;letter-spacing:-.015em;margin:0;line-height:1.08}
+p{margin:0}
+a{color:#2a6db0}a:hover{color:#1d4f80}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+details[open] .plus{transform:rotate(45deg)}
+</style>
+<style>html{scroll-behavior:smooth}</style>
+</head>
+<body>
+<div style="width:100%;font-size:17px;line-height:1.6">
+
+<div id="welcome" hidden style="background:#2f8a5b;color:#fff;text-align:center;padding:12px 20px;font:700 17px 'Plus Jakarta Sans',sans-serif"></div>
+<header style="background:#fff;border-bottom:1px solid #dce4eb">
+<div style="max-width:1180px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+<img src="logo.svg" alt="EzerOS" width="104" height="53" style="display:block;height:53px;width:auto">
+<nav style="display:flex;gap:22px;flex-wrap:wrap;margin-left:auto;font-weight:600;font-size:15px">
+<a href="#why" style="color:#1d2b36;text-decoration:none">Why</a>
+<a href="#features" style="color:#1d2b36;text-decoration:none">What's inside</a>
+<a href="#connections" style="color:#1d2b36;text-decoration:none">Connections</a>
+<a href="#pricing" style="color:#1d2b36;text-decoration:none">Pricing</a>
+<a href="#faq" style="color:#1d2b36;text-decoration:none">FAQ</a>
+</nav>
+<a href="#founding" style="background:#2a6db0;color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:11px 18px;border-radius:12px;min-height:44px;box-sizing:border-box">Apply for a free build</a>
+</div>
+</header>
+
+<section style="background:#1d2b36;color:#fff">
+<div style="max-width:1180px;margin:0 auto;padding:88px 24px 80px;display:flex;flex-wrap:wrap;gap:48px;align-items:center">
+<div style="flex:1 1 520px;display:flex;flex-direction:column;gap:22px">
+<span id="spotsBadge" style="align-self:flex-start;background:#2a6db0;border-radius:20px;padding:5px 14px;font:700 14px 'Plus Jakarta Sans',sans-serif;letter-spacing:.6px">NOW TAKING 5 FOUNDER CHURCHES · APPLY BY DEC 31</span>
+<h1 style="font-size:clamp(40px,5.4vw,68px);font-weight:600">Your church office, on one screen</h1>
+<p style="margin:0;font-size:18px;color:#9cc7ee;max-width:560px"><b style="color:#fff">Ezer</b> (AY-zer) is the Hebrew word for <b style="color:#fff">“helper.”</b> It’s the word Genesis 2:18 uses for the helper God made, because it is not good to be alone. EzerOS is that helper for your church office.</p>
+<p style="font-size:20px;color:#c9d6e0;max-width:560px">EzerOS puts time off, receipts, ministry budgets and board reports on one home page, built inside the Google Workspace your church already has. No new app. No new login.</p>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">
+<a href="sample-hub.html" style="background:#fff;color:#1d2b36;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px">Try the sample hub</a>
+<a href="#founding" style="border:2px solid #9cc7ee;color:#9cc7ee;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:12px">Claim a free build</a>
+</div>
+</div>
+<div style="flex:1 1 380px;background:#2c3e4c;border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:12px" aria-hidden="true">
+<div style="display:flex;justify-content:space-between;font-size:14px;color:#c9d6e0"><span>Good morning, Sarah</span><span style="background:#2a6db0;color:#fff;border-radius:20px;padding:2px 12px;font:700 13px 'Plus Jakarta Sans',sans-serif">STAFF</span></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<div style="flex:1 1 120px;background:rgba(255,255,255,.1);border-radius:12px;padding:12px"><b style="display:block;font:700 30px 'Plus Jakarta Sans',sans-serif">11</b><span style="font-size:13px">PTO days left</span></div>
+<div style="flex:1 1 120px;background:rgba(255,255,255,.1);border-radius:12px;padding:12px"><b style="display:block;font:700 30px 'Plus Jakarta Sans',sans-serif">3</b><span style="font-size:13px">Sundays off left</span></div>
+<div style="flex:1 1 120px;background:#2a6db0;border-radius:12px;padding:12px"><b style="display:block;font:700 30px 'Plus Jakarta Sans',sans-serif">2</b><span style="font-size:13px">Receipts due Friday</span></div>
+</div>
+<div style="background:rgba(255,255,255,.08);border-radius:12px;padding:12px;font-size:14px"><b>Out today:</b> Mike, Jen</div>
+<div style="font-size:14px"><div style="display:flex;justify-content:space-between"><span>Youth budget</span><span>$3,140 left of $8,000</span></div><div style="height:7px;border-radius:4px;background:rgba(255,255,255,.15);margin-top:6px"><div style="width:61%;height:100%;border-radius:4px;background:#9cc7ee"></div></div></div>
+</div>
+</div>
+</section>
+
+<section id="why" style="max-width:1180px;margin:0 auto;padding:88px 24px 40px">
+<h2 style="font-size:clamp(32px,4vw,46px);max-width:760px">Church staff run on five apps, a group text and a lot of email</h2>
+<p style="font-size:19px;color:#4a5d6c;max-width:760px;margin-top:16px">In most churches, an executive pastor or administrator does HR and finance on the side. The work isn't hard. It's scattered, and someone has to chase it.</p>
+<div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:36px">
+<div style="flex:1 1 320px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:24px"><h3 style="font-size:21px">Time off lives in texts</h3><p style="color:#4a5d6c;margin-top:8px">Requests come by email, text and hallway conversation. Nobody is sure who has Sunday off or how many days they have left.</p></div>
+<div style="flex:1 1 320px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:24px"><h3 style="font-size:21px">You chase every receipt</h3><p style="color:#4a5d6c;margin-top:8px">Card charges pile up without receipts, and the bookkeeper finds out at month end.</p></div>
+<div style="flex:1 1 320px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:24px"><h3 style="font-size:21px">Leaders guess at budgets</h3><p style="color:#4a5d6c;margin-top:8px">Ministry leaders can't see what's left, so they ask you, or they overspend.</p></div>
+<div style="flex:1 1 320px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:24px"><h3 style="font-size:21px">Board reports take a weekend</h3><p style="color:#4a5d6c;margin-top:8px">Every meeting means pulling numbers from three places into a fresh document.</p></div>
+<div style="flex:1 1 320px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:24px"><h3 style="font-size:21px">Policies get lost</h3><p style="color:#4a5d6c;margin-top:8px">The handbook is a PDF somewhere, and you can't prove who has read it.</p></div>
+<div style="flex:1 1 320px;background:#1d2b36;color:#fff;border-radius:18px;padding:24px"><h3 style="font-size:21px;color:#9cc7ee">EzerOS fixes this</h3><p style="color:#c9d6e0;margin-top:8px">Each person sees their own piece on one page, and the hub does the reminding for you.</p></div>
+</div>
+</section>
+
+<section id="features" style="max-width:1180px;margin:0 auto;padding:56px 24px">
+<h2 style="font-size:clamp(32px,4vw,46px)">What's inside</h2>
+<p style="font-size:19px;color:#4a5d6c;max-width:760px;margin-top:12px">Every church gets the core. Add-ons switch on only when you have the tools behind them.</p>
+<div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:32px">
+<div style="flex:1 1 260px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:22px"><span style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#1e7b45;letter-spacing:.6px">CORE</span><h3 style="font-size:20px;margin-top:6px">Home page</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">PTO balance, quick links, who's out today and the staff calendar, on one screen.</p></div>
+<div style="flex:1 1 260px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:22px"><span style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#1e7b45;letter-spacing:.6px">CORE</span><h3 style="font-size:20px;margin-top:6px">Time off and PTO</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">Requests, approvals and balances, with Sundays-off and part-time rules built in.</p></div>
+<div style="flex:1 1 260px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:22px"><span style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#1e7b45;letter-spacing:.6px">CORE</span><h3 style="font-size:20px;margin-top:6px">Staff calendar</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">Who's out and when the offices close. Names only, never the reason.</p></div>
+<div style="flex:1 1 260px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:22px"><span style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#1e7b45;letter-spacing:.6px">CORE</span><h3 style="font-size:20px;margin-top:6px">Policies and handbook</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">Every policy in one place, with read-and-acknowledge tracking.</p></div>
+<div style="flex:1 1 260px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:22px"><span style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#1e7b45;letter-spacing:.6px">CORE</span><h3 style="font-size:20px;margin-top:6px">Reimbursements</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">Purchase and mileage requests that route to the right approver.</p></div>
+<div style="flex:1 1 260px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:22px"><span style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#2a6db0;letter-spacing:.6px">ADD-ON</span><h3 style="font-size:20px;margin-top:6px">Missing receipts</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">Matches card charges from Amex, Ramp or your bank to receipts in SparkReceipt, with automatic reminders.</p></div>
+<div style="flex:1 1 260px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:22px"><span style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#2a6db0;letter-spacing:.6px">ADD-ON</span><h3 style="font-size:20px;margin-top:6px">Budgets and board dashboard</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">Updated from a QuickBooks statement of activity. Each ministry sees spent vs. left; the board sees it all.</p></div>
+<div style="flex:1 1 260px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:22px"><span style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#2a6db0;letter-spacing:.6px">ADD-ON</span><h3 style="font-size:20px;margin-top:6px">Board minutes</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">Private minutes and action items, with Gemini meeting notes.</p></div>
+</div>
+</section>
+
+<section id="connections" style="max-width:1180px;margin:0 auto;padding:24px 24px 56px">
+<h2 style="font-size:clamp(32px,4vw,46px)">Works with your tools</h2>
+<p style="font-size:19px;color:#4a5d6c;max-width:760px;margin-top:12px">Keep the card, receipt app, accounting software and church management system you already have. We connect them during setup.</p>
+<div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:32px">
+<div style="flex:1 1 300px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:22px"><span style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#2a6db0;letter-spacing:.6px">REQUIRED</span><h3 style="font-size:20px;margin-top:6px">Google Workspace</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">The hub lives in your Workspace. Staff sign in with their church Google account.</p></div><div style="flex:1 1 300px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:22px"><span style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#2a6db0;letter-spacing:.6px">MISSING RECEIPTS</span><h3 style="font-size:20px;margin-top:6px">Amex or any credit card</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">Download a statement of activity from Amex or your card company. The hub matches every charge to a receipt and reminds cardholders automatically.</p></div><div style="flex:1 1 300px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:22px"><span style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#2a6db0;letter-spacing:.6px">MISSING RECEIPTS</span><h3 style="font-size:20px;margin-top:6px">Ramp</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">Card charges and receipts from Ramp flow in, so missing receipts are tracked without anyone checking by hand.</p></div><div style="flex:1 1 300px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:22px"><span style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#2a6db0;letter-spacing:.6px">MISSING RECEIPTS</span><h3 style="font-size:20px;margin-top:6px">SparkReceipt</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">When staff snap a receipt in SparkReceipt, the matching charge clears in the hub.</p></div><div style="flex:1 1 300px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:22px"><span style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#2a6db0;letter-spacing:.6px">BUDGETS</span><h3 style="font-size:20px;margin-top:6px">QuickBooks</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">Export a statement of activity from QuickBooks. Every ministry budget and the board view update automatically.</p></div><div style="flex:1 1 300px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:22px"><span style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#2a6db0;letter-spacing:.6px">BOARD MINUTES</span><h3 style="font-size:20px;margin-top:6px">Gemini in Google Meet</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">Start meeting opens a Google Meet in the board chair’s account with Gemini taking notes, saved to the board’s minutes folder.</p></div>
+<div style="flex:1 1 300px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:22px"><span style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#2a6db0;letter-spacing:.6px">FORMS &amp; PEOPLE</span><h3 style="font-size:20px;margin-top:6px">Planning Center</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">Comms, facilities and other requests submitted on Planning Center forms land on the right person's home page in the hub.</p></div><div style="flex:1 1 300px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:22px"><span style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#2a6db0;letter-spacing:.6px">FORMS &amp; PEOPLE</span><h3 style="font-size:20px;margin-top:6px">Pushpay ChMS (ChurchStaq)</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">Form responses from Pushpay ChMS flow into the hub, so requests show up where staff already work.</p></div>
+<div style="flex:1 1 300px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:22px"><span style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#2a6db0;letter-spacing:.6px">WEEKLY BANNER</span><h3 style="font-size:20px;margin-top:6px">Instagram</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">Every Monday, your church's newest Instagram photos become a collage banner on everyone's home page.</p></div>
+</div>
+</section>
+
+<section style="background:#fff;border-top:1px solid #dce4eb;border-bottom:1px solid #dce4eb">
+<div style="max-width:1180px;margin:0 auto;padding:72px 24px;display:flex;flex-wrap:wrap;gap:40px">
+<div style="flex:1 1 300px"><h2 style="font-size:clamp(30px,3.6vw,42px)">Why churches pick it</h2><p style="color:#4a5d6c;margin-top:12px">Built by a church executive pastor for the way church staff actually work.</p></div>
+<div style="flex:2 1 600px;display:flex;flex-wrap:wrap;gap:24px">
+<div style="flex:1 1 260px"><h3 style="font-size:20px">Runs in Google Workspace</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">It lives in the tools your church already pays for. Staff sign in with their church Google account.</p></div>
+<div style="flex:1 1 260px"><h3 style="font-size:20px">Your data stays yours</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">Everything is stored in your church's own Google account, never on our servers.</p></div>
+<div style="flex:1 1 260px"><h3 style="font-size:20px">Made for church</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">Sundays off, discretionary funds, ministry budgets and a board view come standard.</p></div>
+<div style="flex:1 1 260px"><h3 style="font-size:20px">Three views</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">Staff, ministry leaders and the board each see what they need and nothing more.</p></div>
+</div>
+</div>
+</section>
+
+<section style="max-width:1180px;margin:0 auto;padding:80px 24px 40px">
+<h2 style="font-size:clamp(30px,3.6vw,42px)">How it works</h2>
+<div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:28px">
+<div style="flex:1 1 240px;border-top:4px solid #2a6db0;padding-top:16px"><b style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#2a6db0">STEP 1</b><h3 style="font-size:20px;margin-top:4px">Discovery call</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">We learn your staff, approval chain, PTO rules and tools.</p></div>
+<div style="flex:1 1 240px;border-top:4px solid #2a6db0;padding-top:16px"><b style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#2a6db0">STEP 2</b><h3 style="font-size:20px;margin-top:4px">We build it</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">Your hub, in your Workspace, with your logo and colors. About two weeks.</p></div>
+<div style="flex:1 1 240px;border-top:4px solid #2a6db0;padding-top:16px"><b style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#2a6db0">STEP 3</b><h3 style="font-size:20px;margin-top:4px">Train your team</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">One recorded training call for staff, plus a short guide for your admin.</p></div>
+<div style="flex:1 1 240px;border-top:4px solid #2a6db0;padding-top:16px"><b style="font:700 15px 'Plus Jakarta Sans',sans-serif;color:#2a6db0">STEP 4</b><h3 style="font-size:20px;margin-top:4px">Go live</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">Monthly check-ins, updates and email support from then on.</p></div>
+</div>
+</section>
+
+<section id="founding" style="max-width:1180px;margin:0 auto;padding:48px 24px">
+<div style="background:#2a6db0;color:#fff;border-radius:26px;padding:48px 40px;display:flex;flex-wrap:wrap;gap:36px;align-items:center">
+<div style="flex:1 1 460px;display:flex;flex-direction:column;gap:14px">
+<span id="spotsLine" style="font:700 15px 'Plus Jakarta Sans',sans-serif;letter-spacing:.8px">FOUNDER CHURCH PROGRAM · 5 SPOTS · APPLY BY DEC 31, 2026</span>
+<p id="partners" hidden style="margin:0;font-size:16px;background:rgba(255,255,255,.14);border-radius:12px;padding:10px 14px"></p>
+<h2 style="font-size:clamp(32px,4vw,48px)">We'll build your hub for free</h2>
+<p style="font-size:18px">Five churches get a full build with no setup fee, a $750–$1,500 value, and pay nothing for the first 12 months. After that, you keep today's prices for as long as you stay. In return, you use it with your staff and tell us honestly what works and what doesn't.</p>
+</div>
+<div style="flex:1 1 340px;background:rgba(0,0,0,.18);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:10px;font-size:16px">
+<b style="font:700 18px 'Plus Jakarta Sans',sans-serif;letter-spacing:.5px">FOUNDER CHURCHES GET</b>
+<span>✓ No setup fee: build, branding and training included</span>
+<span>✓ First 12 months free</span>
+<span>✓ Today's prices locked in for as long as you stay</span>
+<span>✓ A say in what we build next</span>
+<b style="font:700 18px 'Plus Jakarta Sans',sans-serif;letter-spacing:.5px;margin-top:8px">WE ASK FOR</b>
+<span>• Google Workspace on your church domain</span>
+<span>• A 30-minute check-in each month</span>
+<span>• A short testimonial, if you love it</span>
+<a href="mailto:hello@ezeros.com?subject=EzerOS%20Founder%20Church%20Program" style="background:#fff;color:#1d4f80;text-decoration:none;font-weight:700;text-align:center;padding:14px;border-radius:12px;margin-top:10px">Apply by Dec 31, 2026</a>
+</div>
+</div>
+</section>
+
+<section id="pricing" style="max-width:1180px;margin:0 auto;padding:64px 24px">
+<h2 style="font-size:clamp(32px,4vw,46px)">Pricing</h2>
+<p style="font-size:19px;color:#4a5d6c;margin-top:12px">A one-time setup fee of $750–$1,500, depending on add-ons, then one monthly price by staff size.</p>
+<p style="font-size:16px;color:#1d4f80;background:#eef3f7;border-radius:12px;padding:12px 16px;margin-top:14px;display:inline-block"><b>Founder churches:</b> no setup fee, the first 12 months free, and these prices locked in for as long as you stay.</p>
+<div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:32px">
+<div style="flex:1 1 300px;background:#fff;border:1px solid #dce4eb;border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:10px"><h3 style="font-size:24px">Small</h3><span style="color:#4a5d6c">Up to 10 staff</span><b style="font:700 48px 'Plus Jakarta Sans',sans-serif">$50<span style="font-size:18px;color:#4a5d6c">/mo</span></b><span style="font-size:15px">All core modules · email support · updates</span></div>
+<div style="flex:1 1 300px;background:#1d2b36;color:#fff;border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:10px"><h3 style="font-size:24px">Growing <span style="background:#2a6db0;border-radius:20px;padding:2px 10px;font-size:13px;vertical-align:middle">MOST CHURCHES</span></h3><span style="color:#c9d6e0">11–25 staff</span><b style="font:700 48px 'Plus Jakarta Sans',sans-serif">$100<span style="font-size:18px;color:#c9d6e0">/mo</span></b><span style="font-size:15px">All core modules · email support · updates</span></div>
+<div style="flex:1 1 300px;background:#fff;border:1px solid #dce4eb;border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:10px"><h3 style="font-size:24px">Large</h3><span style="color:#4a5d6c">26–40 staff</span><b style="font:700 48px 'Plus Jakarta Sans',sans-serif">$200<span style="font-size:18px;color:#4a5d6c">/mo</span></b><span style="font-size:15px">Everything in Growing · quarterly check-in</span></div>
+</div>
+<div style="background:#fff;border:1px solid #dce4eb;border-radius:20px;padding:24px 28px;margin-top:16px;display:flex;flex-wrap:wrap;gap:12px 40px;font-size:16px">
+<div style="flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px"><b style="font:700 18px 'Plus Jakarta Sans',sans-serif;letter-spacing:.5px">ADD-ONS · $20/MO EACH</b><span style="background:#2a6db0;color:#fff;border-radius:20px;padding:6px 14px;font-weight:700;font-size:15px">All add-ons: $75/mo</span></div>
+<span style="flex:1 1 240px">Missing receipts</span>
+<span style="flex:1 1 240px">Ministry budgets</span>
+<span style="flex:1 1 240px">Board dashboard</span>
+<span style="flex:1 1 240px">Board minutes</span>
+<span style="flex:1 1 240px">Hourly time clock</span>
+<span style="flex:1 1 240px">Task notices (monday.com)</span>
+<span style="flex:1 1 240px">Weekly photo banner (Instagram)</span>
+<span style="flex:1 1 240px;color:#4a5d6c">Custom work: $75–$100/hr</span>
+</div>
+</section>
+
+<section id="faq" style="max-width:860px;margin:0 auto;padding:48px 24px 72px">
+<h2 style="font-size:clamp(32px,4vw,46px)">Questions churches ask</h2>
+<div style="display:flex;flex-direction:column;gap:10px;margin-top:28px">
+<details style="background:#fff;border:1px solid #dce4eb;border-radius:14px;padding:18px 22px"><summary style="display:flex;justify-content:space-between;gap:12px;font-weight:700">What does “Ezer” mean?<span class="plus" style="color:#2a6db0;font-size:22px;line-height:1">+</span></summary><p style="color:#4a5d6c;margin-top:10px">Ezer (pronounced AY-zer) is Hebrew for “helper.” In Genesis 2:18, God says it is not good for the man to be alone and makes a helper (ezer) for him. The same word describes God as our help in the Psalms. We named EzerOS for it because that’s the job: to help your church staff so no one carries the office alone. The “OS” stands for operating system, the one place your office runs from.</p></details>
+<details style="background:#fff;border:1px solid #dce4eb;border-radius:14px;padding:18px 22px"><summary style="display:flex;justify-content:space-between;gap:12px;font-weight:700">Do we need Google Workspace?<span class="plus" style="color:#2a6db0;font-size:22px;line-height:1">+</span></summary><p style="color:#4a5d6c;margin-top:10px">Yes, on your church's own domain. It's the only requirement. Most churches qualify for it free or discounted through Google for Nonprofits, and we can help you apply.</p></details>
+<details style="background:#fff;border:1px solid #dce4eb;border-radius:14px;padding:18px 22px"><summary style="display:flex;justify-content:space-between;gap:12px;font-weight:700">Where is our data stored?<span class="plus" style="color:#2a6db0;font-size:22px;line-height:1">+</span></summary><p style="color:#4a5d6c;margin-top:10px">In your church's Google account. We never copy it to our own servers. During setup we work in an admin account you give us, and we remove our access when we're done unless you want us for support.</p></details>
+<details style="background:#fff;border:1px solid #dce4eb;border-radius:14px;padding:18px 22px"><summary style="display:flex;justify-content:space-between;gap:12px;font-weight:700">What happens if we cancel?<span class="plus" style="color:#2a6db0;font-size:22px;line-height:1">+</span></summary><p style="color:#4a5d6c;margin-top:10px">Your sheets, calendar and documents stay in your Google account. Updates and support stop.</p></details>
+<details style="background:#fff;border:1px solid #dce4eb;border-radius:14px;padding:18px 22px"><summary style="display:flex;justify-content:space-between;gap:12px;font-weight:700">How long does setup take?<span class="plus" style="color:#2a6db0;font-size:22px;line-height:1">+</span></summary><p style="color:#4a5d6c;margin-top:10px">About two to four weeks from the discovery call to go-live, depending on add-ons and how quickly we get your staff list and PTO rules.</p></details>
+<details style="background:#fff;border:1px solid #dce4eb;border-radius:14px;padding:18px 22px"><summary style="display:flex;justify-content:space-between;gap:12px;font-weight:700">What do you need from us?<span class="plus" style="color:#2a6db0;font-size:22px;line-height:1">+</span></summary><p style="color:#4a5d6c;margin-top:10px">A staff list with roles and supervisors, your PTO rules, who approves what, your logo and colors, and a Workspace admin account for setup.</p></details>
+<details style="background:#fff;border:1px solid #dce4eb;border-radius:14px;padding:18px 22px"><summary style="display:flex;justify-content:space-between;gap:12px;font-weight:700">Do we have to change our accounting or card program?<span class="plus" style="color:#2a6db0;font-size:22px;line-height:1">+</span></summary><p style="color:#4a5d6c;margin-top:10px">No. Budgets update from a statement of activity you export from QuickBooks each month. Missing receipts works from a statement of activity downloaded from Amex or your card company, or straight from Ramp, and receipts can come in through SparkReceipt.</p></details>
+<details style="background:#fff;border:1px solid #dce4eb;border-radius:14px;padding:18px 22px"><summary style="display:flex;justify-content:space-between;gap:12px;font-weight:700">Who sees what?<span class="plus" style="color:#2a6db0;font-size:22px;line-height:1">+</span></summary><p style="color:#4a5d6c;margin-top:10px">Staff see their own balances and requests. Ministry leaders see their budgets and their team. The board sees summaries. The calendar shows who is out, never why.</p></details>
+<details style="background:#fff;border:1px solid #dce4eb;border-radius:14px;padding:18px 22px"><summary style="display:flex;justify-content:space-between;gap:12px;font-weight:700">Can it handle part-time staff and our own PTO rules?<span class="plus" style="color:#2a6db0;font-size:22px;line-height:1">+</span></summary><p style="color:#4a5d6c;margin-top:10px">Yes. Allowances, Sunday rules, carryover and part-time rules are set per church during setup.</p></details>
+<details style="background:#fff;border:1px solid #dce4eb;border-radius:14px;padding:18px 22px"><summary style="display:flex;justify-content:space-between;gap:12px;font-weight:700">Who built this?<span class="plus" style="color:#2a6db0;font-size:22px;line-height:1">+</span></summary><p style="color:#4a5d6c;margin-top:10px">Gage Haveri, an executive pastor who built EzerOS to run his own church's staff, finances and board. It's offered by Haveri Creative Solutions LLC.</p></details>
+</div>
+</section>
+
+<section style="background:#1d2b36;color:#fff">
+<div style="max-width:1180px;margin:0 auto;padding:72px 24px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between">
+<div style="flex:1 1 480px"><h2 style="font-size:clamp(30px,3.6vw,44px)">See it before you decide</h2><p style="color:#c9d6e0;margin-top:10px;font-size:18px">Click through a working sample hub as staff, a ministry leader or a board member.</p></div>
+<div style="display:flex;gap:12px;flex-wrap:wrap">
+<a href="sample-hub.html" style="background:#fff;color:#1d2b36;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px">Open the sample hub</a>
+<a href="#founding" style="background:#2a6db0;color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px">Apply for a free build</a>
+</div>
+</div>
+<div style="max-width:1180px;margin:0 auto;padding:20px 24px 28px;border-top:1px solid #2c3e4c;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;font-size:14px;color:#9fb0bd">
+<span>EzerOS · © 2026 Haveri Creative Solutions LLC · Goldsboro, NC</span>
+<span>hello@ezeros.com</span>
+</div>
+</section>
+
+</div>
+<script>
+// Founder spots and welcome banner come from founders.json (see docs/founder-welcome.md).
+fetch('founders.json', { cache: 'no-store' }).then(r => r.json()).then(f => {
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const p = (f.partners || []).filter(x => x && x.name), left = Math.max(0, (f.spots || 5) - p.length);
+  const word = ['no', 'one', 'two', 'three', 'four', 'five'][left] || left;
+  document.getElementById('spotsBadge').textContent = left ? left + ' OF ' + f.spots + ' FOUNDER SPOTS LEFT · APPLY BY ' + String(f.deadline || 'Dec 31').toUpperCase() : 'FOUNDER SPOTS ARE FULL · JOIN THE WAITLIST';
+  document.getElementById('spotsLine').textContent = 'FOUNDER CHURCH PROGRAM · ' + (left ? left + ' OF ' + f.spots + ' SPOTS LEFT' : 'FULL') + ' · APPLY BY ' + String(f.deadline || 'Dec 31').toUpperCase() + ', 2026';
+  if (!p.length) return;
+  const list = document.getElementById('partners');
+  list.innerHTML = '<b>Our founder churches:</b> ' + p.map(x => esc(x.name) + (x.city ? ' (' + esc(x.city) + ')' : '')).join(', ');
+  list.hidden = false;
+  const last = p[p.length - 1], days = (Date.now() - new Date(last.joined || 0)) / 864e5;
+  if (days >= 0 && days <= 14) {
+    const w = document.getElementById('welcome');
+    w.textContent = 'Welcome to our new partners at ' + last.name + '!' + (left ? ' ' + word.charAt(0).toUpperCase() + word.slice(1) + ' founder spot' + (left === 1 ? '' : 's') + ' left.' : '');
+    w.hidden = false;
+  }
+}).catch(() => {});
+</script>
+</body>
+</html>

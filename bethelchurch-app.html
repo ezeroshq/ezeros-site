@@ -103,6 +103,17 @@ function ezShim(c) {
     }).catch(function () {});
   }
   function frames(root) { [].forEach.call((root || document).querySelectorAll('iframe[data-ezsrc]'), loadFrame); }
+  // Catch-all: any card frame that ends up pointing straight at Google (however it got there) is taken over
+  // before it loads and filled through the app door instead. Safari can't open the Google hub inside EzerOS.com.
+  function grab(f) {
+    var u = f.getAttribute('src'); if (!u || f.hasAttribute('data-ezready') || !/^https:\/\/script\.google\.com\//.test(u)) return;
+    u = fix(u.replace(/&amp;/g, '&')); if (u.indexOf(c.hub) !== 0) return;
+    f.removeAttribute('src'); f.removeAttribute('data-ezgo'); f.setAttribute('data-ezsrc', u); loadFrame(f);
+  }
+  try { new MutationObserver(function (ms) { ms.forEach(function (m) {
+    if (m.type === 'attributes') { if (m.target.tagName === 'IFRAME') grab(m.target); return; }
+    [].forEach.call(m.addedNodes, function (n) { if (n.nodeType !== 1) return; if (n.tagName === 'IFRAME') grab(n); else if (n.querySelectorAll) [].forEach.call(n.querySelectorAll('iframe[src]'), grab); });
+  }); }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] }); } catch (e) {}
   var ih = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
   Object.defineProperty(Element.prototype, 'innerHTML', { configurable: true, enumerable: ih.enumerable, get: ih.get, set: function (v) {
     if (typeof v === 'string' && v.indexOf('<iframe') >= 0) v = fix(v);

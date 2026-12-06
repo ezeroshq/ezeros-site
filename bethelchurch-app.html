@@ -104,13 +104,13 @@ function ezShim(c) {
     if (t && t.tagName === 'IFRAME' && t.hasAttribute('data-ezsrc') && !t.hasAttribute('data-ezready')) e.stopImmediatePropagation(); }, true);
   document.addEventListener('DOMContentLoaded', function () { frames(document); });
   window.google = { script: { run: runner({}), host: { close: function () {}, setHeight: function () {}, setWidth: function () {} },
-    url: { getLocation: function (cb) { cb({ parameter: {}, parameters: {}, hash: '' }); } } } };
+    url: { getLocation: function (cb) { var p = c.params || {}, ps = {}; Object.keys(p).forEach(function (k) { ps[k] = [p[k]]; }); cb({ parameter: p, parameters: ps, hash: '' }); } } } };
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
     var h = a.getAttribute('href') || '';
     if (h.indexOf(c.hub) !== 0) return;
-    var q = h.slice(c.hub.length), page = (/[?&]page=([^&#]+)/.exec(q) || [])[1] || 'home';
-    if (c.pages.indexOf(page) >= 0 && !/[?&]view=/.test(q)) { e.preventDefault(); top_.location.href = c.app; }
+    var q = h.slice(c.hub.length).replace(/^\?/, '').split('#')[0], page = (/(?:^|&)page=([^&#]+)/.exec(q) || [])[1] || 'home';
+    if (c.pages.indexOf(page) >= 0) { e.preventDefault(); top_.location.href = c.app + (q && q !== 'page=home' ? '?' + q : ''); }
   }, true);
 }
 
@@ -139,7 +139,7 @@ function jwtPayload(t) { try { return JSON.parse(atob(t.split('.')[1].replace(/-
 function fixLinks(html) { return String(html).split(CFG.door).join(CFG.hub).replace(new RegExp('https://script\\.google\\.com/[^"\'\\s]*' + CFG.doorId + '/exec', 'g'), CFG.hub); }
 /** Show a hub page: the shim goes in first so the page's own scripts find google.script.run. */
 function render(html) {
-  var c = Object.assign({}, CFG, { pages: ['home'] });
+  var c = Object.assign({}, CFG, { pages: JSON.parse(store('_pages') || '["home"]'), params: PARAMS });
   var tags = ['<meta name="apple-mobile-web-app-capable" content="yes">', '<meta name="mobile-web-app-capable" content="yes">', '<meta name="apple-mobile-web-app-title" content="Staff Hub">',
     '<link rel="manifest" href="bethelchurch-app.webmanifest">', '<link rel="apple-touch-icon" href="bethelchurch-icon-180.png?v=2">', '<link rel="icon" type="image/png" href="bethelchurch-icon-192.png?v=2">'].join('');
   var shim = tags + '<script>(' + ezShim.toString() + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ');<\/script>';
@@ -147,16 +147,27 @@ function render(html) {
   html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (m) { return m + shim; }) : shim + html;
   document.open(); document.write(html); document.close();
 }
-function homeKey() { return '_home_' + (store('_e') || ''); }
+// Which hub page this address shows: EzerOS.com/<church>-app.html?page=reimb&tab=trip (no page = home).
+var PARAMS = (function () { var p = {}; location.search.replace(/^\?/, '').split('&').forEach(function (kv) { if (!kv) return; var i = kv.indexOf('=');
+  var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i)), v = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); if (k !== 'v') p[k] = v; }); return p; })();
+var PAGE = PARAMS.page || 'home';
+function homeKey() { return '_pg_' + (store('_e') || '') + '_' + JSON.stringify(PARAMS); }
 function show() {
-  var saved = store(homeKey());
+  var pages = JSON.parse(store('_pages') || '["home"]');
+  if (pages.indexOf(PAGE) < 0 && PAGE !== 'home') { var q = location.search.replace(/([?&])v=[^&]*&?/, '$1').replace(/[?&]$/, ''); location.replace(CFG.hub + q); return; }
+  // Pages that refresh themselves (home, and the fast pages) open from the kept copy. Others open from it too but are
+  // swapped for the fresh page when it arrives; pages where people edit settings always load fresh.
+  var SELF = ['home', 'board', 'budget', 'reimb'], NOKEEP = ['settings', 'staff'];
+  var saved = NOKEEP.indexOf(PAGE) < 0 ? store(homeKey()) : null;
   if (saved) render(saved);
-  call('page', { args: { page: 'home' } }).then(function (d) {
+  call('page', { args: { page: PAGE, params: PARAMS } }).then(function (d) {
     if (d.hub) CFG.hub = d.hub;
+    if (d.pages) store('_pages', JSON.stringify(d.pages));
     var html = fixLinks(d.html);
-    // the kept copy always asks for today's data when it opens (the page refreshes itself when it was a saved copy)
-    store(homeKey(), html.replace('"cached":false', '"cached":true'));
-    if (!saved) render(html);
+    // the kept copy always asks for today's data when it opens (pages refresh themselves when they were a saved copy)
+    var keep = html.replace('"cached":false', '"cached":true');
+    if (NOKEEP.indexOf(PAGE) < 0) store(homeKey(), keep);
+    if (!saved || (SELF.indexOf(PAGE) < 0 && keep !== saved)) render(html);
   }).catch(function (e) { if (e.message !== 'signin' && !saved) app.innerHTML = '<div class="card"><p class="err">' + esc(e.message) + '</p></div>'; });
 }
 function start() {

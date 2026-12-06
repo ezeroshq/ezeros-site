@@ -78,7 +78,8 @@ function ezShim(c) {
   }
   function fill(f, html) {
     f.setAttribute('data-ezready', '1');
-    f.srcdoc = '<script>(' + ezShim.toString() + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ');<\/script>' + hold(html);
+    // Smoother touch scrolling for the lists inside cards on iPhone (receipts, budget, church overall).
+    f.srcdoc = '<style>html,body{overscroll-behavior:contain}*{-webkit-overflow-scrolling:touch;touch-action:manipulation}</style><script>(' + ezShim.toString() + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ');<\/script>' + hold(html);
   }
   function loadFrame(f) {
     if (f.getAttribute('data-ezgo')) return; f.setAttribute('data-ezgo', '1');

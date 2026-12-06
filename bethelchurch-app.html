@@ -233,18 +233,20 @@ function pushBar() {
     Notification.requestPermission().then(function (p) {
       if (p !== 'granted') { store('_pushNo', String(Date.now())); d.remove(); return; }
       return navigator.serviceWorker.ready.then(pushSubscribe).then(function () {
-        d.innerHTML = '<b>🔔 Notifications are on.</b> You’ll get a heads-up when something needs you.'; setTimeout(function () { d.remove(); }, 3500);
-        return call('badge').then(function (x) { setBadge(x.count); });
+        d.innerHTML = '<b>🔔 Notifications are on.</b> Sending you a test now…'; setTimeout(function () { d.remove(); }, 5000);
+        return call('pushTest').catch(function () {}).then(function () { return call('badge'); }).then(function (x) { setBadge(x.count); });
       });
     }).catch(function (e) { b.disabled = false; b.textContent = 'Try again'; });
   };
 }
+function alertBar(t) { var d = document.createElement('div'); d.textContent = t; d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483646;background:#2f3133;color:#fff;border-radius:14px;padding:12px 14px;font:15px -apple-system,sans-serif;max-width:520px;margin:0 auto'; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 5000); }
 function pushSetup() {
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !window.Notification) return;
   var standalone = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
   kvPut('cfg', { door: CFG.door, session: store('_s') || '', app: CFG.app, icon: new URL('bethelchurch-icon-192.png?v=2', CFG.app).href });
   navigator.serviceWorker.register('/ezeros-sw.js').then(function (reg) {
     if (Notification.permission === 'granted') {
+      if (/[?&]pushtest=1/.test(location.search)) call('pushTest').then(function () { alertBar('🔔 Test sent. It should show in a few seconds.'); }).catch(function (e) { alertBar(e.message); });
       // keep the phone's subscription fresh (once a day) and the icon's number right
       if (Date.now() - Number(store('_pushAt') || 0) > 86400000) pushSubscribe(reg).catch(function () {});
       call('badge').then(function (x) { setBadge(x.count); }).catch(function () {});

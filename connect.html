@@ -73,24 +73,38 @@ a{color:var(--acc)}
 
 <script>
 var APP_ID = '2398231844257733', SCOPE = 'pages_show_list,business_management,instagram_basic,pages_read_engagement';
+var REDIRECT = 'https://ezeros.com/connect.html', GRAPH = 'https://graph.facebook.com/v21.0';
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function say(el, t, err){ $(el).innerHTML = '<div class="msg' + (err ? ' err' : '') + '">' + esc(t) + '</div>'; }
+var TOKEN = '';
+function api(path, params){
+  var q = Object.keys(params || {}).map(function(k){ return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
+  return fetch(GRAPH + path + '?' + q, { headers: { 'Authorization': 'Bearer ' + TOKEN } }).then(function(r){ return r.json(); });
+}
 
-window.fbAsyncInit = function(){
-  FB.init({ appId: APP_ID, cookie: false, xfbml: false, version: 'v21.0' });
-  $('login').disabled = false;
-};
-
+$('login').disabled = false;
 $('login').onclick = function(){
-  FB.login(function(r){
-    if (!r.authResponse) { say('m1', 'Facebook sign-in was cancelled. Try again when you are ready.', true); return; }
-    loadPages();
-  }, { scope: SCOPE, auth_type: 'rerequest' });
+  var state = Math.random().toString(36).slice(2);
+  try { sessionStorage.setItem('ez_state', state); } catch (e) {}
+  location.href = 'https://www.facebook.com/v21.0/dialog/oauth?client_id=' + APP_ID + '&redirect_uri=' + encodeURIComponent(REDIRECT) +
+    '&response_type=token&auth_type=rerequest&scope=' + encodeURIComponent(SCOPE) + '&state=' + state;
 };
+
+(function(){
+  var h = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(location.search);
+  if (q.get('error')) { say('m1', 'Facebook sign-in was cancelled. Try again when you are ready.', true); return; }
+  if (!h.get('access_token')) return;
+  var want = ''; try { want = sessionStorage.getItem('ez_state') || ''; } catch (e) {}
+  history.replaceState(null, '', location.pathname);   // keep the token out of the address bar
+  if (want && h.get('state') !== want) { say('m1', 'That sign-in did not start here. Please try again.', true); return; }
+  TOKEN = h.get('access_token');
+  $('login').disabled = true; say('m1', 'Signed in with Facebook.');
+  loadPages();
+})();
 
 function loadPages(){
-  FB.api('/me/accounts', { fields: 'name,picture{url},instagram_business_account{username,profile_picture_url}', limit: 50 }, function(r){
+  api('/me/accounts', { fields: 'name,picture{url},instagram_business_account{username,profile_picture_url}', limit: 50 }).then(function(r){
     if (!r || r.error) { say('m1', (r && r.error && r.error.message) || 'Could not load your Pages.', true); return; }
     var list = (r.data || []);
     $('step2').hidden = false;
@@ -102,14 +116,15 @@ function loadPages(){
     }).join('');
     $('pages').onclick = function(e){
       var b = e.target.closest('.pg'); if (!b || b.disabled) return;
-      var p = list[+b.getAttribute('data-i')]; showPhotos(p);
+      showPhotos(list[+b.getAttribute('data-i')]);
     };
+    $('step2').scrollIntoView({ behavior: 'smooth' });
   });
 }
 
 function showPhotos(p){
   var ig = p.instagram_business_account;
-  FB.api('/' + ig.id + '/media', { fields: 'media_type,media_url,thumbnail_url,timestamp', limit: 20 }, function(r){
+  api('/' + ig.id + '/media', { fields: 'media_type,media_url,thumbnail_url,timestamp', limit: 20 }).then(function(r){
     if (!r || r.error) { say('m1', (r && r.error && r.error.message) || 'Could not load photos.', true); return; }
     var pics = (r.data || []).map(function(m){ return m.media_type === 'VIDEO' ? m.thumbnail_url : m.media_url; }).filter(Boolean).slice(0, 7);
     $('step3').hidden = false;
@@ -122,6 +137,5 @@ function showPhotos(p){
   });
 }
 </script>
-<script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
 </body>
 </html>

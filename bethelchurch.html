@@ -31,7 +31,7 @@ h1{font-family:Oswald,sans-serif;text-transform:uppercase;font-size:28px;margin:
   <img class="ic" src="bethelchurch-icon-192.png?v=2" alt="">
   <h1>Bethel Staff Hub</h1>
   <p>Put the hub on your phone’s home screen. It opens like an app, signed in with your Bethel Google account. For staff, ministry leaders and board members.</p>
-  <a class="open" id="open" href="https://script.google.com/a/macros/bethelchurch.online/s/AKfycbzVaRhSuwzNf49KEGyxI6xmXmMs4Mai1VdVmRTp5uwPr0K39rPLBhGtk0NyK4Zw9RCe/exec?page=home">Open the Staff Hub</a>
+  <a class="open" id="open" href="bethelchurch-app.html">Open the Staff Hub</a>
   <div class="how">
     <div class="tab"><button type="button" data-t="ios">iPhone</button><button type="button" data-t="and">Android</button></div>
     <div id="ios"><h2>Add it to your iPhone</h2><ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol></div>
@@ -41,8 +41,9 @@ h1{font-family:Oswald,sans-serif;text-transform:uppercase;font-size:28px;margin:
 </div>
 <script>
 var HUB = "https://script.google.com/a/macros/bethelchurch.online/s/AKfycbzVaRhSuwzNf49KEGyxI6xmXmMs4Mai1VdVmRTp5uwPr0K39rPLBhGtk0NyK4Zw9RCe/exec?page=home";
-// Opened from the home screen icon: go straight to the hub.
-if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) location.replace(HUB);
+// Opened from the home screen icon: go straight to the hub app on EzerOS.com (it sends anyone not using it yet to the Google version).
+var APP = 'bethelchurch-app.html';
+if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) location.replace(APP);
 var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
 function show(t) { document.getElementById('ios').style.display = t === 'ios' ? '' : 'none'; document.getElementById('and').style.display = t === 'and' ? '' : 'none';
   [].forEach.call(document.querySelectorAll('.tab button'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); }); }

@@ -161,8 +161,9 @@ var PARAMS = (function () { var p = {}; location.search.replace(/^\?/, '').split
 var PAGE = PARAMS.page || 'home';
 function homeKey() { return '_pg_' + (store('_e') || '') + '_' + JSON.stringify(PARAMS); }
 function show() {
-  var pages = JSON.parse(store('_pages') || '["home"]');
-  if (pages.indexOf(PAGE) < 0 && PAGE !== 'home') { var q = location.search.replace(/([?&])v=[^&]*&?/, '$1').replace(/[?&]$/, ''); location.replace(CFG.hub + q); return; }
+  // Pages not in the app yet open the Google version. Ask the hub rather than trusting the saved list, so a page
+  // that was just moved opens in the app right away.
+  function toGoogle() { var q = location.search.replace(/([?&])v=[^&]*&?/, '$1').replace(/[?&]$/, ''); location.replace(CFG.hub + q); }
   // Pages that refresh themselves (home, and the fast pages) open from the kept copy. Others open from it too but are
   // swapped for the fresh page when it arrives; pages where people edit settings always load fresh.
   var SELF = ['home', 'board', 'budget', 'reimb'], NOKEEP = ['settings', 'staff'];
@@ -175,7 +176,7 @@ function show() {
     var keep = html.replace('"cached":false', '"cached":true');
     if (NOKEEP.indexOf(PAGE) < 0) store(homeKey(), keep);
     if (!saved || (SELF.indexOf(PAGE) < 0 && keep !== saved)) render(html);
-  }).catch(function (e) { if (e.message !== 'signin' && !saved) app.innerHTML = '<div class="card"><p class="err">' + esc(e.message) + '</p></div>'; });
+  }).catch(function (e) { if (/not in the app/.test(e.message)) { toGoogle(); return; } if (e.message !== 'signin' && !saved) app.innerHTML = '<div class="card"><p class="err">' + esc(e.message) + '</p></div>'; });
 }
 function start() {
   var m = /[#&]id_token=([^&]+)/.exec(location.hash);

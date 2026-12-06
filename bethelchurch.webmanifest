@@ -1,6 +1,6 @@
 {
-  "name": "Bethel Hub",
-  "short_name": "Bethel Hub",
+  "name": "Bethel Staff Hub",
+  "short_name": "Staff Hub",
   "start_url": "bethelchurch.html",
   "scope": "/",
   "display": "standalone",

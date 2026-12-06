@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect Instagram · EzerOS</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--acc:#e97b5f;--ink:#2f3133;--mute:#6b6e71;--line:#e2e2e0;--bg:#f6f6f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Open Sans",Arial,sans-serif}
+.w{max-width:720px;margin:0 auto;padding:28px 18px 60px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:26px}.top img{height:30px}
+h1{font-family:"Plus Jakarta Sans",sans-serif;font-size:30px;margin:0 0 8px;letter-spacing:-.5px}
+.sub{color:var(--mute);font-size:16px;line-height:1.5;margin:0 0 20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0}
+.card h2{font-family:"Plus Jakarta Sans",sans-serif;font-size:18px;margin:0 0 8px}
+ul.perm{margin:8px 0 0;padding-left:20px;line-height:1.6;font-size:15px}
+.btn{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:12px;padding:0 20px;min-height:48px;font:700 16px "Open Sans",sans-serif;cursor:pointer;background:#1877f2;color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.g{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.pg{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer;background:#fff;width:100%;text-align:left;font:inherit}
+.pg:hover{border-color:var(--acc)}.pg img{width:40px;height:40px;border-radius:50%;object-fit:cover}.pg b{display:block}.pg span{color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.banner{position:relative;display:flex;height:110px;border-radius:12px;overflow:hidden;margin-top:14px}
+.banner img{flex:1;min-width:0;object-fit:cover}.banner:after{content:"HOME | STAFF HUB";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(40,30,30,.45);color:#fff;font:800 26px "Plus Jakarta Sans",sans-serif;letter-spacing:.02em}
+.msg{border-radius:12px;padding:12px 14px;background:#e9f6ee;color:#1e7b45;font-weight:600;margin-top:12px}.msg.err{background:#fdeaea;color:#c62828}
+.small{color:var(--mute);font-size:13px;line-height:1.5}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="top"><img src="logo.svg" alt="EzerOS"></div>
+  <h1>Connect your church's Instagram</h1>
+  <p class="sub">Your EzerOS staff hub can show your church's newest Instagram photos in the banner at the top of the home page. Connect once and the photos refresh every Monday.</p>
+
+  <div class="card" id="step1">
+    <h2>1. Sign in with Facebook</h2>
+    <div class="small">Use the Facebook account that manages your church's Facebook Page. Your Instagram must be a business or creator account linked to that Page. EzerOS asks to:</div>
+    <ul class="perm">
+      <li>See the list of Pages you manage, so you can pick your church's Page</li>
+      <li>See which Instagram account is linked to that Page</li>
+      <li>Read that Instagram account's recent photos</li>
+      <li>Find Pages your business portfolio owns</li>
+    </ul>
+    <p class="small">EzerOS never posts, comments, messages or reads your followers. You can disconnect any time in Facebook under Settings → Business Integrations.</p>
+    <button class="btn" id="login" disabled>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>
+      Continue with Facebook
+    </button>
+    <div id="m1"></div>
+  </div>
+
+  <div class="card" id="step2" hidden>
+    <h2>2. Pick your church's Page</h2>
+    <div id="pages"></div>
+  </div>
+
+  <div class="card" id="step3" hidden>
+    <h2>3. Your banner photos</h2>
+    <div class="small" id="who"></div>
+    <div class="banner" id="banner"></div>
+    <div class="grid" id="grid"></div>
+    <div class="msg" id="done" hidden></div>
+  </div>
+
+  <p class="small">Questions? <a href="mailto:gage@haverics.com">gage@haverics.com</a> · <a href="privacy.html">Privacy policy</a> · <a href="data-deletion.html">Data deletion</a></p>
+</div>
+
+<script>
+var APP_ID = '2398231844257733', SCOPE = 'pages_show_list,business_management,instagram_basic,pages_read_engagement';
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function say(el, t, err){ $(el).innerHTML = '<div class="msg' + (err ? ' err' : '') + '">' + esc(t) + '</div>'; }
+
+window.fbAsyncInit = function(){
+  FB.init({ appId: APP_ID, cookie: false, xfbml: false, version: 'v21.0' });
+  $('login').disabled = false;
+};
+
+$('login').onclick = function(){
+  FB.login(function(r){
+    if (!r.authResponse) { say('m1', 'Facebook sign-in was cancelled. Try again when you are ready.', true); return; }
+    loadPages();
+  }, { scope: SCOPE, auth_type: 'rerequest' });
+};
+
+function loadPages(){
+  FB.api('/me/accounts', { fields: 'name,picture{url},instagram_business_account{username,profile_picture_url}', limit: 50 }, function(r){
+    if (!r || r.error) { say('m1', (r && r.error && r.error.message) || 'Could not load your Pages.', true); return; }
+    var list = (r.data || []);
+    $('step2').hidden = false;
+    if (!list.length) { $('pages').innerHTML = '<div class="small">No Pages found. Make sure you manage your church\'s Facebook Page and chose it when Facebook asked.</div>'; return; }
+    $('pages').innerHTML = list.map(function(p, i){
+      var ig = p.instagram_business_account;
+      return '<button class="pg" data-i="' + i + '"' + (ig ? '' : ' disabled') + '><img src="' + esc((p.picture && p.picture.data && p.picture.data.url) || 'favicon.svg') + '" alt=""><div><b>' + esc(p.name) + '</b><span>' +
+        (ig ? 'Instagram: @' + esc(ig.username) : 'No Instagram business account linked') + '</span></div></button>';
+    }).join('');
+    $('pages').onclick = function(e){
+      var b = e.target.closest('.pg'); if (!b || b.disabled) return;
+      var p = list[+b.getAttribute('data-i')]; showPhotos(p);
+    };
+  });
+}
+
+function showPhotos(p){
+  var ig = p.instagram_business_account;
+  FB.api('/' + ig.id + '/media', { fields: 'media_type,media_url,thumbnail_url,timestamp', limit: 20 }, function(r){
+    if (!r || r.error) { say('m1', (r && r.error && r.error.message) || 'Could not load photos.', true); return; }
+    var pics = (r.data || []).map(function(m){ return m.media_type === 'VIDEO' ? m.thumbnail_url : m.media_url; }).filter(Boolean).slice(0, 7);
+    $('step3').hidden = false;
+    $('who').textContent = p.name + ' · @' + ig.username + ' · newest ' + pics.length + ' photos';
+    $('banner').innerHTML = pics.map(function(u){ return '<img src="' + esc(u) + '" alt="">'; }).join('');
+    $('grid').innerHTML = pics.map(function(u){ return '<img src="' + esc(u) + '" alt="">'; }).join('');
+    $('done').hidden = false;
+    $('done').textContent = 'All set. This is how your staff hub banner will look. The EzerOS team finishes connecting your hub, and then these photos are copied to your church\'s Google Drive every Monday morning.';
+    $('step3').scrollIntoView({ behavior: 'smooth' });
+  });
+}
+</script>
+<script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
+</body>
+</html>

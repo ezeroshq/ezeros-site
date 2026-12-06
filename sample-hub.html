@@ -40,7 +40,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
     <button data-r="staff" class="on">Staff</button><button data-r="leader">Ministry leader</button><button data-r="board">Board</button>
   </div>
   <label class="mo">Monthly color <select id="month"></select></label>
-  <a class="pw" href="index.html" aria-label="Powered by EzerOS">Powered by <img src="logo.svg" alt="EzerOS" style="height:24px;width:auto;display:block"></a>
+  <div id="ezme"><button type="button" id="meb" aria-label="Signed in as Jordan Reyes" aria-expanded="false"><span class="i">JR</span><span class="ct" id="mect"></span></button><div class="pn" id="mepn"></div></div>
 </header>
 <section class="hero">
   <svg aria-hidden="true" viewBox="0 0 1200 190" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".55"/><stop offset="1" stop-color="#1c1d1f" stop-opacity=".2"/></linearGradient></defs>
@@ -134,7 +134,17 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .day.o{opacity:.35}.day.sun{background:light-dark(#fff3ef,#2b2321)}
 .day.today>span{background:var(--acc);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-grid;place-items:center}
 .e{display:block;margin-top:3px;font-size:11px;line-height:16px;border-radius:5px;padding:0 5px;color:#fff;background:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
-.e.oc{background:var(--red)}.e.bd{background:#38b26b}
+.e.oc{background:var(--red)}.e.bd{background:#38b26b}.e.bm{background:#4a4c4e}
+#ezme{position:relative;flex:none;order:2}#ezme>button{width:40px;height:40px;border-radius:50%;border:2px solid var(--acc);padding:0;background:light-dark(#ecebe8,#2a2c2f);cursor:pointer;position:relative;font:700 14px 'Open Sans',sans-serif;color:var(--mute)}
+#ezme .ct{position:absolute;top:-5px;right:-6px;min-width:19px;height:19px;border-radius:10px;background:#d93f2b;color:#fff;font-size:11px;line-height:19px;padding:0 5px;border:2px solid #fff}#ezme .ct:empty{display:none}
+#ezme .pn{display:none;position:absolute;right:0;top:48px;width:290px;max-width:calc(100vw - 24px);background:light-dark(#fff,#222326);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.18);overflow:hidden;z-index:20;text-align:left}
+#ezme.open .pn{display:block}#ezme .who{padding:14px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}#ezme .who b{display:block;color:var(--ink);font-size:15px}
+#ezme .h{padding:10px 16px 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}#ezme .it2{display:block;padding:9px 16px;font-size:13.5px;border-top:1px solid var(--line);color:var(--ink)}#ezme .it2 small{display:block;color:var(--mute);font-size:12px}#ezme .none{padding:8px 16px 14px;font-size:13px;color:var(--mute)}
+@media (max-width:640px){#ezme{margin-left:auto}}
+.ezpw{text-align:center;padding:28px 0 36px}.ezpw .pw{display:inline-flex}
+.ring .rg{position:relative;flex:none;line-height:0}.ring .rg .ini{position:absolute;left:15%;top:15%;width:70%;height:70%;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);color:#fff;font:600 30px Oswald,sans-serif;line-height:1}
+.dots{display:flex;gap:4px;margin-top:6px}.dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.22)}.dots i.on{background:var(--acc)}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kp{background:light-dark(#f6f6f4,#26282b);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--mute)}.kp b{display:block;font:600 22px Oswald,sans-serif;color:var(--ink)}
 .leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:12px}.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 @media(max-width:600px){.day{min-height:64px;padding:4px}.e{font-size:9.5px;padding:0 3px}}
 </style>
@@ -142,7 +152,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stro
     <div class="ch"><div><h2 id="calT"></h2><div class="sub" style="margin:0">Staff out calendar</div></div>
       <div class="nav"><button id="prev" aria-label="Previous month">‹</button><button id="today">Today</button><button id="next" aria-label="Next month">›</button></div></div>
     <div class="grid" id="grid"></div>
-    <div class="leg"><span><i style="background:var(--acc)"></i>Staff out (name only, never the reason)</span><span><i style="background:var(--red)"></i>Offices closed</span><span><i style="background:#38b26b"></i>Birthdays</span></div>
+    <div class="leg"><span><i style="background:var(--acc)"></i>Staff out (name only, never the reason)</span><span><i style="background:#4a4c4e"></i>Board meetings</span><span><i style="background:var(--red)"></i>Offices closed</span><span><i style="background:#38b26b"></i>Birthdays</span></div>
   </section>
 </main>
 
@@ -219,8 +229,8 @@ const dateLine=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'
 function drawMe(){const me=$('me');
  if(S.role==='staff'){const left=S.pto.allow-S.pto.used,pct=S.pto.used/S.pto.allow,C=2*Math.PI*46;
   me.innerHTML='<h2 style="font-size:26px">'+greet()+', Jordan</h2><div class="r"><span>'+dateLine+'</span><span class="pill">My PTO '+S.year+'</span></div>'+
-  '<div class="ring"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="12"/><circle cx="55" cy="55" r="46" fill="none" stroke="var(--accL)" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(C*pct)+' '+C+'" transform="rotate(-90 55 55)"/></svg><div><div class="big">'+left+'</div>PTO days left<br>of '+S.pto.allow+' in '+S.year+'</div></div>'+
-  '<div class="stats"><div class="stat"><b>'+S.pto.used+'</b>PTO days used</div><div class="stat"><b>'+(S.sundays.allow-S.sundays.used)+' of '+S.sundays.allow+'</b>Sundays off left</div><button class="stat btn" data-act="pto"><b>+</b>Request a day off</button></div>'+
+  '<div class="ring"><div class="rg"><span class="ini">JR</span><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="12"/><circle cx="55" cy="55" r="46" fill="none" stroke="var(--accL)" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(C*pct)+' '+C+'" transform="rotate(-90 55 55)"/></svg></div><div><div class="big">'+left+'</div>PTO days left<br>of '+S.pto.allow+' in '+S.year+'</div></div>'+
+  '<div class="stats"><div class="stat"><b>'+S.pto.used+'</b>PTO days used</div><div class="stat"><b>'+(S.sundays.allow-S.sundays.used)+' of '+S.sundays.allow+'</b>Sundays off left<span class="dots">'+Array.from({length:S.sundays.allow},(x,i)=>'<i class="'+(i<S.sundays.allow-S.sundays.used?'on':'')+'"></i>').join('')+'</span></div><button class="stat btn" data-act="pto"><b>+</b>Request a day off</button></div>'+
   '<div style="font-size:12.5px;opacity:.7;margin-top:auto">Only you can see this. Updates when a request is approved.</div>';}
  else if(S.role==='leader'){const ls=S.budget[S.bYear]||[],A=ls.reduce((x,l)=>x+l[2],0),Sp=ls.reduce((x,l)=>x+l[3],0);
   me.innerHTML='<h2 style="font-size:26px">'+greet()+', Sam</h2><div class="r"><span>'+dateLine+'</span><span class="pill">Men’s &amp; Seniors</span></div>'+
@@ -229,16 +239,16 @@ function drawMe(){const me=$('me');
   ls.map(l=>'<div class="ln"><div class="lt"><span>'+esc(l[1])+' <i>'+l[0]+'</i></span><span>'+money(l[2]-l[3])+' left</span></div><div class="bar"><div style="width:'+Math.min(100,Math.round(l[3]/l[2]*100))+'%"></div></div></div>').join('');}
  else{const cy=bbData(now.getFullYear()),exp=sumC(cy,3),bud=sumC(cy,2),inc=Math.round(exp*1.042/100)*100,pct=Math.round(exp/bud*100);
   me.innerHTML='<h2 style="font-size:26px">'+greet()+', board</h2><div class="r"><span>'+dateLine+'</span><span class="pill">Board of directors</span></div>'+
-  '<div class="stats"><div class="stat"><b>'+money(inc)+'</b>Income, year to date</div><div class="stat"><b>'+money(exp)+'</b>Expenses, year to date</div><div class="stat"><b>'+money(inc-exp)+'</b>Net</div></div>'+
+  '<div class="stats"><div class="stat"><b>'+money(inc)+'</b>Income, year to date</div><div class="stat"><b>'+money(exp)+'</b>Expenses, year to date</div><div class="stat"><b>'+money(inc-exp)+'</b>Net</div><div class="stat"><b style="font-size:17px;line-height:1.25"><span style="color:#b9f0cf">+'+money(Math.round(inc/11))+'</span><br><span style="color:#ffb4a6">−'+money(Math.round(exp/11.6))+'</span></b>Last month in and out</div></div>'+
   '<div class="ln"><div class="lt"><span>Budget used</span><span>'+pct+'% with 1 month left</span></div><div class="bar"><div style="width:'+pct+'%"></div></div></div>'+
   '<div class="mtg"><div class="nx"><b>Next board meeting</b>'+esc(S.mtg)+'</div><div class="stats"><button class="stat btn" data-act="startmtg"><b>'+icon('vid')+'</b>Start meeting</button><button class="stat ghost" data-act="schedmtg"><b>'+icon('cal')+'</b>Schedule meeting</button></div></div>';}
 }
 function drawSide(){
  $('chips').innerHTML='<button class="chip th" data-act="temp">'+icon('th')+'Room Temps <span style="font-weight:400">'+S.temp+'°</span></button>'+(S.role==='staff'?'<button class="chip" data-act="packet">'+icon('doc')+'My Packet</button>':'');
  const out=[...new Set(S.events.filter(e=>e.d===key(now)&&!e.c).map(e=>e.t.split(' ')[0]))];$('outToday').textContent=out.join(', ')||'Everyone is in';
- const T={staff:[['pto','cal','Request Time Off','Vacation, personal & sick'],['comms','mega','Comms Request','Graphics, video, promo'],['fac','wr','Facilities Request','Repairs, setup, cleaning'],['pol','doc','Policies & Handbook','Staff guidelines'],['reimb','rc','Reimbursements','Purchases & receipts'],['trip','car','Log a Trip','Mileage at the IRS rate']],
+ const T={staff:[['emp','doc','My Employment','Time off, payday & more'],['comms','mega','Comms Request','Graphics, video, promo'],['fac','wr','Facilities Request','Repairs, setup, cleaning'],['pol','doc','Policies & Handbook','Staff guidelines'],['reimb','rc','Reimbursements','Purchases & receipts'],['trip','car','Log a Trip','Mileage at the IRS rate']],
   leader:[['ask','mail','Questions?','Email the office'],['comms','mega','Comms Request','Graphics, video, promo'],['fac','wr','Facilities Request','Repairs, setup, cleaning'],['reimb','rc','Reimbursements','Purchases & receipts']],
-  board:[['min','doc','Minutes','Notes & action items'],['bdg','rc','Full Budget','Every line, both years'],['docs','doc','Church Documents','Bylaws, beliefs & policies'],['ask','mail','Questions?','Email the office']]}[S.role];
+  board:[['min','doc','Minutes','Notes & action items'],['cash','rc','Cash Flow','Paydays & the low month'],['bdg','rc','Full Budget','Every line, both years'],['docs','doc','Church Documents','Bylaws, beliefs & policies'],['ask','mail','Questions?','Email the office']]}[S.role];
  $('tiles').innerHTML=T.map(t=>'<button class="tile" data-act="'+t[0]+'"><span class="ic">'+icon(t[1])+'</span><span style="display:block"><b>'+esc(t[2])+'</b><span>'+esc(t[3])+'<span aria-hidden="true">→</span></span></span></button>').join('');}
 function drawLower(){const L=$('lower');
  if(S.role==='board'){const outs=S.events.filter(e=>!e.c&&e.d>=key(now)).sort((a,b)=>a.d<b.d?-1:1).slice(0,5);
@@ -260,7 +270,12 @@ function drawCal(){const y=S.calY,m=S.calM;$('calT').textContent=MON[m]+' '+y;
  for(let i=0;i<42;i++){const d=add(start,i);if(i>=35&&d.getMonth()!==m)break;const k=key(d),ev=S.events.filter(e=>e.d===k);
   h+='<div class="day'+(d.getMonth()!==m?' o':'')+(d.getDay()===0?' sun':'')+(k===key(now)?' today':'')+'"><span>'+d.getDate()+'</span>'+ev.map(e=>{const w=e.t.split(' ');const t=e.c?e.t:(w.length>1?w[0]+' '+w[1][0]+'.':e.t);return '<span class="e '+e.c+'" title="'+esc(e.t)+'">'+esc(t)+'</span>';}).join('')+'</div>';}
  $('grid').innerHTML=h;}
-function all(){theme();$('heroT').textContent={staff:'Home | Staff Hub',leader:'Home | Leaders Hub',board:'Board of Directors'}[S.role];drawMe();drawSide();drawLower();drawBud();drawCal();}
+const WAIT={staff:[['Marcus Lee · time off','Vacation, Dec 22 – Dec 23 (2 days)']],leader:[],board:[['Roof bids · for board approval','3 quotes attached']]};
+function drawMeBtn(){const w=WAIT[S.role],n={staff:'Jordan Reyes',leader:'Sam Carter',board:'Pat Morgan'}[S.role],ini=n.split(' ').map(x=>x[0]).join('');
+ $('meb').firstChild.textContent=ini;$('mect').textContent=w.length||'';$('meb').setAttribute('aria-label','Signed in as '+n+(w.length?'. '+w.length+' waiting on you':''));
+ $('mepn').innerHTML='<div class="who">Signed in as<b>'+esc(n)+'</b>'+esc(n.split(' ')[0].toLowerCase())+'@cedarhill.example</div><div class="h">Waiting on you</div>'+(w.length?w.map(x=>'<div class="it2">'+esc(x[0])+'<small>'+esc(x[1])+'</small></div>').join(''):'<div class="none">You’re all caught up.</div>');}
+document.addEventListener('click',e=>{const z=$('ezme');if(e.target.closest('#meb')){z.classList.toggle('open');$('meb').setAttribute('aria-expanded',z.classList.contains('open'));return;}if(!z.contains(e.target))z.classList.remove('open');});
+function all(){theme();drawMeBtn();$('heroT').textContent={staff:'Home | Staff Hub',leader:'Home | Leaders Hub',board:'Board of Directors'}[S.role];drawMe();drawSide();drawLower();drawBud();drawCal();}
 
 const D=$('dlg'),F=$('dlf');
 function dlg(html,onOk,lbl){F.innerHTML=html+'<div class="acts"><button value="x" type="button" data-close>Cancel</button>'+(onOk?'<button class="go" value="ok">'+(lbl||'Submit')+'</button>':'')+'</div>';
@@ -285,11 +300,19 @@ const FORMS={
  banner:()=>dlg('<h2>Weekly banner</h2><p class="sub">Every Monday morning the hub pulls the newest photos your church posted to Instagram and lays them out as a collage in this banner. Nobody has to upload anything.</p><label>Photos in the collage<select><option>7 photos</option><option>5 photos</option><option>3 photos</option></select></label><label>Photo source<select><option>Instagram · @cedarhillchurch</option></select></label><label>Refresh<select><option>Every Monday</option><option>Every day</option></select></label><div class="sub" style="margin:0">Only photos are used. Videos and stories are skipped.</div>',null),
  packet:()=>dlg('<h2>My packet</h2><p class="sub">Each contractor sees only their own onboarding packet: role, pay, days off, and the forms to sign.</p>',null),
  ask:()=>dlg('<h2>Questions?</h2><p class="sub">This tile opens an email to the office: office@cedarhill.example</p>',null),
+ emp:()=>{const nx=(function(){let d=new Date(2026,11,18);while(d<new Date(now.getFullYear(),now.getMonth(),now.getDate()))d=add(d,14);return d;})();
+  dlg('<h2>My Employment</h2><div style="display:flex;gap:12px;align-items:center"><span style="width:52px;height:52px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font:600 20px Oswald,sans-serif">JR</span><div><b>Jordan Reyes</b><div class="sub" style="margin:0">Associate Pastor · 6 years at Cedar Hill · full-time since 2020</div></div></div>'+
+  '<div class="mini"><div class="kp"><b>'+nx.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+'</b>Next payday</div><div class="kp"><b>'+(S.pto.allow-S.pto.used)+' of '+S.pto.allow+'</b>PTO days left</div></div>'+
+  '<div class="sub" style="margin:0">Pay stubs, W-2s and retirement stay in your payroll app. The hub links there and never stores pay.</div>'+
+  '<div class="it" style="cursor:default"><span class="d">Nov 26</span><span>Vacation · 2 days<span style="display:block;font-size:12.5px;color:var(--mute)">Approved by Dana Price</span></span><button type="button" class="link" data-chg="1">Ask for a change</button></div>'+
+  '<div class="it" style="cursor:default"><span class="d">Oct 12</span><span>Sunday<span style="display:block;font-size:12.5px;color:var(--mute)">Approved by Dana Price</span></span><button type="button" class="link" data-chg="1">Ask for a change</button></div>',null);
+  F.querySelectorAll('[data-chg]').forEach(b=>b.onclick=()=>toast('Demo: this emails Dana, who approved it, with your note.'));},
+ cash:()=>dlg('<h2>'+(now.getFullYear()+1)+' cash flow</h2><p class="sub">Each leader splits their budget by month. Payroll follows the paydays, and giving comes from last year. The board can look; budget admins make the changes.</p><div class="mini"><div class="kp"><b>3</b>Three-payday months: Jan, Jul, Dec</div><div class="kp"><b>−$18,400</b>Lowest point, end of July</div><div class="kp"><b>11 of 14</b>Budgets planned by month</div><div class="kp"><b>1</b>Big purchase waiting</div></div>',null),
  min:()=>dlg('<h2>Board minutes</h2><div class="it" style="cursor:default"><span class="d">Nov 11</span><span>Approve 2027 budget draft</span><span class="a">Done</span></div><div class="it" style="cursor:default"><span class="d">Nov 11</span><span>Roof bids, 3 quotes</span><span class="a">Open</span></div><p class="sub">Action items can be assigned to a board member. Everyone gets an email when one is marked done.</p>',null),
  bdg:()=>$('bbud').scrollIntoView({behavior:'smooth',block:'start'}),
- startmtg:()=>dlg('<h2>Start board meeting</h2><p class="sub">Opens a Google Meet in your own Google account. Turn on Gemini’s “Take notes for me” and the notes and action items are saved for the board. Only the board chair and vice chair see this button.</p><label>Meeting<select><option>'+esc(S.mtg)+'</option><option>Special meeting</option></select></label>',()=>toast('Demo: in your hub this opens Google Meet with Gemini taking notes.'),'Start meeting'),
+ startmtg:()=>dlg('<h2>Start board meeting</h2><p class="sub">Opens a Google Meet in your own Google account. Turn on Gemini’s “Take notes for me” and the notes and action items are saved for the board. Only the board chair, vice chair and board admins see this button.</p><label>Meeting<select><option>'+esc(S.mtg)+'</option><option>Special meeting</option></select></label>',()=>toast('Demo: in your hub this opens Google Meet with Gemini taking notes.'),'Start meeting'),
  schedmtg:()=>dlg('<h2>Schedule a meeting</h2><div class="row2"><label>Date<input type="date" id="m1" required value="'+key(add(now,14))+'"></label><label>Time<input type="time" id="m2" required value="18:30"></label></div><label>Where<select id="m3"><option>In person · Conference room</option><option>Google Meet</option></select></label><label>Agenda<textarea id="m4" rows="3" placeholder="Optional"></textarea></label>',()=>{const d=new Date($('m1').value+'T'+$('m2').value);if(isNaN(d)){toast('Pick a date and time.');return false;}
-  S.mtg=d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})+' · '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' · '+($('m3').value.indexOf('In')===0?'Conference room':'Google Meet');drawMe();toast('Calendar invites sent to every board member.');},'Schedule')};
+  S.mtg=d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})+' · '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' · '+($('m3').value.indexOf('In')===0?'Conference room':'Google Meet');S.events.push({d:key(d),t:'Board meeting',c:'bm'});S.calY=d.getFullYear();S.calM=d.getMonth();drawMe();drawCal();toast('On the staff calendar for everyone, and invites sent to every board member.');},'Schedule')};
 
 document.addEventListener('click',e=>{
  const r=e.target.closest('[data-r]');if(r){S.role=r.dataset.r;document.querySelectorAll('[data-r]').forEach(b=>b.classList.toggle('on',b===r));all();return;}
@@ -306,4 +329,5 @@ $('prev').onclick=()=>{S.calM--;if(S.calM<0){S.calM=11;S.calY--;}drawCal();};$('
 all();
 }
 </script>
+<footer class="ezpw"><a class="pw" href="index.html" aria-label="Powered by EzerOS">Powered by <img src="logo.svg" alt="EzerOS" style="height:24px;width:auto;display:block"></a></footer>
 </body></html>

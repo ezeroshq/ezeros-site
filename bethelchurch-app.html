@@ -49,7 +49,11 @@ function ezShim(c) {
   function fix(t) { return String(t).split(c.door).join(c.hub).replace(new RegExp('https://script\\.google\\.com/[^"\'\\s]*(?:' + c.doorId + '|' + c.hubId + ')/exec', 'g'), c.hub); }
   function post(body) {
     body.session = localStorage.getItem(c.key + '_s') || '';
-    return fetch(c.door, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.text(); }).then(function (t) { return JSON.parse(fix(t)); });
+    var b = JSON.stringify(body);
+    function go(n) { return fetch(c.door, { method: 'POST', body: b }).then(function (r) { return r.text(); }).catch(function (e) {
+      if (n >= 2) throw new Error('Couldn\u2019t reach the hub. Check your connection and try again.');
+      return new Promise(function (ok) { setTimeout(ok, 700 * (n + 1)); }).then(function () { return go(n + 1); }); }); }
+    return go(0).then(function (t) { return JSON.parse(fix(t)); });
   }
   function runner(h) {
     return new Proxy({}, { get: function (_, name) {
@@ -124,9 +128,17 @@ function ezShim(c) {
 var app = document.getElementById('app');
 function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(CFG.key + k); if (v === null) localStorage.removeItem(CFG.key + k); else localStorage.setItem(CFG.key + k, v); } catch (e) { return null; } }
+// Phones on cell data sometimes drop a request ("Load failed"). Try up to 3 times before showing an error.
+function doorFetch(body, n) {
+  n = n || 0;
+  return fetch(CFG.door, { method: 'POST', body: body }).then(function (r) { return r.json(); }).catch(function (e) {
+    if (n >= 2) throw new Error('Couldn\u2019t reach the hub. Check your connection and tap Try again.');
+    return new Promise(function (ok) { setTimeout(ok, 700 * (n + 1)); }).then(function () { return doorFetch(body, n + 1); });
+  });
+}
 function call(action, extra) {
   var body = Object.assign({ action: action, session: store('_s') || '' }, extra || {});
-  return fetch(CFG.door, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (j) {
+  return doorFetch(JSON.stringify(body)).then(function (j) {
     if (!j.ok && j.auth) { store('_s', null); signIn(); throw new Error('signin'); }
     if (!j.ok) throw new Error(j.error || 'Something went wrong.');
     return j.data;
@@ -176,7 +188,7 @@ function show() {
     var keep = html.replace('"cached":false', '"cached":true');
     if (NOKEEP.indexOf(PAGE) < 0) store(homeKey(), keep);
     if (!saved || (SELF.indexOf(PAGE) < 0 && keep !== saved)) render(html);
-  }).catch(function (e) { if (/not in the app/.test(e.message)) { toGoogle(); return; } if (e.message !== 'signin' && !saved) app.innerHTML = '<div class="card"><p class="err">' + esc(e.message) + '</p></div>'; });
+  }).catch(function (e) { if (/not in the app/.test(e.message)) { toGoogle(); return; } if (e.message !== 'signin' && !saved) app.innerHTML = '<div class="card"><p class="err">' + esc(e.message) + '</p><p><button onclick="location.reload()" style="border:0;background:#E97B5F;color:#fff;font-weight:700;border-radius:12px;padding:12px 22px;font-size:16px">Try again</button></p></div>'; });
 }
 function start() {
   var m = /[#&]id_token=([^&]+)/.exec(location.hash);

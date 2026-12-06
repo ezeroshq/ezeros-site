@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f6f6f4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Staff Hub">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="bethelchurch-app.webmanifest">
+<link rel="apple-touch-icon" href="bethelchurch-icon-180.png?v=2">
+<link rel="icon" type="image/png" href="bethelchurch-icon-192.png?v=2">
 <title>Bethel Staff Hub</title>
 <!-- EzerOS website app (chunk 2): signs in with Google once, then shows the hub's own pages from the church's "app door"
      (Api.gs). The last copy of the home page is kept on the phone and shown instantly; the page then refreshes its data.
@@ -133,7 +140,9 @@ function fixLinks(html) { return String(html).split(CFG.door).join(CFG.hub).repl
 /** Show a hub page: the shim goes in first so the page's own scripts find google.script.run. */
 function render(html) {
   var c = Object.assign({}, CFG, { pages: ['home'] });
-  var shim = '<script>(' + ezShim.toString() + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ');<\/script>';
+  var tags = ['<meta name="apple-mobile-web-app-capable" content="yes">', '<meta name="mobile-web-app-capable" content="yes">', '<meta name="apple-mobile-web-app-title" content="Staff Hub">',
+    '<link rel="manifest" href="bethelchurch-app.webmanifest">', '<link rel="apple-touch-icon" href="bethelchurch-icon-180.png?v=2">', '<link rel="icon" type="image/png" href="bethelchurch-icon-192.png?v=2">'].join('');
+  var shim = tags + '<script>(' + ezShim.toString() + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ');<\/script>';
   html = html.replace(/(<iframe\b[^>]*?)\ssrc="([^"]*)"/g, function (m, a, u) { return u.replace(/&amp;/g, '&').indexOf(CFG.hub) === 0 ? a + ' data-ezsrc="' + u + '"' : m; });
   html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (m) { return m + shim; }) : shim + html;
   document.open(); document.write(html); document.close();
@@ -155,11 +164,12 @@ function start() {
   if (m) {
     var tok = decodeURIComponent(m[1]); history.replaceState(null, '', location.pathname);
     if (jwtPayload(tok).nonce !== store('_n')) { signIn(); return; }
-    call('login', { idToken: tok }).then(function (d) { store('_s', d.session); store('_e', d.email); show(); })
+    call('login', { idToken: tok }).then(function (d) { store('_s', d.session); store('_e', d.email); store('_t', d.tester ? '1' : '0'); if (!d.tester) { location.replace(CFG.hub); return; } show(); })
       .catch(function (e) { signIn(e.message); });
     return;
   }
   if (!store('_s')) { signIn(); return; }
+  if (store('_t') === '0') { location.replace(CFG.hub); return; }   // not in the test group yet: the normal hub
   if (!store('_e')) { var p = (store('_s') || '').split('.')[0]; try { store('_e', atob(p.replace(/-/g, '+').replace(/_/g, '/')).split('|')[0]); } catch (e) {} }
   show();
 }

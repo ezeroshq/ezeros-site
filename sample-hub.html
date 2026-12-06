@@ -40,7 +40,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
     <button data-r="staff" class="on">Staff</button><button data-r="leader">Ministry leader</button><button data-r="board">Board</button>
   </div>
   <label class="mo">Monthly color <select id="month"></select></label>
-  <div id="ezme"><button type="button" id="meb" aria-label="Signed in as Jordan Reyes" aria-expanded="false"><span class="i">JR</span><span class="ct" id="mect"></span></button><div class="pn" id="mepn"></div></div>
+  <div id="ezme"><button type="button" id="meb" aria-label="Signed in as Gage Haveri" aria-expanded="false"><span class="i"><img src="gage.jpg" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block"></span><span class="ct" id="mect"></span></button><div class="pn" id="mepn"></div></div>
 </header>
 <section class="hero">
   <svg aria-hidden="true" viewBox="0 0 1200 190" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".55"/><stop offset="1" stop-color="#1c1d1f" stop-opacity=".2"/></linearGradient></defs>
@@ -57,7 +57,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
   <h1 id="heroT">Home | Staff Hub</h1>
   <button class="ig" data-act="banner"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>New photos every Monday from your Instagram</button>
 </section>
-<p class="note">Sample hub with made-up people and numbers. Everything works on this page and resets when you reload.</p>
+<p class="note">Sample hub for a made-up church, with made-up numbers. Everything works on this page and resets when you reload.</p>
 
 <style>
 .wrap{max-width:1140px;margin:0 auto;padding:22px max(3vw,14px) 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
@@ -228,8 +228,8 @@ const dateLine=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'
 
 function drawMe(){const me=$('me');
  if(S.role==='staff'){const left=S.pto.allow-S.pto.used,pct=S.pto.used/S.pto.allow,C=2*Math.PI*46;
-  me.innerHTML='<h2 style="font-size:26px">'+greet()+', Jordan</h2><div class="r"><span>'+dateLine+'</span><span class="pill">My PTO '+S.year+'</span></div>'+
-  '<div class="ring"><div class="rg"><span class="ini">JR</span><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="12"/><circle cx="55" cy="55" r="46" fill="none" stroke="var(--accL)" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(C*pct)+' '+C+'" transform="rotate(-90 55 55)"/></svg></div><div><div class="big">'+left+'</div>PTO days left<br>of '+S.pto.allow+' in '+S.year+'</div></div>'+
+  me.innerHTML='<h2 style="font-size:26px">'+greet()+', Gage</h2><div class="r"><span>'+dateLine+'</span><span class="pill">My PTO '+S.year+'</span></div>'+
+  '<div class="ring"><div class="rg"><span class="ini" style="background:url(gage.jpg) center/cover"></span><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="12"/><circle cx="55" cy="55" r="46" fill="none" stroke="var(--accL)" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(C*pct)+' '+C+'" transform="rotate(-90 55 55)"/></svg></div><div><div class="big">'+left+'</div>PTO days left<br>of '+S.pto.allow+' in '+S.year+'</div></div>'+
   '<div class="stats"><div class="stat"><b>'+S.pto.used+'</b>PTO days used</div><div class="stat"><b>'+(S.sundays.allow-S.sundays.used)+' of '+S.sundays.allow+'</b>Sundays off left<span class="dots">'+Array.from({length:S.sundays.allow},(x,i)=>'<i class="'+(i<S.sundays.allow-S.sundays.used?'on':'')+'"></i>').join('')+'</span></div><button class="stat btn" data-act="pto"><b>+</b>Request a day off</button></div>'+
   '<div style="font-size:12.5px;opacity:.7;margin-top:auto">Only you can see this. Updates when a request is approved.</div>';}
  else if(S.role==='leader'){const ls=S.budget[S.bYear]||[],A=ls.reduce((x,l)=>x+l[2],0),Sp=ls.reduce((x,l)=>x+l[3],0);
@@ -271,8 +271,8 @@ function drawCal(){const y=S.calY,m=S.calM;$('calT').textContent=MON[m]+' '+y;
   h+='<div class="day'+(d.getMonth()!==m?' o':'')+(d.getDay()===0?' sun':'')+(k===key(now)?' today':'')+'"><span>'+d.getDate()+'</span>'+ev.map(e=>{const w=e.t.split(' ');const t=e.c?e.t:(w.length>1?w[0]+' '+w[1][0]+'.':e.t);return '<span class="e '+e.c+'" title="'+esc(e.t)+'">'+esc(t)+'</span>';}).join('')+'</div>';}
  $('grid').innerHTML=h;}
 const WAIT={staff:[['Marcus Lee · time off','Vacation, Dec 22 – Dec 23 (2 days)']],leader:[],board:[['Roof bids · for board approval','3 quotes attached']]};
-function drawMeBtn(){const w=WAIT[S.role],n={staff:'Jordan Reyes',leader:'Sam Carter',board:'Pat Morgan'}[S.role],ini=n.split(' ').map(x=>x[0]).join('');
- $('meb').firstChild.textContent=ini;$('mect').textContent=w.length||'';$('meb').setAttribute('aria-label','Signed in as '+n+(w.length?'. '+w.length+' waiting on you':''));
+function drawMeBtn(){const w=WAIT[S.role],n={staff:'Gage Haveri',leader:'Sam Carter',board:'Pat Morgan'}[S.role],ini=n.split(' ').map(x=>x[0]).join('');
+ $('meb').firstChild.innerHTML=S.role==='staff'?'<img src="gage.jpg" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block">':esc(ini);$('mect').textContent=w.length||'';$('meb').setAttribute('aria-label','Signed in as '+n+(w.length?'. '+w.length+' waiting on you':''));
  $('mepn').innerHTML='<div class="who">Signed in as<b>'+esc(n)+'</b>'+esc(n.split(' ')[0].toLowerCase())+'@cedarhill.example</div><div class="h">Waiting on you</div>'+(w.length?w.map(x=>'<div class="it2">'+esc(x[0])+'<small>'+esc(x[1])+'</small></div>').join(''):'<div class="none">You’re all caught up.</div>');}
 document.addEventListener('click',e=>{const z=$('ezme');if(e.target.closest('#meb')){z.classList.toggle('open');$('meb').setAttribute('aria-expanded',z.classList.contains('open'));return;}if(!z.contains(e.target))z.classList.remove('open');});
 function all(){theme();drawMeBtn();$('heroT').textContent={staff:'Home | Staff Hub',leader:'Home | Leaders Hub',board:'Board of Directors'}[S.role];drawMe();drawSide();drawLower();drawBud();drawCal();}
@@ -284,9 +284,9 @@ F.addEventListener('click',e=>{if(e.target.closest('[data-close]'))D.close();});
 const FORMS={
  pto:()=>dlg('<h2>Request time off</h2><div class="row2"><label>First day<input type="date" id="f1" required value="'+key(add(now,7))+'"></label><label>Last day<input type="date" id="f2" required value="'+key(add(now,8))+'"></label></div><label>Type<select id="f3"><option>Vacation</option><option>Personal</option><option>Sick</option><option>Sunday off</option></select></label><label>Note for your supervisor<textarea id="f4" rows="2" placeholder="Optional"></textarea></label>',()=>{
   const a=new Date($('f1').value+'T12:00'),b=new Date($('f2').value+'T12:00');if(b<a){toast('The last day is before the first day.');return false;}
-  let n=0;for(let d=a;d<=b;d=add(d,1)){S.events.push({d:key(d),t:'Jordan Reyes',c:''});n++;}
+  let n=0;for(let d=a;d<=b;d=add(d,1)){S.events.push({d:key(d),t:'Gage Haveri',c:''});n++;}
   if($('f3').value==='Sunday off')S.sundays.used++;else S.pto.used=Math.min(S.pto.allow,S.pto.used+n);
-  S.calY=a.getFullYear();S.calM=a.getMonth();all();toast('Approved for the demo: on the calendar as “Jordan R.”, reason hidden.');}),
+  S.calY=a.getFullYear();S.calM=a.getMonth();all();toast('Approved for the demo: on the calendar as “Gage H.”, reason hidden.');}),
  reimb:()=>dlg('<h2>Request reimbursement</h2><div class="row2"><label>Date<input type="date" id="r1" value="'+key(now)+'"></label><label>Amount<input id="r2" inputmode="decimal" placeholder="$0.00" required></label></div><label>Store<input id="r3" placeholder="e.g. Target" required></label><label>What was it for?<input id="r4" placeholder="e.g. Snacks for small group"></label><label>Receipt photo<input type="file" accept="image/*,application/pdf"></label>',()=>{
   const a=parseFloat($('r2').value.replace(/[^0-9.]/g,''));if(!a){toast('Enter the amount.');return false;}S.reimb.unshift({d:'Today',m:$('r3').value,a:a,s:'Submitted'});toast('Submitted: '+money(a)+' at '+$('r3').value+'. Approvers get an email.');}),
  trip:()=>dlg('<h2>Log a trip</h2><label>From<input id="t1" value="Church office"></label><label>To<input id="t2" placeholder="e.g. Hospital visit, Main St"></label><label>Round-trip miles<input id="t3" inputmode="decimal" value="18"></label>',()=>{const mi=parseFloat($('t3').value)||0;toast(mi+' miles logged · '+money(mi*0.7)+' at the IRS rate.');}),
@@ -301,7 +301,7 @@ const FORMS={
  packet:()=>dlg('<h2>My packet</h2><p class="sub">Each contractor sees only their own onboarding packet: role, pay, days off, and the forms to sign.</p>',null),
  ask:()=>dlg('<h2>Questions?</h2><p class="sub">This tile opens an email to the office: office@cedarhill.example</p>',null),
  emp:()=>{const nx=(function(){let d=new Date(2026,11,18);while(d<new Date(now.getFullYear(),now.getMonth(),now.getDate()))d=add(d,14);return d;})();
-  dlg('<h2>My Employment</h2><div style="display:flex;gap:12px;align-items:center"><span style="width:52px;height:52px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font:600 20px Oswald,sans-serif">JR</span><div><b>Jordan Reyes</b><div class="sub" style="margin:0">Associate Pastor · 6 years at Cedar Hill · full-time since 2020</div></div></div>'+
+  dlg('<h2>My Employment</h2><div style="display:flex;gap:12px;align-items:center"><span style="width:52px;height:52px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font:600 20px Oswald,sans-serif;background:url(gage.jpg) center/cover"></span><div><b>Gage Haveri</b><div class="sub" style="margin:0">Executive Pastor · 6 years at Cedar Hill · full-time since 2020</div></div></div>'+
   '<div class="mini"><div class="kp"><b>'+nx.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+'</b>Next payday</div><div class="kp"><b>'+(S.pto.allow-S.pto.used)+' of '+S.pto.allow+'</b>PTO days left</div></div>'+
   '<div class="sub" style="margin:0">Pay stubs, W-2s and retirement stay in your payroll app. The hub links there and never stores pay.</div>'+
   '<div class="it" style="cursor:default"><span class="d">Nov 26</span><span>Vacation · 2 days<span style="display:block;font-size:12.5px;color:var(--mute)">Approved by Dana Price</span></span><button type="button" class="link" data-chg="1">Ask for a change</button></div>'+

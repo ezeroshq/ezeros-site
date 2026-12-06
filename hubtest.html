@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hub test</title>
+<meta name="robots" content="noindex">
+<style>html,body{margin:0;height:100%;background:#f6f6f4;font-family:Arial,sans-serif}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#2f3133;color:#fff;font-size:13px;padding:8px 12px;z-index:2}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style>
+</head>
+<body>
+<!-- Test only: can the hub open inside an EzerOS.com page on this phone (Google sign-in inside a frame)? -->
+<iframe id="f" src="https://script.google.com/a/macros/bethelchurch.online/s/AKfycbzVaRhSuwzNf49KEGyxI6xmXmMs4Mai1VdVmRTp5uwPr0K39rPLBhGtk0NyK4Zw9RCe/exec?page=home" allow="clipboard-write"></iframe>
+<div id="bar">Test page: loading the hub inside EzerOS.com…</div>
+<script>
+var t0 = Date.now();
+document.getElementById('f').onload = function () { document.getElementById('bar').textContent = 'Frame loaded in ' + ((Date.now() - t0) / 1000).toFixed(1) + 's. Do you see your hub (signed in)?'; };
+</script>
+</body>
+</html>

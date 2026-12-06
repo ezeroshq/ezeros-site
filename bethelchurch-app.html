@@ -48,7 +48,7 @@ function ezShim(c) {
         var args = [].slice.call(arguments);
         post({ action: 'run', args: { fn: name, args: args } }).then(function (j) {
           if (j.ok) { if (h.ok) h.ok(j.data, h.u); return; }
-          if (j.auth) { localStorage.removeItem(c.key + '_s'); location.href = c.app; return; }
+          if (j.auth) { localStorage.removeItem(c.key + '_s'); top_.location.href = c.app; return; }
           if (h.fail) h.fail(new Error(j.error || 'Something went wrong.'), h.u); else setTimeout(function () { throw new Error(name + ': ' + (j.error || 'failed')); });
         }).catch(function (e) { if (h.fail) h.fail(e, h.u); });
       };
@@ -60,6 +60,42 @@ function ezShim(c) {
     d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#b3261e;color:#fff;font:12px monospace;padding:8px;border-radius:8px;white-space:pre-wrap';
     d.textContent += (ev.message || 'Error') + ' @' + (ev.lineno || '') + ':' + (ev.colno || '') + '\n';
   });
+  // Cards the hub shows in frames (My PTO, receipts): Safari will not load the Google hub inside another site, so the
+  // app fetches those pages through the door and puts them in the frame itself.
+  var top_ = window.top || window;
+  function hold(html) {
+    return String(html).replace(/(<iframe\b[^>]*?)\ssrc="([^"]*)"/g, function (m, a, u) {
+      return u.replace(/&amp;/g, '&').indexOf(c.hub) === 0 ? a + ' data-ezsrc="' + u + '"' : m; });
+  }
+  function fill(f, html) {
+    f.setAttribute('data-ezready', '1');
+    f.srcdoc = '<script>(' + ezShim.toString() + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ');<\/script>' + hold(html);
+  }
+  function loadFrame(f) {
+    if (f.getAttribute('data-ezgo')) return; f.setAttribute('data-ezgo', '1');
+    var u = f.getAttribute('data-ezsrc').replace(/&amp;/g, '&'), q = (u.split('?')[1] || '').split('#')[0], params = {};
+    q.split('&').forEach(function (kv) { if (!kv) return; var i = kv.indexOf('='); params[decodeURIComponent(i < 0 ? kv : kv.slice(0, i))] = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); });
+    var key = c.key + '_fr_' + (localStorage.getItem(c.key + '_e') || '') + '_' + q, kept = null;
+    try { kept = localStorage.getItem(key); } catch (e) {}
+    if (kept) fill(f, kept);
+    post({ action: 'page', args: { page: params.page || 'home', params: params } }).then(function (j) {
+      if (!j.ok) { if (j.auth) { localStorage.removeItem(c.key + '_s'); top_.location.href = c.app; } return; }
+      var html = j.data.html;
+      try { localStorage.setItem(key, html); } catch (e) {}
+      if (html !== kept) fill(f, html);
+    }).catch(function () {});
+  }
+  function frames(root) { [].forEach.call((root || document).querySelectorAll('iframe[data-ezsrc]'), loadFrame); }
+  var ih = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+  Object.defineProperty(Element.prototype, 'innerHTML', { configurable: true, enumerable: ih.enumerable, get: ih.get, set: function (v) {
+    var hit = typeof v === 'string' && v.indexOf('<iframe') >= 0 && v.indexOf(c.hub) >= 0;
+    ih.set.call(this, hit ? hold(v) : v);
+    if (hit) frames(this);
+  } });
+  // A held frame's first (empty) load is not the card arriving.
+  document.addEventListener('load', function (e) { var t = e.target;
+    if (t && t.tagName === 'IFRAME' && t.hasAttribute('data-ezsrc') && !t.hasAttribute('data-ezready')) e.stopImmediatePropagation(); }, true);
+  document.addEventListener('DOMContentLoaded', function () { frames(document); });
   window.google = { script: { run: runner({}), host: { close: function () {}, setHeight: function () {}, setWidth: function () {} },
     url: { getLocation: function (cb) { cb({ parameter: {}, parameters: {}, hash: '' }); } } } };
   document.addEventListener('click', function (e) {
@@ -67,7 +103,7 @@ function ezShim(c) {
     var h = a.getAttribute('href') || '';
     if (h.indexOf(c.hub) !== 0) return;
     var q = h.slice(c.hub.length), page = (/[?&]page=([^&#]+)/.exec(q) || [])[1] || 'home';
-    if (c.pages.indexOf(page) >= 0 && !/[?&]view=/.test(q)) { e.preventDefault(); location.href = c.app; }
+    if (c.pages.indexOf(page) >= 0 && !/[?&]view=/.test(q)) { e.preventDefault(); top_.location.href = c.app; }
   }, true);
 }
 
@@ -98,6 +134,7 @@ function fixLinks(html) { return String(html).split(CFG.door).join(CFG.hub).repl
 function render(html) {
   var c = Object.assign({}, CFG, { pages: ['home'] });
   var shim = '<script>(' + ezShim.toString() + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ');<\/script>';
+  html = html.replace(/(<iframe\b[^>]*?)\ssrc="([^"]*)"/g, function (m, a, u) { return u.replace(/&amp;/g, '&').indexOf(CFG.hub) === 0 ? a + ' data-ezsrc="' + u + '"' : m; });
   html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (m) { return m + shim; }) : shim + html;
   document.open(); document.write(html); document.close();
 }

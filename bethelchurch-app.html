@@ -199,7 +199,59 @@ function show() {
     var keep = html.replace('"cached":false', '"cached":true');
     if (NOKEEP.indexOf(PAGE) < 0) store(homeKey(), keep);
     if (!saved || (SELF.indexOf(PAGE) < 0 && keep !== saved)) render(html);
+    if (PAGE === 'home') setTimeout(pushSetup, 2500);
   }).catch(function (e) { if (/not in the app/.test(e.message)) { toGoogle(); return; } if (e.message !== 'signin' && !saved) app.innerHTML = '<div class="card"><p class="err">' + esc(e.message) + '</p><p><button onclick="location.reload()" style="border:0;background:#E97B5F;color:#fff;font-weight:700;border-radius:12px;padding:12px 22px;font-size:16px">Try again</button></p></div>'; });
+}
+// ── Notifications and the number on the icon (ezeros-sw.js + Push.gs) ──
+// iPhone allows them only for the app saved to the home screen, and asks once, after a tap.
+function kvPut(k, v) {
+  try { var r = indexedDB.open('ezeros', 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
+    r.onsuccess = function () { try { r.result.transaction('kv', 'readwrite').objectStore('kv').put(v, k); } catch (e) {} };
+  } catch (e) {}
+}
+function b64uBytes(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), out = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) out[i] = b.charCodeAt(i); return out; }
+function setBadge(n) { try { if (!navigator.setAppBadge) return; if (n > 0) navigator.setAppBadge(n); else navigator.clearAppBadge(); } catch (e) {} }
+function pushSubscribe(reg) {
+  return reg.pushManager.getSubscription().then(function (sub) {
+    if (sub) return sub;
+    return call('pushKey').then(function (d) { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(d.key) }); });
+  }).then(function (sub) { return call('pushSubscribe', { args: { sub: sub.toJSON() } }); })
+    .then(function () { store('_pushAt', String(Date.now())); });
+}
+function pushBar() {
+  if (document.getElementById('ezpush')) return;
+  var d = document.createElement('div'); d.id = 'ezpush';
+  d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483646;background:#2f3133;color:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);font:15px/1.4 -apple-system,Segoe UI,Roboto,sans-serif;max-width:520px;margin:0 auto';
+  d.innerHTML = '<b style="display:block;font-size:16px;margin-bottom:4px">🔔 Turn on notifications?</b>Get a heads-up and a number on the app icon when something needs your approval.' +
+    '<div style="display:flex;gap:8px;margin-top:12px"><button id="ezpOn" style="flex:1;border:0;background:#E97B5F;color:#fff;font-weight:700;font-size:15px;border-radius:12px;padding:11px">Turn on</button>' +
+    '<button id="ezpNo" style="border:0;background:#4a4c4e;color:#fff;font-size:15px;border-radius:12px;padding:11px 14px">Not now</button></div>';
+  document.body.appendChild(d);
+  document.getElementById('ezpNo').onclick = function () { store('_pushNo', String(Date.now())); d.remove(); };
+  document.getElementById('ezpOn').onclick = function () {
+    var b = this; b.disabled = true; b.textContent = 'Turning on…';
+    Notification.requestPermission().then(function (p) {
+      if (p !== 'granted') { store('_pushNo', String(Date.now())); d.remove(); return; }
+      return navigator.serviceWorker.ready.then(pushSubscribe).then(function () {
+        d.innerHTML = '<b>🔔 Notifications are on.</b> You’ll get a heads-up when something needs you.'; setTimeout(function () { d.remove(); }, 3500);
+        return call('badge').then(function (x) { setBadge(x.count); });
+      });
+    }).catch(function (e) { b.disabled = false; b.textContent = 'Try again'; });
+  };
+}
+function pushSetup() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !window.Notification) return;
+  var standalone = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  kvPut('cfg', { door: CFG.door, session: store('_s') || '', app: CFG.app, icon: new URL('bethelchurch-icon-192.png?v=2', CFG.app).href });
+  navigator.serviceWorker.register('/ezeros-sw.js').then(function (reg) {
+    if (Notification.permission === 'granted') {
+      // keep the phone's subscription fresh (once a day) and the icon's number right
+      if (Date.now() - Number(store('_pushAt') || 0) > 86400000) pushSubscribe(reg).catch(function () {});
+      call('badge').then(function (x) { setBadge(x.count); }).catch(function () {});
+    } else if (Notification.permission === 'default' && standalone && Date.now() - Number(store('_pushNo') || 0) > 14 * 86400000) {
+      pushBar();
+    }
+  }).catch(function () {});
 }
 function start() {
   var m = /[#&]id_token=([^&]+)/.exec(location.hash);

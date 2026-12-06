@@ -58,7 +58,7 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 <div class="wrap">
 <nav class="rail" aria-label="Setup steps">
 <h2>Your setup packet</h2>
-<p>About 20–30 minutes. Your answers save in this browser, so you can stop and come back.</p>
+<p>About 10 minutes if you have your staff handbook and a staff report from your payroll app handy. We read those for you. Your answers save in this browser.</p>
 <ol class="steps" id="steps"></ol>
 <div class="meter"><i id="meter"></i></div><div class="meterl" id="meterl"></div>
 </nav>
@@ -71,7 +71,7 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 @media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
 .f{display:flex;flex-direction:column;gap:6px}
 .f.full{grid-column:1/-1}
-label.l{font-weight:700;font-size:14px}
+.l{font-weight:700;font-size:14px}
 .req::after{content:" *";color:var(--warn)}
 .hint{font-size:13px;color:var(--mid)}
 input[type=text],input[type=email],input[type=number],input[type=url],input[type=date],select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid #c9d5df;border-radius:12px;background:var(--light);font-size:16px}
@@ -98,6 +98,9 @@ input.bad{border-color:var(--warn);background:#fff6f4}
 .tog:has(input:checked){border-color:var(--sky);background:#f3f8fd}
 .tog input{width:22px;height:22px;margin-top:2px;accent-color:var(--btn);flex:none}
 .tog b{display:block}.tog span{font-size:13.5px;color:#4c6273}
+.tag{display:inline-block;font:700 11px "Plus Jakarta Sans",sans-serif;letter-spacing:.5px;color:var(--btn);background:#e6f0fa;border-radius:10px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.pull{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin:0 0 18px;padding:0;list-style:none}.pull li{padding-left:22px;position:relative;font-size:15px}.pull li::before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:800}
+@media(max-width:600px){.pull{grid-template-columns:minmax(0,1fr)}}
 .person{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;background:#fff}
 .ph{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--light);display:grid;place-items:center;font:800 14px "Plus Jakarta Sans",sans-serif;color:var(--btn)}
@@ -114,6 +117,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 table.t th{text-align:left;font-size:12.5px;color:var(--mid);font-weight:700;padding:6px 6px}
 table.t td{padding:5px 6px;vertical-align:middle}
 table.t input,table.t select{min-height:40px;padding:6px 8px;font-size:15px}
+table.t input[type=number]{min-width:64px}
 .scroll{overflow-x:auto}
 .tick{width:22px;height:22px;accent-color:var(--btn)}
 .note{background:var(--light);border-radius:14px;padding:14px 16px;font-size:14px;color:#33495a}
@@ -142,30 +146,38 @@ const ROLES = [['admins','Hub admin','Runs the hub. The first admin is the owner
   ['budget_admins','Budget admin','Uploads statements and sees every budget.'],['board_admins','Board page admin','Manages the board page.'],['board_members','Board member','Can open the board page.']];
 const FEATURES = [['pto','Time off','Balances by type, requests and approvals, a shared Staff Out calendar.',true],
   ['handbook','Handbook sign-off','Staff read and sign each new handbook version.',true],
+  ['ask_handbook','Common questions & Ask the handbook','Your handbook’s common questions on the policies page, and answers to staff questions.',true],
+  ['my_employment','My Employment','Each person’s own page: time off taken, next payday, years on staff, a link to payroll.',true],
   ['reimbursements','Reimbursements & mileage','Staff submit purchases and trips; approvers approve and mark paid.',true],
   ['corrections','Corrections','Admins fix time off and hours, with a log of every change.',true],
   ['birthdays','Birthdays','A birthday banner and team birthday cards.',true],
-  ['time_clock','Time clock','Clock in and out for hourly staff, weekly hours to supervisors.',false],
-  ['card_receipts','Church card receipts','Weekly check for missing receipts, reminders, final notice on the 3rd.',false],
-  ['strikes','Card three-strike policy','Late receipts can earn strikes; approvers decide each one.',false],
-  ['budget','Budgets','Ministry budgets with monthly actuals from QuickBooks.',false],
-  ['board','Board of Directors page','Finances, time off, documents and approvals for the board.',false],
   ['weekly_digest','Monday staff email','One short email each Monday: who’s out, birthdays, your time off, anything waiting on you.',true],
   ['approvals','Approve from email','Time-off and reimbursement emails have Approve and Decline buttons.',true],
   ['onboarding','New-staff checklist','New staff get a first-weeks checklist; supervisors see their progress.',true],
-  ['ask_handbook','Ask the handbook','Staff ask policy questions and get answers from your handbook.',true],
-  ['monthly_theme','Monthly colors','A new accent color each month.',false]];
+  ['monthly_theme','Monthly colors','A new accent color each month.',false],
+  ['card_receipts','Missing receipts','Matches church card charges to receipts each week and reminds staff.',false,1],
+  ['strikes','Receipt three-strike rule','Part of Missing receipts: late receipts can earn strikes; approvers decide each one.',false],
+  ['budget','Ministry budgets','Each ministry sees spent vs. left, updated from QuickBooks.',false,1],
+  ['cash_flow','Cash flow planning','Leaders split their budget by month; see payroll, spending and giving month by month.',false,1],
+  ['big_purchases','Big purchase approvals','Staff ask before an unusual purchase over your limit; approve in one tap.',false,1],
+  ['board','Board page & minutes','Finances and approvals for the board, and meetings with Gemini taking notes.',false,1],
+  ['time_clock','Hourly time clock','Clock in and out for hourly staff, weekly hours to supervisors.',false,1]];
 const TZ = [['America/New_York','Eastern'],['America/Chicago','Central'],['America/Denver','Mountain'],['America/Phoenix','Arizona'],['America/Los_Angeles','Pacific'],['America/Anchorage','Alaska'],['Pacific/Honolulu','Hawaii']];
 const TYPES0 = [{name:'Vacation',kind:'yearly',days:10,counts:'weekdays',paid:true,carryover:0,applies:'all'},{name:'Sick',kind:'yearly',days:5,counts:'weekdays',paid:true,carryover:0,applies:'all'},
   {name:'Sundays off',kind:'yearly',days:4,counts:'sundays',paid:true,carryover:0,applies:'all'},{name:'Professional leave',kind:'yearly',days:5,counts:'weekdays',paid:true,carryover:0,applies:'salaried'},
   {name:'Bereavement',kind:'per_event',days:3,counts:'weekdays',paid:true,carryover:0,applies:'all'}];
 
 const blank = () => ({ step: 0, church: { timezone: 'America/New_York', first_year: String(new Date().getMonth() >= 9 ? new Date().getFullYear() + 1 : new Date().getFullYear()), handbook_version: '1' },
-  features: Object.fromEntries(FEATURES.map(f => [f[0], f[3]])), staff: [newPerson(), newPerson()], timeoff: TYPES0.map(t => Object.assign({}, t)), timeoff_people: [],
-  board: [], budgetText: '', access: [], handbookName: '', logoName: '', tools: blankTools() });
+  features: Object.fromEntries(FEATURES.map(f => [f[0], f[3]])), staff: [], timeoff: TYPES0.map(t => Object.assign({}, t)), timeoff_people: [],
+  board: [], budgetText: '', access: [], handbookName: '', logoName: '', tools: blankTools(), money: {}, key: {}, src: blankSrc() });
+const blankSrc = () => ({ timeoff_from_handbook: true, staff_from_workspace: true, workweek: 'Monday–Friday', closed_days: '', headshots_url: '' });
+const SPEND = { ramp: 'Ramp', brex: 'Brex', bill: 'BILL Spend & Expense', expensify: 'Expensify' };
+const RECEIPTS = [['', 'Choose…'], ['ramp', 'Ramp'], ['brex', 'Brex'], ['bill', 'BILL Spend & Expense (Divvy)'], ['expensify', 'Expensify'], ['spark', 'SparkReceipt'],
+  ['quickbooks', 'They attach them in QuickBooks'], ['paper', 'Paper or email to the finance office'], ['none', 'We don’t have church cards']];
+const PAYROLL = [['', 'Choose…'], ['Gusto', 'Gusto'], ['Paychex', 'Paychex'], ['ADP', 'ADP'], ['QuickBooks Payroll', 'QuickBooks Payroll'], ['Paycor', 'Paycor'], ['Paylocity', 'Paylocity'], ['Other', 'Something else'], ['None', 'Our office runs payroll by hand']];
 const PLATFORMS = [['monday','monday.com'],['slack','Slack'],['planning_center','Planning Center'],['asana','Asana'],['clickup','ClickUp'],['trello','Trello'],['teams','Microsoft Teams'],['google_chat','Google Chat']];
 const THERMO_BRANDS = [['','Choose…'],['sensi','Sensi (Emerson / Copeland)'],['ecobee','ecobee'],['nest','Google Nest'],['honeywell','Honeywell / Resideo'],['mysa','Mysa'],['other','Other'],['unsure','Not sure']];
-function blankTools() { return { platforms: {}, other_platforms: '', calendar_feed: '', monday_url: '', comms_url: '', facilities_url: '', instagram: '', facebook: '', banner_from_instagram: true, ig_connect: 'build',
+function blankTools() { return { platforms: {}, other_platforms: '', calendar_feed: '', monday_url: '', comms_url: '', facilities_url: '', instagram: '', facebook: '', banner_from_instagram: true, ig_connect: 'admin',
   thermo_smart: 'unsure', thermo_brand: '', thermo_count: '', thermo_rooms: '', home_assistant: 'no' }; }
 function newPerson() { return { name: '', email: '', title: '', pay: 'salaried', supervisor: '', hours_min: '', hours_max: '', birthday: '', birth_year: '', ft_since: '', card_name: '', card_last4: '', roles: [] }; }
 
@@ -173,8 +185,11 @@ let S; try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { 
 if (!S || !S.church) S = blank();
 if (!S.tools) S.tools = blankTools();
 if (!S.tools.platforms) S.tools.platforms = {};
+if (!S.money) S.money = {}; if (!S.key) S.key = {}; if (!S.src) S.src = blankSrc();
+if (!S.stepv) { S.step = 0; S.stepv = 2; }   // the steps were reordered; start older saved answers at the top
 let HB = null;   // handbook file chosen this session { name, type, data }
 let LOGO = null; // logo file chosen this session { name, type, data, url }
+const FILES = {}; // other files chosen this session: staff (payroll report), budget { name, type, data }
 let saveT = null;
 function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); el('saved').textContent = 'Saved in this browser · ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); } catch (e) { el('saved').textContent = 'Can’t save in this browser. Finish in one sitting.'; } }, 250); }
 
@@ -183,16 +198,22 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const isUrl = v => /^(https?|webcal):\/\/\S+\.\S+/i.test(String(v || '').trim());
 const isEmail = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v || '').trim());
 const domain = () => String(S.church.church_domain || '').trim().replace(/^@/, '').toLowerCase();
+const emails = v => String(v || '').split(/[,;\s]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
+const hasHB = () => !!String(S.church.handbook_url || '').trim() || !!S.handbookName;
+const fromHB = () => S.src.timeoff_from_handbook && hasHB();
+const hasStaff = () => !!S.staffFileName || S.src.staff_from_workspace || S.staff.some(p => p.name && isEmail(p.email));
+const adminOk = () => emails(S.key.admins).some(isEmail) || S.staff.some(p => p.roles.includes('admins') && isEmail(p.email));
 const initials = n => String(n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() || '?';
 
 const STEPS = [
   { id: 'church', t: 'Your church', draw: drawChurch, ok: () => ['church_name', 'church_short_name', 'church_domain', 'sender_name', 'contact_name', 'contact_email', 'workspace_admin'].every(k => String(S.church[k] || '').trim()) },
+  { id: 'handbook', t: 'Handbook', draw: drawHandbook, ok: () => hasHB() || !!S.no_handbook },
   { id: 'features', t: 'Features', draw: drawFeatures, ok: () => Object.values(S.features).some(Boolean) },
-  { id: 'tools', t: 'Tools & building', draw: drawTools, ok: () => ['comms_url', 'facilities_url', 'monday_url', 'calendar_feed'].every(k => !String(S.tools[k] || '').trim() || isUrl(S.tools[k])) },
-  { id: 'staff', t: 'Staff', draw: drawStaff, ok: () => S.staff.some(p => p.name && isEmail(p.email)) && S.staff.some(p => p.roles.includes('admins')) },
-  { id: 'timeoff', t: 'Time off', draw: drawTimeoff, show: () => S.features.pto, ok: () => S.timeoff.some(t => t.name) },
-  { id: 'board', t: 'Board & budget', draw: drawBoard, show: () => S.features.board || S.features.budget, ok: () => true },
-  { id: 'handbook', t: 'Handbook', draw: drawHandbook, ok: () => !S.features.handbook || !!String(S.church.handbook_url || '').trim() || !!S.handbookName },
+  { id: 'money', t: 'Receipts & pay', draw: drawMoney, ok: () => !!S.money.receipts },
+  { id: 'staff', t: 'Staff', draw: drawStaff, ok: () => hasStaff() && adminOk() },
+  { id: 'timeoff', t: 'Time off', draw: drawTimeoff, show: () => S.features.pto, ok: () => fromHB() || S.timeoff.some(t => t.name) },
+  { id: 'tools', t: 'Tools & links', draw: drawTools, ok: () => ['comms_url', 'facilities_url', 'monday_url', 'calendar_feed'].every(k => !String(S.tools[k] || '').trim() || isUrl(S.tools[k])) },
+  { id: 'board', t: 'Board & budget', draw: drawBoard, show: () => S.features.board || S.features.budget || S.features.cash_flow || S.features.big_purchases, ok: () => true },
   { id: 'review', t: 'Review & send', draw: drawReview, ok: () => !!S.sentId }
 ];
 const visible = () => STEPS.filter(s => !s.show || s.show());
@@ -236,12 +257,9 @@ function drawChurch() {
     field('church.contact_name', 'Main contact name', { req: 1, auto: 'name', hint: 'Who we work with during setup.' }) +
     field('church.contact_email', 'Main contact email', { req: 1, type: 'email', check: 'email', auto: 'email' }) +
     field('church.workspace_admin', 'Who manages your Google Workspace?', { req: 1, type: 'email', check: 'email', hint: 'Their email. They’ll create the EzerOS account below.' }) +
-    field('church.alerts_to', 'Who should we email if something stops working?', { type: 'email', check: 'email', hint: 'Usually your hub admin. Leave blank to use the main contact.' }) +
-    field('church.first_year', 'First year on the hub', { req: 1, type: 'number', hint: 'The year your time-off balances start.' }) +
-    field('church.accent_color', 'Accent color (optional)', { ph: '#3B82C4', hint: 'A hex color from your church’s brand. Leave blank for the standard look.' }) +
     '<div class="f full"><span class="l">Church logo (optional)</span><div class="drop" id="logodrop" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">' +
     (LOGO ? '<img src="' + LOGO.url + '" alt="Your logo" style="max-height:56px;max-width:200px;object-fit:contain;background:#fff;border-radius:6px;padding:4px">' : '') +
-    '<div><p style="margin:0 0 10px">' + (LOGO ? '<b>' + esc(LOGO.name) + '</b> is ready to send.' : S.logoName ? 'You chose <b>' + esc(S.logoName) + '</b> earlier. Choose it again to include it.' : 'Shown at the top of staff reminder emails. PNG works best, up to 5 MB.') + '</p>' +
+    '<div><p style="margin:0 0 10px">' + (LOGO ? '<b>' + esc(LOGO.name) + '</b> is ready to send.' : S.logoName ? 'You chose <b>' + esc(S.logoName) + '</b> earlier. Choose it again to include it.' : 'Shown on the hub and in staff emails. We match the hub’s color to it. PNG works best, up to 5 MB.') + '</p>' +
     '<label class="b g s" style="display:inline-flex;align-items:center;cursor:pointer">' + (LOGO ? 'Choose a different file' : 'Choose a file') + '<input type="file" id="logofile" accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml" style="position:absolute;opacity:0;width:1px;height:1px"></label>' +
     (LOGO ? ' <button class="b g s" type="button" data-act="nologo">Remove</button>' : '') + '<span class="err" id="logoerr"></span></div></div></div>' +
     '</div></section>' + navBtns();
@@ -249,9 +267,11 @@ function drawChurch() {
 
 // ── 2. Features ──
 function drawFeatures() {
-  return '<section class="card"><h1>Choose what you want at launch</h1><p class="lead">Start with what your staff need most. Every feature can be turned on later.</p><div class="feat">' +
-    FEATURES.map(f => '<label class="tog"><input type="checkbox" data-feat="' + f[0] + '"' + (S.features[f[0]] ? ' checked' : '') + '><div><b>' + esc(f[1]) + '</b><span>' + esc(f[2]) + '</span></div></label>').join('') +
-    '</div></section>' + navBtns();
+  const tog = f => '<label class="tog"><input type="checkbox" data-feat="' + f[0] + '"' + (S.features[f[0]] ? ' checked' : '') + '><div><b>' + esc(f[1]) + (f[4] ? '<span class="tag">ADD-ON</span>' : '') + '</b><span>' + esc(f[2]) + '</span></div></label>';
+  return '<section class="card"><h1>Choose what you want at launch</h1><p class="lead">Start with what your staff need most. Every feature can be turned on or off later.</p>' +
+    '<h2 style="font-size:20px;margin:0 0 10px">Included</h2><div class="feat">' + FEATURES.filter(f => !f[4] && f[0] !== 'strikes').map(tog).join('') + '</div>' +
+    '<h2 style="font-size:20px;margin:24px 0 4px">Add-ons</h2><p class="hint" style="margin:0 0 10px">$25 a month each, or $90 a month for all of them. Founder churches keep founder prices.</p><div class="feat">' +
+    FEATURES.filter(f => f[4] || f[0] === 'strikes').filter(f => f[0] !== 'strikes' || S.features.card_receipts).map(tog).join('') + '</div></section>' + navBtns();
 }
 
 // ── 2b. Tools & building ──
@@ -267,16 +287,16 @@ function drawTools() {
     field('tools.comms_url', 'Comms request link', { full: 1, type: 'url', check: 'url', ph: 'https://forms.gle/…', hint: 'Graphics, video, announcements and promo.' }) +
     field('tools.facilities_url', 'Facilities request link', { full: 1, type: 'url', check: 'url', ph: 'https://forms.gle/…', hint: 'Repairs, room setup and cleaning.' }) +
     '</div></section>' +
-    '<section class="card"><h1>Hub banner photos</h1><p class="lead">Every Monday the hub can pull your newest Instagram photos into the banner at the top. Your Instagram needs to be a business or creator account; we’ll walk you through connecting it.</p><div class="grid">' +
+    '<section class="card"><h1>Hub banner photos</h1><p class="lead">Every Monday the hub can pull your newest Instagram photos into the banner at the top. Your Instagram needs to be a business or creator account. Whoever manages your church’s Facebook Page connects it at <b>ezeros.com/connect</b>; it takes about two minutes.</p><div class="grid">' +
     field('tools.instagram', 'Instagram handle', { ph: '@yourchurch' }) + field('tools.facebook', 'Facebook page (optional)', { type: 'url', ph: 'https://facebook.com/yourchurch' }) +
     '<label class="tog full" style="grid-column:1/-1"><input type="checkbox" data-pathb="tools.banner_from_instagram"' + (T.banner_from_instagram ? ' checked' : '') + '><div><b>Use our newest Instagram photos in the banner</b><span>Otherwise you can send us a few photos to use.</span></div></label>' +
-    (T.banner_from_instagram && String(T.instagram || '').trim() ? field('tools.ig_connect', 'When should we connect Instagram?', { full: 1, options: [['build', 'During our build: a 10-minute call where your Facebook Page admin clicks Approve'], ['later', 'Later, after the hub is live'], ['admin', 'Send the steps to our Page admin to do on their own']], hint: 'Connecting needs someone who manages your church’s Facebook Page, which your Instagram is linked to. Until then the banner uses photos you send us.' }) : '') +
+    (T.banner_from_instagram && String(T.instagram || '').trim() ? field('tools.ig_connect', 'When should we connect Instagram?', { full: 1, options: [['admin', 'Send our Page admin the ezeros.com/connect link'], ['build', 'Do it together on our setup call'], ['later', 'Later, after the hub is live']], hint: 'Connecting needs someone who manages your church’s Facebook Page, which your Instagram is linked to. Until then the banner uses photos you send us.' }) : '') +
     '</div></section>' +
-    '<section class="card"><h1>Thermostats</h1><p class="lead">The hub can show room temperatures and let staff adjust them, if your thermostats are smart (Wi-Fi) and can connect to Home Assistant, a small box that runs in your building.</p><div class="grid">' +
+    '<details class="card"' + (T.thermo_smart === 'yes' ? ' open' : '') + '><summary style="cursor:pointer;font:800 20px \'Plus Jakarta Sans\',sans-serif">Thermostats (optional)</summary><p class="lead" style="margin-top:10px">The hub can show room temperatures and let staff adjust them, if your thermostats are smart (Wi-Fi) and can connect to Home Assistant, a small box that runs in your building.</p><div class="grid">' +
     field('tools.thermo_smart', 'Are your thermostats smart (Wi-Fi)?', { options: yn }) + field('tools.thermo_brand', 'Brand', { options: THERMO_BRANDS }) +
     field('tools.thermo_count', 'How many?', { type: 'number', ph: '6' }) + field('tools.home_assistant', 'Do you already use Home Assistant?', { options: yn }) +
     field('tools.thermo_rooms', 'Rooms or zones', { full: 1, ph: 'Sanctuary, Lobby, Kids wing, Offices' }) +
-    '</div></section>' + navBtns();
+    '</div></details>' + navBtns();
 }
 
 // ── 3. Staff ──
@@ -284,7 +304,17 @@ function drawStaff() {
   const card = S.features.card_receipts, people = S.staff.map((p, i) => [i, p]).filter(x => x[1].name || x[1].email || true);
   const sups = S.staff.filter(p => p.name && isEmail(p.email));
   const roleList = ROLES.filter(r => (r[0] !== 'budget_admins' || S.features.budget) && (!/^board/.test(r[0]) || S.features.board) && (r[0] !== 'hours_admins' || S.features.time_clock) && (r[0] !== 'handbook_admins' || S.features.handbook) && (r[0] !== 'corrections' || S.features.corrections) && (r[0] !== 'finance_approvers' || S.features.reimbursements || S.features.card_receipts));
-  return '<section class="card"><h1>Who will use the hub?</h1><p class="lead">Add everyone on staff who will sign in. Then choose what each person can do. If nobody has a role, the hub admin does it.</p>' +
+  const typed = S.staff.some(p => p.name || p.email);
+  return '<section class="card"><h1>Your staff</h1><p class="lead">No need to type everyone in. Names and emails come from your Google Workspace once your EzerOS account is set up. For the rest, send a staff report from your payroll app.</p>' +
+    '<div class="f full"><span class="l">Staff report from payroll (recommended)</span>' + fileBox('staff', FILES.staff && FILES.staff.name, S.staffFileName, 'An employee list or census report with job title, hire date, birthday and hourly or salaried. Excel, CSV or PDF, up to 15 MB.', '.csv,.xlsx,.xls,.pdf') + '</div>' +
+    '<div class="grid" style="margin-top:16px">' + field('src.headshots_url', 'Staff headshots folder (optional)', { full: 1, type: 'url', ph: 'https://drive.google.com/… or https://www.dropbox.com/…', hint: 'A shared Google Drive or Dropbox folder, one photo per person. Each person’s photo sits in the corner of every hub page. Without one, we use their Google account photo.' }) + '</div></section>' +
+    '<section class="card"><h1 style="font-size:clamp(24px,3vw,32px)">Key people</h1><p class="lead">Just the few people with extra jobs. Separate more than one email with commas.</p><div class="grid">' +
+    field('key.admins', 'Hub admin', { req: 1, full: 1, ph: 'pastor@' + (domain() || 'yourchurch.org'), hint: 'Runs the hub and changes settings. The first one is the owner.' }) +
+    (S.features.reimbursements || S.features.card_receipts || S.features.big_purchases ? field('key.finance_approvers', 'Who approves money', { full: 1, hint: 'Approves reimbursements and big purchases. Leave blank and the hub admin does it.' }) : '') +
+    (S.features.budget || S.features.cash_flow ? field('key.budget_admins', 'Who sees every budget', { full: 1, hint: 'Usually your finance person. Each ministry leader sees only their own; we set that up with you.' }) : '') +
+    (S.features.board ? field('key.board_admins', 'Who manages the board page', { full: 1 }) : '') +
+    '</div></section>' +
+    '<details class="card"' + (typed ? ' open' : '') + '><summary style="cursor:pointer;font:800 20px \'Plus Jakarta Sans\',sans-serif">No payroll report? Type staff in here</summary><p class="lead" style="margin-top:10px">Add everyone on staff who will sign in, and choose what each person can do.</p>' +
     '<details class="note more" style="margin:0 0 16px"><summary>What do the roles mean?</summary><ul class="probs">' + roleList.map(r => '<li><b>' + esc(r[1]) + ':</b> ' + esc(r[2]) + '</li>').join('') + '</ul></details>' +
     people.map(([i, p]) => {
       const pre = 'staff.' + i + '.';
@@ -300,13 +330,18 @@ function drawStaff() {
           (card ? field(pre + 'card_name', 'Name on church card', { hint: 'Exactly as on the statement.' }) + field(pre + 'card_last4', 'Card last 4') : '') + '</div></details>' : '') +
         '</div>';
     }).join('') +
-    '<button class="b g" type="button" data-add="staff">+ Add a person</button></section>' + navBtns();
+    '<button class="b g" type="button" data-add="staff">+ Add a person</button></details>' + navBtns();
 }
 
 // ── 4. Time off ──
 function drawTimeoff() {
   const staff = S.staff.filter(p => p.name && isEmail(p.email)), yearly = S.timeoff.filter(t => t.name && t.kind === 'yearly');
-  return '<section class="card"><h1>Time off</h1><p class="lead">List the kinds of time off your handbook gives. We started you with common ones: change, remove or add your own. Days are per year unless it’s counted per event. If time off grows with years of service, fill in <b>By years of service</b> as years:days, for example <b>4:20, 10:25, 16:30</b> (4+ years get 20 days). The Days column is for newer staff. Days someone wins or is given go on top during the year.</p>' +
+  const hb = hasHB(), auto = fromHB();
+  const top = '<section class="card"><h1>Time off</h1>' + (hb ? '<label class="tog" style="margin-bottom:16px"><input type="checkbox" data-pathb="src.timeoff_from_handbook"' + (auto ? ' checked' : '') + '><div><b>Take our time-off rules from the handbook</b><span>Types, days per year, years of service, carry-over and who gets what. We fill it in; you check it on the call.</span></div></label>' : '<p class="lead">You don’t have a handbook on file, so list your time off below.</p>') +
+    '<div class="grid">' + field('src.workweek', 'Your staff’s normal work week', { options: [['Monday–Friday', 'Monday–Friday'], ['Sunday–Thursday', 'Sunday–Thursday'], ['Tuesday–Saturday', 'Tuesday–Saturday'], ['Varies by person', 'Varies by person']], hint: 'Time off uses up work days only.' }) +
+    field('src.closed_days', 'Office-closed days your handbook doesn’t list', { ph: 'e.g. Monday after Easter, week between Christmas and New Year’s', hint: 'Optional. Nobody uses time off on these.' }) + '</div></section>';
+  if (auto) return top + '<details class="card"><summary style="cursor:pointer;font:800 20px \'Plus Jakarta Sans\',sans-serif">Prefer to fill in time off yourself?</summary><p class="lead" style="margin-top:10px">Untick “Take our time-off rules from the handbook” above to show the table.</p></details>' + navBtns();
+  return top + '<section class="card"><h1 style="font-size:clamp(24px,3vw,32px)">Time-off types</h1><p class="lead">List the kinds of time off your handbook gives. We started you with common ones: change, remove or add your own. Days are per year unless it’s counted per event. If time off grows with years of service, fill in <b>By years of service</b> as years:days, for example <b>4:20, 10:25, 16:30</b> (4+ years get 20 days). The Days column is for newer staff. Days someone wins or is given go on top during the year.</p>' +
     '<div class="scroll"><table class="t"><thead><tr><th>Type</th><th>Counted</th><th>Days</th><th>Uses up</th><th>Who gets it</th><th>Paid</th><th>Carry over</th><th>By years of service</th><th></th></tr></thead><tbody>' +
     S.timeoff.map((t, i) => { const pre = 'timeoff.' + i + '.';
       return '<tr><td style="min-width:160px"><input type="text" data-path="' + pre + 'name" value="' + esc(t.name) + '" aria-label="Type name"></td>' +
@@ -343,12 +378,13 @@ function drawBoard() {
     '<div class="scroll"><table class="t"><thead><tr><th>Full name</th><th>Email</th><th>Role</th><th></th></tr></thead><tbody>' +
     S.board.map((b, i) => '<tr><td><input type="text" data-path="board.' + i + '.name" value="' + esc(b.name) + '" aria-label="Full name"></td><td><input type="email" data-path="board.' + i + '.email" value="' + esc(b.email) + '" aria-label="Email"></td><td><input type="text" data-path="board.' + i + '.role" value="' + esc(b.role) + '" placeholder="Chair" aria-label="Role"></td><td><button class="x" type="button" data-del="board" data-i="' + i + '" aria-label="Remove">×</button></td></tr>').join('') +
     '</tbody></table></div><button class="b g s" type="button" data-add="board" style="margin-top:8px">+ Add a board member</button></section>';
-  if (S.features.budget) {
+  if (S.features.budget || S.features.cash_flow || S.features.big_purchases) {
     const rows = parseBudget(S.budgetText), cats = Array.from(new Set(rows.map(r => r.category))), staff = S.staff.filter(p => p.name && isEmail(p.email));
-    h += '<section class="card"><h1 style="font-size:clamp(24px,3vw,32px)">Budget</h1><p class="lead">Paste your budget from a spreadsheet: account code, category, account name and annual amount, one line each. Or skip this and send it to us later.</p>' +
-      '<textarea id="budget" rows="7" placeholder="5001	Missions	Missions Giving	12000" aria-label="Budget lines">' + esc(S.budgetText) + '</textarea>' +
+    h += '<section class="card"><h1 style="font-size:clamp(24px,3vw,32px)">Budget</h1><p class="lead">Send this year’s budget the way you already have it. A QuickBooks budget report or your budget spreadsheet is perfect. Ministry leaders each see their own part; we set up who sees what with you on the call.</p>' +
+      fileBox('budget', FILES.budget && FILES.budget.name, S.budgetFileName, 'Excel, CSV or PDF, up to 15 MB.', '.csv,.xlsx,.xls,.pdf') +
+      '<p class="l" style="margin:16px 0 6px">Or paste it: account code, category, account name, annual amount</p><textarea id="budget" rows="7" placeholder="5001	Missions	Missions Giving	12000" aria-label="Budget lines">' + esc(S.budgetText) + '</textarea>' +
       '<p class="hint" id="bhint" style="margin:8px 0 0">' + (rows.length ? rows.length + ' lines in ' + cats.length + ' categories · $' + Math.round(rows.reduce((a, r) => a + r.amount, 0)).toLocaleString() + ' total' : 'Tabs or commas between columns both work.') + '</p>' +
-      (cats.length && staff.length ? '<h2 style="font-size:20px;margin:22px 0 8px">Who sees which budget</h2><div class="scroll"><table class="t"><thead><tr><th>Leader</th><th>Categories (comma-separated)</th><th>Plans months</th><th></th></tr></thead><tbody>' +
+      (cats.length && staff.length ? '<h2 style="font-size:20px;margin:22px 0 8px">Who sees which budget (optional)</h2><div class="scroll"><table class="t"><thead><tr><th>Leader</th><th>Categories (comma-separated)</th><th>Plans months</th><th></th></tr></thead><tbody>' +
         S.access.map((x, i) => '<tr><td style="min-width:170px"><select data-path="access.' + i + '.email" aria-label="Leader"><option value="">Choose…</option>' + staff.map(p => '<option value="' + esc(p.email.toLowerCase()) + '"' + (x.email === p.email.toLowerCase() ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('') + '</select></td>' +
           '<td style="min-width:220px"><input type="text" list="cats" data-path="access.' + i + '.categories" value="' + esc(x.categories) + '" aria-label="Categories"></td><td><input class="tick" type="checkbox" data-pathb="access.' + i + '.plans"' + (x.plans ? ' checked' : '') + ' aria-label="Plans months"></td>' +
           '<td><button class="x" type="button" data-del="access" data-i="' + i + '" aria-label="Remove">×</button></td></tr>').join('') +
@@ -361,38 +397,71 @@ function parseBudget(t) {
     .map(c => ({ code: c[0], category: c[1], account: c[2], amount: Number(String(c[3]).replace(/[$,\s]/g, '')) || 0 })).filter(r => !/^(account )?code$/i.test(r.code));
 }
 
-// ── 6. Handbook ──
+// ── 2. Handbook ──
+function fileBox(kind, have, earlier, empty, accept) {
+  return '<div class="drop" data-drop="' + kind + '"><p style="margin:0 0 10px">' + (have ? '<b>' + esc(have) + '</b> is ready to send.' : earlier ? 'You chose <b>' + esc(earlier) + '</b> earlier. Choose it again to include it.' : empty) + '</p>' +
+    '<label class="b g s" style="display:inline-flex;align-items:center;cursor:pointer">' + (have ? 'Choose a different file' : 'Choose a file') + '<input type="file" data-file="' + kind + '" accept="' + accept + '" style="position:absolute;opacity:0;width:1px;height:1px"></label><span class="err" id="ferr_' + kind + '"></span></div>';
+}
 function drawHandbook() {
-  return '<section class="card"><h1>Your staff handbook</h1><p class="lead">Staff sign each new version on the hub. Send us the handbook and we’ll use it to fill in your time-off rules, holidays and reimbursement policy, so you only check our work.</p><div class="grid">' +
-    field('church.handbook_url', 'Handbook link (Google Doc)', { type: 'url', full: 1, ph: 'https://docs.google.com/document/d/…', hint: 'Share it so anyone at your church with the link can view.' }) +
+  return '<section class="card"><h1>Send us your staff handbook</h1><p class="lead">This saves you the most typing. We read it and fill these in for you, then you check our work on a short call:</p>' +
+    '<ul class="pull"><li>Time-off types and amounts</li><li>More time off by years of service</li><li>Holidays and office-closed days</li><li>Reimbursement and mileage rules</li><li>Spending limits</li><li>Common questions for the policies page</li></ul><div class="grid">' +
+    '<div class="f full"><span class="l">Upload the handbook</span>' + fileBox('handbook', HB && HB.name, S.handbookName, 'PDF or Word, up to 15 MB.', '.pdf,.doc,.docx,.odt,.txt') + '</div>' +
+    field('church.handbook_url', 'Or paste a Google Doc link', { type: 'url', full: 1, ph: 'https://docs.google.com/document/d/…', hint: 'Share it so anyone at your church with the link can view.' }) +
     field('church.handbook_version', 'Current version', { ph: '1', hint: 'Staff sign again whenever this changes.' }) + '<div></div>' +
-    '<div class="f full"><span class="l">Or upload the handbook file</span><div class="drop" id="drop"><p style="margin:0 0 10px">' + (HB ? '<b>' + esc(HB.name) + '</b> is ready to send.' : S.handbookName ? 'You chose <b>' + esc(S.handbookName) + '</b> earlier. Choose it again to include it.' : 'PDF or Word, up to 15 MB.') + '</p>' +
-    '<label class="b g s" style="display:inline-flex;align-items:center;cursor:pointer">Choose a file<input type="file" id="hbfile" accept=".pdf,.doc,.docx,.odt,.txt" style="position:absolute;opacity:0;width:1px;height:1px"></label><span class="err" id="hberr"></span></div></div>' +
-    '</div></section>' + navBtns('Review →');
+    '<label class="tog full" style="grid-column:1/-1"><input type="checkbox" data-pathb="no_handbook"' + (S.no_handbook ? ' checked' : '') + '><div><b>We don’t have a handbook yet</b><span>That’s fine. You’ll fill in time off yourself in a later step.</span></div></label>' +
+    '</div></section>' + navBtns();
+}
+
+// ── 3b. Receipts & pay ──
+function drawMoney() {
+  const M = S.money, r = M.receipts, app = SPEND[r];
+  const tip = !r ? '' : app ? '<b>Good news: ' + app + ' already reminds staff about missing receipts</b>, so you don’t need our Missing receipts add-on. We’ll put a ' + app + ' button on the hub, and your budgets still come from QuickBooks, which ' + app + ' feeds.' :
+    r === 'spark' ? '<b>Missing receipts works with SparkReceipt.</b> Each week it matches your card charges to receipts in SparkReceipt and reminds staff about the ones that are missing.' :
+    r === 'none' ? 'No church cards, so you don’t need Missing receipts.' :
+    '<b>Missing receipts is a good fit.</b> Staff get one place to turn in receipts, each week the hub checks your card statement for anything missing and reminds them, and your finance office still records them in QuickBooks the way it does today.';
+  return '<section class="card"><h1>Receipts</h1><p class="lead">How do staff turn in receipts for church card purchases today? This tells us which receipt features to switch on, so you don’t pay for something you already have.</p><div class="grid">' +
+    field('money.receipts', 'Receipts go into…', { options: RECEIPTS, full: 1 }) +
+    (app ? field('money.reimb_in_tool', 'Do staff also turn in out-of-pocket reimbursements in ' + app + '?', { options: [['', 'Choose…'], ['yes', 'Yes, keep them in ' + app], ['no', 'No, use the hub for those']] }) +
+      field('money.receipts_url', app + ' sign-in link (optional)', { type: 'url', check: 'url', ph: 'https://…' }) : '') +
+    '</div>' + (tip ? '<div class="note" style="margin-top:14px">' + tip + '</div>' : '') + '</section>' +
+    '<section class="card"><h1>Pay</h1><p class="lead">My Employment shows each person their next payday and a button to your payroll app. Pay amounts never go in the hub.</p><div class="grid">' +
+    field('money.payroll_provider', 'Payroll app', { options: PAYROLL }) +
+    field('money.payroll_url', 'Where staff sign in for pay stubs (optional)', { type: 'url', check: 'url', ph: 'https://…', hint: 'Leave blank and we’ll use your payroll app’s usual sign-in page.' }) +
+    field('money.pay_schedule', 'How often is payday?', { options: [['', 'Choose…'], ['biweekly', 'Every other week'], ['semimonthly', 'Twice a month (like the 15th and last day)'], ['monthly', 'Once a month'], ['weekly', 'Every week']] }) +
+    field('money.payday', 'One recent payday', { type: 'date', hint: 'Any one is fine. We work out the rest.' }) +
+    (S.features.big_purchases ? field('money.big_purchase_limit', 'Big purchases need approval over…', { type: 'number', ph: '500', hint: 'In dollars. Your handbook may already say. Leave blank and we’ll use it.' }) : '') +
+    '</div></section>' + navBtns();
 }
 
 // ── 7. Review ──
 function answers() {
   const ppl = S.staff.filter(p => p.name || p.email).map(p => Object.assign({}, p, { email: String(p.email).trim().toLowerCase() }));
   return { church: S.church, features: S.features, staff: ppl, timeoff: S.features.pto ? S.timeoff.filter(t => t.name) : [], timeoff_people: S.timeoff_people.filter(o => o.email && o.type),
-    board: S.features.board ? S.board.filter(b => b.name || b.email) : [], budget: S.features.budget ? parseBudget(S.budgetText) : [], access: S.features.budget ? S.access.filter(x => x.email) : [], tools: S.tools };
+    board: S.features.board ? S.board.filter(b => b.name || b.email) : [], budget: S.features.budget ? parseBudget(S.budgetText) : [], access: S.features.budget ? S.access.filter(x => x.email) : [], tools: S.tools,
+    money: S.money, key_people: Object.fromEntries(Object.entries(S.key).map(([k, v]) => [k, emails(v)]).filter(x => x[1].length)),
+    sources: Object.assign({}, S.src, { handbook: hasHB() ? 1 : 0, timeoff_from_handbook: fromHB(), staff_file: S.staffFileName || '', budget_file: S.budgetFileName || '' }) };
 }
 function drawReview() {
   if (S.sentId) return '<section class="card done"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#2f8a5b"/><path d="M19 33l9 9 17-19" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-    '<h1>Thank you. Your setup is with us.</h1><p class="lead" style="margin:10px auto">Reference <b>' + esc(S.sentId) + '</b>. We’ll review it and reach out within two business days to schedule your build.</p>' +
+    '<h1>Thank you. Your setup is with us.</h1><p class="lead" style="margin:10px auto">Reference <b>' + esc(S.sentId) + '</b>. We’ll read everything and reach out within two business days to schedule your build.</p>' +
+    ((S.unsent || []).length ? '<p class="lead" style="margin:10px auto"><b>Please email ' + S.unsent.map(esc).join(' and ') + ' to <a href="mailto:help@ezeros.com">help@ezeros.com</a></b> with your reference number.</p>' : '') +
     '<p class="lead" style="margin:10px auto"><b>One thing to do before then:</b> have your Google Workspace admin create the account <b>ezeros@' + esc(domain() || 'yourchurch.org') + '</b> with administrator rights. We’ll set it up with you on a short call. You can close this page.</p>' +
     '<button class="b g" type="button" data-act="restart">Start a new setup</button></section>';
   const a = answers(), on = FEATURES.filter(f => a.features[f[0]]);
   const missing = visible().filter(s => s.id !== 'review' && !s.ok());
   return '<section class="card"><h1>Review and send</h1><p class="lead">Check the summary, then send it to EzerOS. Nothing goes live until we’ve reviewed it with you.</p>' +
-    '<div class="sum"><div><b>' + a.staff.filter(p => p.name).length + '</b><span>staff</span></div><div><b>' + on.length + '</b><span>features</span></div><div><b>' + a.timeoff.length + '</b><span>time-off types</span></div><div><b>' + a.staff.filter(p => p.roles.includes('admins')).length + '</b><span>hub admins</span></div></div>' +
+    '<div class="sum"><div><b>' + on.length + '</b><span>features</span></div><div><b>' + on.filter(f => f[4]).length + '</b><span>add-ons</span></div><div><b>' + (hasHB() ? '✓' : '–') + '</b><span>handbook</span></div><div><b>' + (S.staffFileName ? '✓' : a.staff.filter(p => p.name).length || '–') + '</b><span>' + (S.staffFileName ? 'staff report' : 'staff typed in') + '</span></div></div>' +
     '<p><b>' + esc(a.church.church_name || 'Your church') + '</b> · ' + esc(domain() || 'no domain yet') + ' · ' + esc((TZ.filter(t => t[0] === a.church.timezone)[0] || ['', ''])[1]) + ' time</p>' +
     '<p><b>Features:</b> ' + (on.map(f => esc(f[1])).join(', ') || 'none') + '</p>' +
-    (a.timeoff.length ? '<p><b>Time off:</b> ' + a.timeoff.map(t => esc(t.name) + ' (' + t.days + (t.kind === 'per_event' ? ' per event' : ' a year') + ')').join(', ') + '</p>' : '') +
+    (fromHB() ? '<p><b>Time off:</b> from your handbook</p>' : '') + (a.money.receipts ? '<p><b>Receipts:</b> ' + esc((RECEIPTS.filter(x => x[0] === a.money.receipts)[0] || ['', ''])[1]) + (a.money.payroll_provider ? ' · <b>Payroll:</b> ' + esc(a.money.payroll_provider) : '') + '</p>' : '') +
+    (!fromHB() && a.timeoff.length ? '<p><b>Time off:</b> ' + a.timeoff.map(t => esc(t.name) + ' (' + t.days + (t.kind === 'per_event' ? ' per event' : ' a year') + ')').join(', ') + '</p>' : '') +
     (LOGO ? '<p><b>Logo:</b> ' + esc(LOGO.name) + '</p>' : '') +
     (PLATFORMS.some(x => a.tools.platforms[x[0]]) || a.tools.other_platforms ? '<p><b>Tools:</b> ' + esc(PLATFORMS.filter(x => a.tools.platforms[x[0]]).map(x => x[1]).concat(a.tools.other_platforms ? [a.tools.other_platforms] : []).join(', ')) + '</p>' : '') +
     (a.tools.instagram ? '<p><b>Instagram:</b> ' + esc(a.tools.instagram) + (a.tools.banner_from_instagram ? ' · weekly banner photos' : '') + '</p>' : '') +
     (HB || a.church.handbook_url ? '<p><b>Handbook:</b> ' + (HB ? esc(HB.name) : 'link provided') + '</p>' : '') +
+    (FILES.staff ? '<p><b>Staff report:</b> ' + esc(FILES.staff.name) + '</p>' : '') + (FILES.budget ? '<p><b>Budget:</b> ' + esc(FILES.budget.name) + '</p>' : '') +
+    ((S.handbookName && !HB && !a.church.handbook_url) || (S.staffFileName && !FILES.staff) || (S.budgetFileName && !FILES.budget) ? '<div class="note" style="margin-top:12px">Files you chose last time need choosing again before you send: ' + [S.handbookName && !HB && !a.church.handbook_url ? '<a href="#" data-go="1">handbook</a>' : '', S.staffFileName && !FILES.staff ? '<a href="#" data-go="4">staff report</a>' : '', S.budgetFileName && !FILES.budget ? '<a href="#" data-go="7">budget</a>' : ''].filter(Boolean).join(', ') + '.</div>' : '') +
+    '<div class="note" style="margin-top:12px"><b>What happens next:</b> we read your handbook and reports and build a first draft of your hub. Then we meet for about 30 minutes so you can check our work. Anything we couldn’t find, we ask you then.</div>' +
     (missing.length ? '<div class="note" style="margin-top:12px"><b>Not finished yet:</b> ' + missing.map(s => '<a href="#" data-go="' + STEPS.indexOf(s) + '">' + esc(s.t) + '</a>').join(', ') + '</div>' : '') +
     '<label class="tog" style="margin-top:16px"><input type="checkbox" data-pathb="church.announce_ok"' + (a.church.announce_ok ? ' checked' : '') + '><div><b>OK to announce us as an EzerOS founder church</b><span>We’d love to welcome you on our website, Instagram and Facebook. We only use your church’s name and city, and we’ll show you the post first.</span></div></label>' +
     '<div id="check" style="margin-top:16px" aria-live="polite"></div>' +
@@ -406,8 +475,9 @@ async function post(body) {
 async function send(btn) {
   btn.disabled = true; const box = el('check'); box.innerHTML = '<p>Sending…</p>';
   try {
-    const j = await post({ action: 'submit', answers: answers(), handbook: HB, logo: LOGO ? { name: LOGO.name, type: LOGO.type, data: LOGO.data } : null });
-    S.sentId = j.id; S.problems = j.problems || []; save(); render();
+    const files = ['staff', 'budget'].filter(k => FILES[k]).map(k => Object.assign({ kind: k }, FILES[k]));
+    const j = await post({ action: 'submit', answers: answers(), handbook: HB, logo: LOGO ? { name: LOGO.name, type: LOGO.type, data: LOGO.data } : null, files: files });
+    S.sentId = j.id; S.problems = j.problems || []; S.unsent = files.length && !j.files_saved ? files.map(f => f.name) : []; save(); render();
   } catch (e) { box.innerHTML = '<p class="err" style="font-size:15px">' + esc(e.message) + '</p>'; btn.disabled = false; }
 }
 function download() {
@@ -427,12 +497,12 @@ function check(input) {
 function wire() {
   document.querySelectorAll('[data-path]').forEach(x => {
     x.addEventListener(x.tagName === 'SELECT' ? 'change' : 'input', () => { set(x.getAttribute('data-path'), x.value); drawRail();
-      if (x.tagName === 'SELECT' && /\.(pay|kind)$/.test(x.getAttribute('data-path'))) render(); });
+      if (x.tagName === 'SELECT' && /\.(pay|kind|receipts)$/.test(x.getAttribute('data-path'))) render(); });
     if (x.hasAttribute('data-check')) { x.addEventListener('blur', () => check(x)); if (x.value) check(x); }
     if (/^staff\.\d+\.name$/.test(x.getAttribute('data-path'))) x.addEventListener('input', () => { const card = x.closest('.person'); card.querySelector('.ph b').textContent = x.value || 'New person'; card.querySelector('.av').textContent = initials(x.value); });
   });
-  document.querySelectorAll('[data-pathb]').forEach(x => x.addEventListener('change', () => { set(x.getAttribute('data-pathb'), x.checked); if (/platforms\.monday$/.test(x.getAttribute('data-pathb'))) render(); }));
-  document.querySelectorAll('[data-feat]').forEach(x => x.addEventListener('change', () => { S.features[x.getAttribute('data-feat')] = x.checked; save(); drawRail(); }));
+  document.querySelectorAll('[data-pathb]').forEach(x => x.addEventListener('change', () => { set(x.getAttribute('data-pathb'), x.checked); if (/platforms\.monday$|timeoff_from_handbook|no_handbook/.test(x.getAttribute('data-pathb'))) render(); }));
+  document.querySelectorAll('[data-feat]').forEach(x => x.addEventListener('change', () => { S.features[x.getAttribute('data-feat')] = x.checked; save(); if (x.getAttribute('data-feat') === 'card_receipts') render(); else drawRail(); }));
   document.querySelectorAll('[data-role]').forEach(x => x.addEventListener('click', () => { const p = S.staff[+x.getAttribute('data-i')], r = x.getAttribute('data-role');
     p.roles = p.roles.includes(r) ? p.roles.filter(y => y !== r) : p.roles.concat(r); save(); render(); }));
   document.querySelectorAll('[data-add]').forEach(x => x.addEventListener('click', () => { const k = x.getAttribute('data-add');
@@ -443,16 +513,19 @@ function wire() {
   document.querySelectorAll('[data-act]').forEach(x => x.addEventListener('click', () => { const a = x.getAttribute('data-act');
     if (a === 'next') next(); if (a === 'prev') prev(); if (a === 'send') send(x); if (a === 'download') download();
     if (a === 'nologo') { LOGO = null; S.logoName = ''; save(); render(); }
-    if (a === 'restart') { S = blank(); HB = null; LOGO = null; save(); render(); } }));
+    if (a === 'restart') { S = blank(); S.stepv = 2; HB = null; LOGO = null; delete FILES.staff; delete FILES.budget; save(); render(); } }));
   const bt = el('budget'); if (bt) bt.addEventListener('input', () => { S.budgetText = bt.value; save(); const rows = parseBudget(bt.value), h = el('bhint');
     if (h) h.textContent = rows.length ? rows.length + ' lines in ' + new Set(rows.map(r => r.category)).size + ' categories · $' + Math.round(rows.reduce((a, r) => a + r.amount, 0)).toLocaleString() + ' total. Leader access appears when you continue.' : 'Tabs or commas between columns both work.'; });
-  const f = el('hbfile'), drop = el('drop');
-  const take = file => { if (!file) return; if (file.size > 15 * 1024 * 1024) { el('hberr').textContent = 'That file is over 15 MB. Share it as a Google Doc link instead.'; return; }
-    const r = new FileReader(); r.onload = () => { HB = { name: file.name, type: file.type, data: String(r.result).split(',')[1] }; S.handbookName = file.name; save(); render(); }; r.readAsDataURL(file); };
-  if (f) f.addEventListener('change', () => take(f.files[0]));
-  if (drop) { ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('on'); }));
-    ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('on'); }));
-    drop.addEventListener('drop', e => take(e.dataTransfer.files[0])); }
+  const take = (kind, file) => { if (!file) return; const er = el('ferr_' + kind);
+    if (file.size > 15 * 1024 * 1024) { if (er) er.textContent = 'That file is over 15 MB.' + (kind === 'handbook' ? ' Share it as a Google Doc link instead.' : ' Email it to help@ezeros.com instead.'); return; }
+    const r = new FileReader(); r.onload = () => { const f = { name: file.name, type: file.type, data: String(r.result).split(',')[1] };
+      if (kind === 'handbook') { HB = f; S.handbookName = file.name; S.no_handbook = false; } else { FILES[kind] = f; S[kind + 'FileName'] = file.name; }
+      save(); render(); }; r.readAsDataURL(file); };
+  document.querySelectorAll('[data-file]').forEach(x => x.addEventListener('change', () => take(x.getAttribute('data-file'), x.files[0])));
+  document.querySelectorAll('[data-drop]').forEach(d => { const k = d.getAttribute('data-drop');
+    ['dragenter', 'dragover'].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.add('on'); }));
+    ['dragleave', 'drop'].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.remove('on'); }));
+    d.addEventListener('drop', e => take(k, e.dataTransfer.files[0])); });
   const lf = el('logofile'), ld = el('logodrop');
   const takeLogo = file => { if (!file) return;
     if (!/^image\/(png|jpe?g|svg\+xml)$/.test(file.type)) { el('logoerr').textContent = 'Use a PNG, JPG or SVG image.'; return; }

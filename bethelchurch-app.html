@@ -128,7 +128,10 @@ function start() {
 }
 // Start once this page has finished loading: writing the hub page while this page is still being read would add it
 // below this page instead of replacing it.
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 0); }); else setTimeout(start, 0);
+// Only once: writing the hub page reuses this same document, which fires its "loaded" event again.
+var started = false;
+function startOnce() { if (started) return; started = true; setTimeout(start, 0); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startOnce, { once: true }); else startOnce();
 </script>
 </body>
 </html>

@@ -49,11 +49,17 @@ function ezShim(c) {
         post({ action: 'run', args: { fn: name, args: args } }).then(function (j) {
           if (j.ok) { if (h.ok) h.ok(j.data, h.u); return; }
           if (j.auth) { localStorage.removeItem(c.key + '_s'); location.href = c.app; return; }
-          if (h.fail) h.fail(new Error(j.error || 'Something went wrong.'), h.u);
+          if (h.fail) h.fail(new Error(j.error || 'Something went wrong.'), h.u); else setTimeout(function () { throw new Error(name + ': ' + (j.error || 'failed')); });
         }).catch(function (e) { if (h.fail) h.fail(e, h.u); });
       };
     } });
   }
+  // While the app is being tested: show any page error at the bottom so it can be reported.
+  window.addEventListener('error', function (ev) {
+    var d = document.getElementById('ezerr') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'ezerr' }));
+    d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#b3261e;color:#fff;font:12px monospace;padding:8px;border-radius:8px;white-space:pre-wrap';
+    d.textContent += (ev.message || 'Error') + ' @' + (ev.lineno || '') + ':' + (ev.colno || '') + '\n';
+  });
   window.google = { script: { run: runner({}), host: { close: function () {}, setHeight: function () {}, setWidth: function () {} },
     url: { getLocation: function (cb) { cb({ parameter: {}, parameters: {}, hash: '' }); } } } };
   document.addEventListener('click', function (e) {

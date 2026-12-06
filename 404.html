@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EzerOS</title>
+<script>
+// Church links work in any capitalization: EzerOS.com/BethelChurch opens ezeros.com/bethelchurch.
+(function () {
+  var p = location.pathname.replace(/\/+$/, '');
+  if (p && p !== p.toLowerCase()) location.replace(p.toLowerCase() + location.search + location.hash);
+})();
+</script>
+<link rel="icon" href="/favicon.svg">
+<style>body{margin:0;font-family:Inter,"Helvetica Neue",Arial,sans-serif;background:#f6f7f9;color:#1d2b36;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px}
+img{width:180px;margin-bottom:24px}h1{font-size:24px;margin:0 0 8px}p{color:#5b6b78;margin:0 0 20px}a{color:#3f7fb5;font-weight:700}</style>
+</head>
+<body><div><img src="/logo.svg" alt="EzerOS"><h1>We couldn’t find that page.</h1><p>Check the link, or head to the EzerOS home page.</p><a href="/">Go to EzerOS.com</a></div></body>
+</html>

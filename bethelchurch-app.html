@@ -107,7 +107,7 @@ function show() {
     if (!saved) render(html);
   }).catch(function (e) { if (e.message !== 'signin' && !saved) app.innerHTML = '<div class="card"><p class="err">' + esc(e.message) + '</p></div>'; });
 }
-(function start() {
+function start() {
   var m = /[#&]id_token=([^&]+)/.exec(location.hash);
   if (m) {
     var tok = decodeURIComponent(m[1]); history.replaceState(null, '', location.pathname);
@@ -119,7 +119,10 @@ function show() {
   if (!store('_s')) { signIn(); return; }
   if (!store('_e')) { var p = (store('_s') || '').split('.')[0]; try { store('_e', atob(p.replace(/-/g, '+').replace(/_/g, '/')).split('|')[0]); } catch (e) {} }
   show();
-})();
+}
+// Start once this page has finished loading: writing the hub page while this page is still being read would add it
+// below this page instead of replacing it.
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 0); }); else setTimeout(start, 0);
 </script>
 </body>
 </html>

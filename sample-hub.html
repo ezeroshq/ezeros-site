@@ -16,6 +16,14 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .faq{border:1px solid var(--line);border-radius:14px;margin:8px 0;background:var(--card)}.faq summary{list-style:none;cursor:pointer;padding:13px 15px;font-weight:700;display:flex;justify-content:space-between;gap:10px}.faq summary::-webkit-details-marker{display:none}.faq summary:after{content:'+';font-weight:400;font-size:20px;color:var(--acc)}.faq[open] summary:after{content:'\2212'}.faq .fa{padding:0 15px 12px;font-size:14.5px;line-height:1.5}.faq .fa p{margin:0 0 8px}.faq .fa ul{margin:0 0 8px;padding-left:20px}
+.askz{order:1;display:inline-flex;align-items:center;gap:6px;border:0;background:var(--acc);color:#fff;font-weight:700;font-size:14px;padding:9px 14px;border-radius:20px;cursor:pointer;min-height:40px}
+.askz svg.i{width:17px;height:17px}
+.ezq{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.ezq button{border:1px solid var(--line);background:none;border-radius:14px;padding:7px 11px;font-size:13px;cursor:pointer;color:var(--ink)}
+.ezb{background:light-dark(#f4f3f1,#2a2c2f);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;min-height:48px}
+#plannag a{display:flex;align-items:center;gap:12px;text-decoration:none;background:var(--acc);color:#fff;border-radius:18px;padding:14px 18px;margin:0 0 14px;box-shadow:0 6px 18px rgba(0,0,0,.12);cursor:pointer}
+#plannag b{display:block;font-size:17px}#plannag small{font-size:13.5px;opacity:.95}
+.pm{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.pm label{font-size:12px;color:var(--mute)}.pm input{width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:14px}
+@media (max-width:640px){.askz{padding:8px 11px}.pm{grid-template-columns:repeat(3,1fr)}}
 </style></head><body>
 
 <style>
@@ -36,11 +44,12 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 .pw{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mute);text-decoration:none;white-space:nowrap}.pw b{font:800 14px 'Plus Jakarta Sans',sans-serif;letter-spacing:-.02em;color:var(--ink)}.pw b span{color:#3b82c4}.pw svg{width:22px;height:22px;flex:none}
 </style>
 <header class="top">
-  <div class="logo"><i>C</i>Cedar Hill Hub</div>
+  <div class="logo"><i>C</i>Staff Hub</div>
   <div class="seg" role="tablist" aria-label="View the hub as">
     <button data-r="staff" class="on">Staff</button><button data-r="leader">Ministry leader</button><button data-r="board">Board</button><button data-r="admin">Admin</button>
   </div>
   <label class="mo">Monthly color <select id="month"></select></label>
+  <button type="button" class="askz" data-act="ezer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Ask Ezer</button>
   <div id="ezme"><button type="button" id="meb" aria-label="Signed in as Gage Haveri" aria-expanded="false"><span class="i"><img src="gage.jpg" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block"></span><span class="ct" id="mect"></span></button><div class="pn" id="mepn"></div></div>
 </header>
 <section class="hero">
@@ -88,6 +97,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <main class="wrap">
+  <div id="plannag"></div>
   <section class="me" id="me" aria-live="polite"></section>
   <aside class="side">
     <div class="chips" id="chips"></div>
@@ -259,7 +269,7 @@ function drawSide(){
  const out=[...new Set(S.events.filter(e=>e.d===key(now)&&!e.c).map(e=>e.t.split(' ')[0]))];$('outToday').textContent=out.join(', ')||'Everyone is in';
  const T={staff:[['emp','doc','My Employment','Time off, payday & more'],['comms','mega','Comms Request','Graphics, video, promo'],['fac','wr','Facilities Request','Repairs, setup, cleaning'],['pol','doc','Policies & Handbook','Staff guidelines'],['reimb','rc','Reimbursements','Purchases & receipts'],['trip','car','Log a Trip','Mileage at the IRS rate']],
   leader:[['ask','mail','Questions?','Email the office'],['comms','mega','Comms Request','Graphics, video, promo'],['fac','wr','Facilities Request','Repairs, setup, cleaning'],['reimb','rc','Reimbursements','Purchases & receipts']],
-  admin:[['emp','doc','My Employment','Time off, payday & more'],['approve','rc','Approvals','3 waiting on you'],['cash','rc','Cash Flow','Paydays & the low month'],['comms','mega','Comms Request','Graphics, video, promo'],['fac','wr','Facilities Request','Repairs, setup, cleaning'],['pol','doc','Policies & Handbook','Staff guidelines'],['help','mail','Ezra! (Get help)','Report a problem']],
+  admin:[['emp','doc','My Employment','Time off, payday & more'],['approve','rc','Approvals','3 waiting on you'],['cash','rc','Cash Flow','Paydays & the low month'],['comms','mega','Comms Request','Graphics, video, promo'],['fac','wr','Facilities Request','Repairs, setup, cleaning'],['pol','doc','Policies & Handbook','Staff guidelines']],
   board:[['min','doc','Minutes','Notes & action items'],['cash','rc','Cash Flow','Paydays & the low month'],['bdg','rc','Full Budget','Every line, both years'],['docs','doc','Church Documents','Bylaws, beliefs & policies'],['ask','mail','Questions?','Email the office']]}[S.role];
  $('tiles').innerHTML=T.map(t=>'<button class="tile" data-act="'+t[0]+'"><span class="ic">'+icon(t[1])+'</span><span style="display:block"><b>'+esc(t[2])+'</b><span>'+esc(t[3])+'<span aria-hidden="true">→</span></span></span></button>').join('');}
 function drawLower(){const L=$('lower');
@@ -292,7 +302,9 @@ function drawMeBtn(){const w=WAIT[S.role],n={admin:'Gage Haveri',staff:'Gage Hav
  $('meb').firstChild.innerHTML=(S.role==='staff'||S.role==='admin')?'<img src="gage.jpg" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block">':esc(ini);$('mect').textContent=w.length||'';$('meb').setAttribute('aria-label','Signed in as '+n+(w.length?'. '+w.length+' waiting on you':''));
  $('mepn').innerHTML='<div class="who">Signed in as<b>'+esc(n)+'</b>'+esc(n.split(' ')[0].toLowerCase())+'@cedarhill.example</div><div class="h">Waiting on you</div>'+(w.length?w.map(x=>'<div class="it2">'+esc(x[0])+'<small>'+esc(x[1])+'</small></div>').join(''):'<div class="none">You’re all caught up.</div>');}
 document.addEventListener('click',e=>{const z=$('ezme');if(e.target.closest('#meb')){z.classList.toggle('open');$('meb').setAttribute('aria-expanded',z.classList.contains('open'));return;}if(!z.contains(e.target))z.classList.remove('open');});
-function all(){theme();drawMeBtn();$('heroT').textContent={staff:'Home | Staff Hub',leader:'Home | Leaders Hub',board:'Board of Directors',admin:'Home | Staff Hub'}[S.role];drawMe();drawSide();drawLower();drawBud();drawCal();}
+function all(){theme();drawMeBtn();$('heroT').textContent={staff:'Home | Staff Hub',leader:'Home | Leaders Hub',board:'Board of Directors',admin:'Home | Staff Hub'}[S.role];drawPlanNag();drawMe();drawSide();drawLower();drawBud();drawCal();}
+function drawPlanNag(){const el=$('plannag'),due=new Date(now);due.setDate(due.getDate()+7);
+ el.innerHTML=S.role==='leader'&&!S.planned?'<a data-act="plan"><span style="font-size:26px">📅</span><span style="flex:1;min-width:0"><b>Plan my '+(now.getFullYear()+1)+' budget</b><small>Split Men’s &amp; Seniors by month · due '+due.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})+'</small></span><b style="font-size:15px;white-space:nowrap">Start →</b></a>':'';}
 
 const D=$('dlg'),F=$('dlf');
 function dlg(html,onOk,lbl){F.innerHTML=html+'<div class="acts"><button value="x" type="button" data-close>Cancel</button>'+(onOk?'<button class="go" value="ok">'+(lbl||'Submit')+'</button>':'')+'</div>';
@@ -311,6 +323,16 @@ const FORMS={
  fac:()=>dlg('<h2>Facilities request</h2><label>Room<select><option>Auditorium</option><option>Youth room</option><option>Conference room</option><option>Fellowship hall</option></select></label><label>What’s needed?<textarea rows="3" required placeholder="e.g. 8 round tables set for Saturday"></textarea></label>',()=>toast('Sent to facilities.')),
  temp:()=>{const draw=()=>{$('tv').textContent=S.temp+'°';};dlg('<h2>Room temps</h2><div class="temp"><span>Fellowship hall</span><span style="display:flex;gap:8px;align-items:center"><button type="button" id="dn" aria-label="2 degrees cooler">−2</button><b id="tv"></b><button type="button" id="up" aria-label="2 degrees warmer">+2</button></span></div><button type="button" class="link" id="set70">Set to 70° for 2 hours</button><div class="sub" style="margin:0">Staff can set 67–72°. Changes revert after 2 hours.</div>',null);draw();
   $('dn').onclick=()=>{S.temp=Math.max(67,S.temp-2);draw();drawSide();};$('up').onclick=()=>{S.temp=Math.min(72,S.temp+2);draw();drawSide();};$('set70').onclick=()=>{S.temp=70;draw();drawSide();};},
+ ezer:()=>{const Q={'How much vacation do I have left?':()=>'You have <b>'+(S.pto.allow-S.pto.used)+' vacation days</b> left this year and 3 of 5 Sundays. Ask for time off on the Time off page; it goes to your supervisor.',
+   'When is the next payday?':()=>'Paydays are every other Friday. The next one is <b>Friday, '+new Date(now.getFullYear(),now.getMonth(),now.getDate()+((5-now.getDay()+7)%7||7)).toLocaleDateString('en-US',{month:'short',day:'numeric'})+'</b>.',
+   'How do I get reimbursed for mileage?':()=>'Open <b>Reimbursements → Log a Trip</b>, enter the miles and where you went. It pays at the IRS rate, and Pastor Sam approves it.',
+   'What holidays is the office closed?':()=>'The office is closed Christmas Eve through New Year’s Day, Good Friday, Memorial Day, July 4, Labor Day and Thanksgiving Thursday and Friday.'};
+  dlg('<h2>Ask Ezer</h2><p class="sub">Your Cedar Hill helper. Ezer answers from your hub and the staff handbook.</p><div class="ezq">'+Object.keys(Q).map((q,i)=>'<button type="button" data-q="'+i+'">'+esc(q)+'</button>').join('')+'</div><div class="ezb" id="ezans">Pick a question, or type your own in the live hub.</div>'+(S.role==='admin'?'<p class="sub" style="margin-top:10px"><a href="#" data-act="help" data-close>Something wrong with the hub? Ezra! (Get help) →</a></p>':''));
+  F.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{$('ezans').innerHTML=Q[Object.keys(Q)[+b.dataset.q]]();});},
+ plan:()=>{const y=now.getFullYear()+1,M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],v=[800,800,1000,2400,800,800,600,600,900,2200,1000,1300],tot=v.reduce((a,b)=>a+b,0);
+  dlg('<h2>Plan your '+y+' Men’s &amp; Seniors budget</h2>'<p class="sub">Your total is <b>'+money(tot)+'</b>. Put more in the months with big events (the spring retreat and the fall men’s breakfast). This only tells the church <b>when</b> you expect to spend it.</p><div class="pm">'+M.map((m,i)=>'<label>'+m+'<input type="number" min="0" step="50" value="'+v[i]+'" data-m="'+i+'"></label>').join('')+'</div><p class="sub" id="pmt"></p>',
+   ()=>{const s=[...F.querySelectorAll('[data-m]')].reduce((a,x)=>a+(+x.value||0),0);if(Math.abs(s-tot)>0.5){$('pmt').textContent='The months add up to '+money(s)+'. They need to add up to '+money(tot)+'.';return false;}S.planned=true;drawPlanNag();toast('Saved. Your months now show on the Cash Flow page.');},'Save my months');
+  const up=()=>{const s=[...F.querySelectorAll('[data-m]')].reduce((a,x)=>a+(+x.value||0),0);$('pmt').textContent='Adds up to '+money(s)+' of '+money(tot)+'.';};F.querySelectorAll('[data-m]').forEach(x=>x.oninput=up);up();},
  help:()=>dlg('<h2>Ezra! <span style="font-size:.6em">(Get help)</span></h2><p class="sub">Ezra is Hebrew for “Help!” Tell the EzerOS team what’s wrong or what you’d like changed, and we get it right away.</p><label style="display:grid;gap:6px;font-weight:700">What do you need?<textarea rows="4" style="border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;background:var(--card);color:var(--ink)" placeholder="Example: add a new staff member"></textarea></label>',null),
  pol:()=>dlg('<h2>Policies &amp; handbook</h2><div class="it" style="cursor:default"><span class="d">v8</span><span>Staff handbook</span><span class="a">Signed</span></div><div class="it" style="cursor:default"><span class="d">1 pg</span><span>Alcohol use quick reference</span><span></span></div><div class="it" style="cursor:default"><span class="d">1 pg</span><span>Church card policy</span><span></span></div>'+'<h2 style="margin-top:18px">Common questions</h2>'+FAQ.map(f=>'<details class="faq"><summary>'+esc(f[0])+'</summary><div class="fa">'+faqA(f[1])+'</div></details>').join(''),null),
  docs:()=>{dlg('<h2>Church documents</h2><p class="sub">The governing documents and staff policies, always the current version.</p>'+[['Bylaws','Adopted 2019 · amended 2025'],['Statement of Faith','What the church believes'],['Core Beliefs','Values and distinctives'],['Articles of Amendment','Filed with the state'],['Staff Handbook','Version 8 · December 2026']].map(d=>'<button type="button" class="it" data-doc="'+esc(d[0])+'"><span class="d">'+icon('doc')+'</span><span>'+esc(d[0])+'<span style="display:block;font-size:12.5px;color:var(--mute)">'+esc(d[1])+'</span></span><span class="a">Open →</span></button>').join(''),null);

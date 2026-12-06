@@ -409,7 +409,10 @@ function drawHandbook() {
     field('church.handbook_url', 'Or paste a Google Doc link', { type: 'url', full: 1, ph: 'https://docs.google.com/document/d/…', hint: 'Share it so anyone at your church with the link can view.' }) +
     field('church.handbook_version', 'Current version', { ph: '1', hint: 'Staff sign again whenever this changes.' }) + '<div></div>' +
     '<label class="tog full" style="grid-column:1/-1"><input type="checkbox" data-pathb="no_handbook"' + (S.no_handbook ? ' checked' : '') + '><div><b>We don’t have a handbook yet</b><span>That’s fine. You’ll fill in time off yourself in a later step.</span></div></label>' +
-    '</div></section>' + navBtns();
+    '</div>' + (S.no_handbook && !hasHB() ?
+      '<label class="tog" style="margin-top:16px;border-color:var(--sky);background:#f3f8fd"><input type="checkbox" data-pathb="src.hb_build"' + (S.src.hb_build ? ' checked' : '') + '><div><b>Write us a starter handbook</b><span>We draft a staff handbook and policies from your answers in this form: time off, holidays, pay, reimbursements, spending limits. You review it with us, and it goes on the hub for staff to sign.</span></div></label>' :
+      hasHB() ? '<label class="tog" style="margin-top:16px;border-color:var(--sky);background:#f3f8fd"><input type="checkbox" data-pathb="src.hb_audit"' + (S.src.hb_audit ? ' checked' : '') + '><div><b>Review our handbook while you’re at it</b><span>Since we’re reading it anyway, we flag what’s outdated, unclear or missing (for example, a rule that doesn’t match how you actually do time off) and send you suggested updates.</span></div></label>' : '') +
+    '</section>' + navBtns();
 }
 
 // ── 3b. Receipts & pay ──
@@ -439,7 +442,7 @@ function answers() {
   return { church: S.church, features: S.features, staff: ppl, timeoff: S.features.pto ? S.timeoff.filter(t => t.name) : [], timeoff_people: S.timeoff_people.filter(o => o.email && o.type),
     board: S.features.board ? S.board.filter(b => b.name || b.email) : [], budget: S.features.budget ? parseBudget(S.budgetText) : [], access: S.features.budget ? S.access.filter(x => x.email) : [], tools: S.tools,
     money: S.money, key_people: Object.fromEntries(Object.entries(S.key).map(([k, v]) => [k, emails(v)]).filter(x => x[1].length)),
-    sources: Object.assign({}, S.src, { handbook: hasHB() ? 1 : 0, timeoff_from_handbook: fromHB(), staff_file: S.staffFileName || '', budget_file: S.budgetFileName || '' }) };
+    sources: Object.assign({}, S.src, { handbook: hasHB() ? 1 : 0, timeoff_from_handbook: fromHB(), hb_build: !!(S.src.hb_build && !hasHB()), hb_audit: !!(S.src.hb_audit && hasHB()), staff_file: S.staffFileName || '', budget_file: S.budgetFileName || '' }) };
 }
 function drawReview() {
   if (S.sentId) return '<section class="card done"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#2f8a5b"/><path d="M19 33l9 9 17-19" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
@@ -461,6 +464,7 @@ function drawReview() {
     (HB || a.church.handbook_url ? '<p><b>Handbook:</b> ' + (HB ? esc(HB.name) : 'link provided') + '</p>' : '') +
     (FILES.staff ? '<p><b>Staff report:</b> ' + esc(FILES.staff.name) + '</p>' : '') + (FILES.budget ? '<p><b>Budget:</b> ' + esc(FILES.budget.name) + '</p>' : '') +
     ((S.handbookName && !HB && !a.church.handbook_url) || (S.staffFileName && !FILES.staff) || (S.budgetFileName && !FILES.budget) ? '<div class="note" style="margin-top:12px">Files you chose last time need choosing again before you send: ' + [S.handbookName && !HB && !a.church.handbook_url ? '<a href="#" data-go="1">handbook</a>' : '', S.staffFileName && !FILES.staff ? '<a href="#" data-go="4">staff report</a>' : '', S.budgetFileName && !FILES.budget ? '<a href="#" data-go="7">budget</a>' : ''].filter(Boolean).join(', ') + '.</div>' : '') +
+    (S.src.hb_build && !hasHB() ? '<p><b>Handbook:</b> we’ll write you a starter handbook</p>' : S.src.hb_audit && hasHB() ? '<p><b>Handbook review:</b> yes, send suggested updates</p>' : '') +
     '<div class="note" style="margin-top:12px"><b>What happens next:</b> we read your handbook and reports and build a first draft of your hub. Then we meet for about 30 minutes so you can check our work. Anything we couldn’t find, we ask you then.</div>' +
     (missing.length ? '<div class="note" style="margin-top:12px"><b>Not finished yet:</b> ' + missing.map(s => '<a href="#" data-go="' + STEPS.indexOf(s) + '">' + esc(s.t) + '</a>').join(', ') + '</div>' : '') +
     '<label class="tog" style="margin-top:16px"><input type="checkbox" data-pathb="church.announce_ok"' + (a.church.announce_ok ? ' checked' : '') + '><div><b>OK to announce us as an EzerOS founder church</b><span>We’d love to welcome you on our website, Instagram and Facebook. We only use your church’s name and city, and we’ll show you the post first.</span></div></label>' +
@@ -501,7 +505,7 @@ function wire() {
     if (x.hasAttribute('data-check')) { x.addEventListener('blur', () => check(x)); if (x.value) check(x); }
     if (/^staff\.\d+\.name$/.test(x.getAttribute('data-path'))) x.addEventListener('input', () => { const card = x.closest('.person'); card.querySelector('.ph b').textContent = x.value || 'New person'; card.querySelector('.av').textContent = initials(x.value); });
   });
-  document.querySelectorAll('[data-pathb]').forEach(x => x.addEventListener('change', () => { set(x.getAttribute('data-pathb'), x.checked); if (/platforms\.monday$|timeoff_from_handbook|no_handbook/.test(x.getAttribute('data-pathb'))) render(); }));
+  document.querySelectorAll('[data-pathb]').forEach(x => x.addEventListener('change', () => { set(x.getAttribute('data-pathb'), x.checked); if (/platforms\.monday$|timeoff_from_handbook|no_handbook|hb_build|hb_audit/.test(x.getAttribute('data-pathb'))) render(); }));
   document.querySelectorAll('[data-feat]').forEach(x => x.addEventListener('change', () => { S.features[x.getAttribute('data-feat')] = x.checked; save(); if (x.getAttribute('data-feat') === 'card_receipts') render(); else drawRail(); }));
   document.querySelectorAll('[data-role]').forEach(x => x.addEventListener('click', () => { const p = S.staff[+x.getAttribute('data-i')], r = x.getAttribute('data-role');
     p.roles = p.roles.includes(r) ? p.roles.filter(y => y !== r) : p.roles.concat(r); save(); render(); }));

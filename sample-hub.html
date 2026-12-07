@@ -104,7 +104,6 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stro
   <section class="me" id="me" aria-live="polite"></section>
   <aside class="side">
     <div class="chips" id="chips"></div>
-    <div class="out"><div class="ic"><svg class="i" viewBox="0 0 24 24" style="color:#fff"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><div><b>Out of office today</b><span id="outToday"></span></div></div>
     <div class="tiles" id="tiles"></div>
   </aside>
   <div id="carecard"></div>
@@ -275,7 +274,7 @@ function actsHtml(){var open=ACTS.filter(function(a){return !a[3];}).length;retu
 document.addEventListener('change',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-actk');if(k==null)return;ACTS[+k][3]=e.target.checked?1:0;drawMe();});
 function drawSide(){
  $('chips').innerHTML='<button class="chip th" data-act="temp">'+icon('th')+'Room Temps <span style="font-weight:400">'+S.temp+'°</span></button>'+(S.role==='staff'?'<button class="chip" data-act="packet">'+icon('doc')+'My Packet</button>':'')+(S.role==='admin'?'<button class="chip" data-act="settings">'+icon('doc')+'Settings</button><button class="chip" data-act="stafflist">'+icon('mail')+'Staff</button><button class="chip" data-act="arrange">'+icon('cal')+'Arrange</button><button class="chip" data-act="viewas">'+icon('mail')+'View as</button><button class="chip" data-act="changelog">'+icon('doc')+'Change log</button>':'');
- const out=[...new Set(S.events.filter(e=>e.d===key(now)&&!e.c).map(e=>e.t.split(' ')[0]))];$('outToday').textContent=out.join(', ')||'Everyone is in';
+ const out=[...new Set(S.events.filter(e=>e.d===key(now)&&!e.c).map(e=>e.t.split(' ')[0]))];
  const T={staff:[['emp','doc','My Employment','Time off, payday & more'],['comms','mega','Comms Request','Graphics, video, promo'],['fac','wr','Facilities Request','Repairs, setup, cleaning'],['pol','doc','Policies & Handbook','Staff guidelines'],['reimb','rc','Reimbursements','Purchases & receipts'],['trip','car','Log a Trip','Mileage at the IRS rate']],
   leader:[['ask','mail','Questions?','Email the office'],['comms','mega','Comms Request','Graphics, video, promo'],['fac','wr','Facilities Request','Repairs, setup, cleaning'],['reimb','rc','Reimbursements','Purchases & receipts']],
   admin:[['emp','doc','My Employment','Time off, payday & more'],['approve','rc','Approvals','3 waiting on you'],['cash','rc','Cash Flow','Paydays & the low month'],['comms','mega','Comms Request','Graphics, video, promo'],['fac','wr','Facilities Request','Repairs, setup, cleaning'],['pol','doc','Policies & Handbook','Staff guidelines']],

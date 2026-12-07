@@ -93,6 +93,7 @@ function ezShim(c) {
     if (f.getAttribute('data-ezgo')) return; f.setAttribute('data-ezgo', '1');
     var u = f.getAttribute('data-ezsrc').replace(/&amp;/g, '&'), q = (u.split('?')[1] || '').split('#')[0], params = {};
     q.split('&').forEach(function (kv) { if (!kv) return; var i = kv.indexOf('='); params[decodeURIComponent(i < 0 ? kv : kv.slice(0, i))] = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); });
+    if (c.params && c.params.look) params.look = c.params.look;   // a one-off look (audit, previews) carries into the cards
     var key = c.key + '_fr_' + (localStorage.getItem(c.key + '_e') || '') + (c.params && c.params.as ? '_as_' + c.params.as : '') + '_' + q, kept = null;
     try { kept = localStorage.getItem(key); } catch (e) {}
     if (kept) fill(f, kept);

@@ -106,14 +106,23 @@ function ezShim(c) {
   // Catch-all: any card frame that ends up pointing straight at Google (however it got there) is taken over
   // before it loads and filled through the app door instead. Safari can't open the Google hub inside EzerOS.com.
   function grab(f) {
-    var u = f.getAttribute('src'); if (!u || f.hasAttribute('data-ezready') || !/^https:\/\/script\.google\.com\//.test(u)) return;
+    var u = f.getAttribute('src'); if (!u || !/^https:\/\/script\.google\.com\//.test(u)) return;
     u = fix(u.replace(/&amp;/g, '&')); if (u.indexOf(c.hub) !== 0) return;
-    f.removeAttribute('src'); f.removeAttribute('data-ezgo'); f.setAttribute('data-ezsrc', u); loadFrame(f);
+    // even a card that already loaded once: if something points it at Google again, load it through the door
+    f.removeAttribute('src'); f.removeAttribute('data-ezgo'); f.removeAttribute('data-ezready'); f.setAttribute('data-ezsrc', u); loadFrame(f);
   }
   try { new MutationObserver(function (ms) { ms.forEach(function (m) {
     if (m.type === 'attributes') { if (m.target.tagName === 'IFRAME') grab(m.target); return; }
     [].forEach.call(m.addedNodes, function (n) { if (n.nodeType !== 1) return; if (n.tagName === 'IFRAME') grab(n); else if (n.querySelectorAll) [].forEach.call(n.querySelectorAll('iframe[src]'), grab); });
   }); }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] }); } catch (e) {}
+  // Watchdog: if iPhone ever puts a card back on the Google address (coming back to the app, memory clean-up),
+  // a card frame turns cross-origin. Load it again through the door.
+  function heal() { [].forEach.call(document.querySelectorAll('iframe[data-ezsrc]'), function (f) {
+    var cross = false; try { void f.contentWindow.location.href; } catch (e) { cross = true; }
+    if (cross) { f.removeAttribute('src'); f.removeAttribute('data-ezgo'); f.removeAttribute('data-ezready'); loadFrame(f); } }); }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(heal, 300); });
+  window.addEventListener('pageshow', function () { setTimeout(heal, 300); });
+  setInterval(heal, 4000);
   var ih = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
   Object.defineProperty(Element.prototype, 'innerHTML', { configurable: true, enumerable: ih.enumerable, get: ih.get, set: function (v) {
     if (typeof v === 'string' && v.indexOf('<iframe') >= 0) v = fix(v);
@@ -129,7 +138,7 @@ function ezShim(c) {
     url: { getLocation: function (cb) { var p = c.params || {}, ps = {}; Object.keys(p).forEach(function (k) { ps[k] = [p[k]]; }); cb({ parameter: p, parameters: ps, hash: '' }); } } } };
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
-    var h = a.getAttribute('href') || '';
+    var h = fix((a.getAttribute('href') || '').replace(/&amp;/g, '&'));   // any spelling of the hub address
     if (h.indexOf(c.hub) !== 0) return;
     var q = h.slice(c.hub.length).replace(/^\?/, '').split('#')[0], page = (/(?:^|&)page=([^&#]+)/.exec(q) || [])[1] || 'home';
     if (c.pages.indexOf(page) >= 0) { e.preventDefault(); top_.location.href = c.app + (q && q !== 'page=home' ? '?' + q : ''); }

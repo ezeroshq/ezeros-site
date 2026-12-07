@@ -1,4 +1,4 @@
-// Generated from hub/apps-script/Inbox.gs (LOOK_FIX). Do not edit here.
+// Generated from HUB/apps-script/Inbox.gs (LOOK_FIX). Do not edit here.
 (function(){
 var W=window,D=document,seen=new WeakMap(),Q=[],busy=0;
 function P(c){var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;var p=m[1].split(/[ ,\/]+/).filter(Boolean).map(parseFloat);return{r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1};}

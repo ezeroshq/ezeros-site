@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EzerOS · Church setup</title>
-<meta name="description" content="Tell us about your church so we can set up your EzerOS staff hub.">
+<meta name="description" content="Tell us about your church so we can set up your EzerOS staff HUB.">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -140,7 +140,7 @@ table.t input[type=number]{min-width:64px}
 const INTAKE_URL = 'https://script.google.com/macros/s/AKfycbzXgID99l1osM9812I4SDW-D-ZZmTtPa2uE8G-uSi1O6y95fMSFOkBBfpzvh4zizogy/exec';
 const KEY = 'ezeros_setup_v1';
 
-const ROLES = [['admins','Hub admin','Runs the hub. The first admin is the owner.'],['finance_approvers','Approves reimbursements','Approves and pays reimbursements, handles card receipts.'],
+const ROLES = [['admins','HUB admin','Runs the HUB. The first admin is the owner.'],['finance_approvers','Approves reimbursements','Approves and pays reimbursements, handles card receipts.'],
   ['pto_team_viewers','Sees team time off','Sees everyone’s time-off balances.'],['hours_admins','Sees hourly hours','Sees every hourly worker’s hours.'],
   ['corrections','Fixes time off & hours','Corrects time off and clock entries. Changes are logged.'],['handbook_admins','Handbook admin','Sees who signed the handbook, sends reminders.'],
   ['budget_admins','Budget admin','Uploads statements and sees every budget.'],['board_admins','Board page admin','Manages the board page.'],['board_members','Board member','Can open the board page.']];
@@ -250,7 +250,7 @@ function set(path, v) { const ks = path.split('.'), last = ks.pop(); const o = k
 
 // ── 1. Church ──
 function drawChurch() {
-  return '<section class="card"><h1>Tell us about your church</h1><p class="lead">The basics we need to build your hub inside your church’s Google Workspace. Fields marked * are required.</p>' +
+  return '<section class="card"><h1>Tell us about your church</h1><p class="lead">The basics we need to build your HUB inside your church’s Google Workspace. Fields marked * are required.</p>' +
     '<div class="note" style="margin-bottom:18px"><b>You won’t do any technical work.</b> Before your build, whoever manages your Google Workspace creates one account for us, <b>ezeros@' + esc(domain() || 'yourchurch.org') + '</b>, and gives it administrator rights. We build, connect and maintain everything from there, and you can remove that access at any time.</div><div class="grid">' +
     field('church.church_name', 'Church legal name', { req: 1, ph: 'Grace Community Church', hint: 'As it appears on your nonprofit paperwork.' }) +
     field('church.church_short_name', 'Short name', { req: 1, ph: 'Grace', hint: 'Used in emails: “Grace Staff Assistant”.' }) +
@@ -261,11 +261,11 @@ function drawChurch() {
     field('church.contact_name', 'Main contact name', { req: 1, auto: 'name', hint: 'Who we work with during setup.' }) +
     field('church.contact_email', 'Main contact email', { req: 1, type: 'email', check: 'email', auto: 'email' }) +
     field('church.workspace_admin', 'Who manages your Google Workspace?', { req: 1, type: 'email', check: 'email', hint: 'Their email. They’ll create the EzerOS account below.' }) +
-    field('church.look_theme', 'Hub look for everyone', { options: [['dark', 'Dark (recommended)'], ['light', 'Light']], hint: 'Everyone starts here, then can switch Light/Dark, the header style and their font from their photo menu.' }) +
+    field('church.look_theme', 'HUB look for everyone', { options: [['dark', 'Dark (recommended)'], ['light', 'Light']], hint: 'Everyone starts here, then can switch Light/Dark, the header style and their font from their photo menu.' }) +
     field('church.look_font', 'Starting font', { options: [['Lexend', 'Lexend (easy to read, recommended)'], ['Inter', 'Inter'], ['DM Sans', 'DM Sans'], ['Plus Jakarta Sans', 'Plus Jakarta Sans'], ['Open Sans', 'Open Sans'], ['Nunito', 'Nunito'], ['Poppins', 'Poppins']], hint: 'Any Google Font works. Staff can pick their own.' }) +
     '<div class="f full"><span class="l">Church logo (optional)</span><div class="drop" id="logodrop" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">' +
     (LOGO ? '<img src="' + LOGO.url + '" alt="Your logo" style="max-height:56px;max-width:200px;object-fit:contain;background:#fff;border-radius:6px;padding:4px">' : '') +
-    '<div><p style="margin:0 0 10px">' + (LOGO ? '<b>' + esc(LOGO.name) + '</b> is ready to send.' : S.logoName ? 'You chose <b>' + esc(S.logoName) + '</b> earlier. Choose it again to include it.' : 'Shown on the hub and in staff emails. We match the hub’s color to it. PNG works best, up to 5 MB.') + '</p>' +
+    '<div><p style="margin:0 0 10px">' + (LOGO ? '<b>' + esc(LOGO.name) + '</b> is ready to send.' : S.logoName ? 'You chose <b>' + esc(S.logoName) + '</b> earlier. Choose it again to include it.' : 'Shown on the HUB and in staff emails. We match the HUB’s color to it. PNG works best, up to 5 MB.') + '</p>' +
     '<label class="b g s" style="display:inline-flex;align-items:center;cursor:pointer">' + (LOGO ? 'Choose a different file' : 'Choose a file') + '<input type="file" id="logofile" accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml" style="position:absolute;opacity:0;width:1px;height:1px"></label>' +
     (LOGO ? ' <button class="b g s" type="button" data-act="nologo">Remove</button>' : '') + '<span class="err" id="logoerr"></span></div></div></div>' +
     '</div></section>' + navBtns();
@@ -283,22 +283,22 @@ function drawFeatures() {
 // ── 2b. Tools & building ──
 function drawTools() {
   const T = S.tools, yn = [['yes', 'Yes'], ['no', 'No'], ['unsure', 'Not sure']];
-  return '<section class="card"><h1>Tools your team uses</h1><p class="lead">Check everything your staff already works in. The hub links to these instead of replacing them.</p><div class="feat">' +
+  return '<section class="card"><h1>Tools your team uses</h1><p class="lead">Check everything your staff already works in. The HUB links to these instead of replacing them.</p><div class="feat">' +
     PLATFORMS.map(x => '<label class="tog"><input type="checkbox" data-pathb="tools.platforms.' + x[0] + '"' + (T.platforms[x[0]] ? ' checked' : '') + '><div><b>' + esc(x[1]) + '</b></div></label>').join('') + '</div><div class="grid" style="margin-top:16px">' +
     field('tools.other_platforms', 'Anything else?', { full: 1, ph: 'e.g. Breeze, Church Community Builder, Notion' }) +
-    field('tools.calendar_feed', 'Church calendar link (iCal / .ics)', { full: 1, ph: 'https://… or webcal://…', hint: 'From CCB, Planning Center, Breeze or Google Calendar. We copy your church events into a calendar staff see on the hub. Leave blank to skip.' }) +
-    (T.platforms.monday ? field('tools.monday_url', 'Your monday.com board or workspace link', { full: 1, type: 'url', check: 'url', ph: 'https://yourchurch.monday.com/…', hint: 'Staff get a “My Work” link to it on the hub.' }) : '') +
+    field('tools.calendar_feed', 'Church calendar link (iCal / .ics)', { full: 1, ph: 'https://… or webcal://…', hint: 'From CCB, Planning Center, Breeze or Google Calendar. We copy your church events into a calendar staff see on the HUB. Leave blank to skip.' }) +
+    (T.platforms.monday ? field('tools.monday_url', 'Your monday.com board or workspace link', { full: 1, type: 'url', check: 'url', ph: 'https://yourchurch.monday.com/…', hint: 'Staff get a “My Work” link to it on the HUB.' }) : '') +
     '</div></section>' +
-    '<section class="card"><h1>Request forms</h1><p class="lead">If your team already has forms for these, paste the links. They become tiles on the hub. Leave blank to hide the tile.</p><div class="grid">' +
+    '<section class="card"><h1>Request forms</h1><p class="lead">If your team already has forms for these, paste the links. They become tiles on the HUB. Leave blank to hide the tile.</p><div class="grid">' +
     field('tools.comms_url', 'Comms request link', { full: 1, type: 'url', check: 'url', ph: 'https://forms.gle/…', hint: 'Graphics, video, announcements and promo.' }) +
     field('tools.facilities_url', 'Facilities request link', { full: 1, type: 'url', check: 'url', ph: 'https://forms.gle/…', hint: 'Repairs, room setup and cleaning.' }) +
     '</div></section>' +
-    '<section class="card"><h1>Hub banner photos</h1><p class="lead">Every Monday the hub can pull your newest Instagram photos into the banner at the top. Your Instagram needs to be a business or creator account. Whoever manages your church’s Facebook Page connects it at <b>ezeros.com/connect</b>; it takes about two minutes.</p><div class="grid">' +
+    '<section class="card"><h1>HUB banner photos</h1><p class="lead">Every Monday the HUB can pull your newest Instagram photos into the banner at the top. Your Instagram needs to be a business or creator account. Whoever manages your church’s Facebook Page connects it at <b>ezeros.com/connect</b>; it takes about two minutes.</p><div class="grid">' +
     field('tools.instagram', 'Instagram handle', { ph: '@yourchurch' }) + field('tools.facebook', 'Facebook page (optional)', { type: 'url', ph: 'https://facebook.com/yourchurch' }) +
     '<label class="tog full" style="grid-column:1/-1"><input type="checkbox" data-pathb="tools.banner_from_instagram"' + (T.banner_from_instagram ? ' checked' : '') + '><div><b>Use our newest Instagram photos in the banner</b><span>Otherwise you can send us a few photos to use.</span></div></label>' +
-    (T.banner_from_instagram && String(T.instagram || '').trim() ? field('tools.ig_connect', 'When should we connect Instagram?', { full: 1, options: [['admin', 'Send our Page admin the ezeros.com/connect link'], ['build', 'Do it together on our setup call'], ['later', 'Later, after the hub is live']], hint: 'Connecting needs someone who manages your church’s Facebook Page, which your Instagram is linked to. Until then the banner uses photos you send us.' }) : '') +
+    (T.banner_from_instagram && String(T.instagram || '').trim() ? field('tools.ig_connect', 'When should we connect Instagram?', { full: 1, options: [['admin', 'Send our Page admin the ezeros.com/connect link'], ['build', 'Do it together on our setup call'], ['later', 'Later, after the HUB is live']], hint: 'Connecting needs someone who manages your church’s Facebook Page, which your Instagram is linked to. Until then the banner uses photos you send us.' }) : '') +
     '</div></section>' +
-    '<details class="card"' + (T.thermo_smart === 'yes' ? ' open' : '') + '><summary style="cursor:pointer;font:800 20px \'Plus Jakarta Sans\',sans-serif">Thermostats (optional)</summary><p class="lead" style="margin-top:10px">The hub can show room temperatures and let staff adjust them, if your thermostats are smart (Wi-Fi) and can connect to Home Assistant, a small box that runs in your building.</p><div class="grid">' +
+    '<details class="card"' + (T.thermo_smart === 'yes' ? ' open' : '') + '><summary style="cursor:pointer;font:800 20px \'Plus Jakarta Sans\',sans-serif">Thermostats (optional)</summary><p class="lead" style="margin-top:10px">The HUB can show room temperatures and let staff adjust them, if your thermostats are smart (Wi-Fi) and can connect to Home Assistant, a small box that runs in your building.</p><div class="grid">' +
     field('tools.thermo_smart', 'Are your thermostats smart (Wi-Fi)?', { options: yn }) + field('tools.thermo_brand', 'Brand', { options: THERMO_BRANDS }) +
     field('tools.thermo_count', 'How many?', { type: 'number', ph: '6' }) + field('tools.home_assistant', 'Do you already use Home Assistant?', { options: yn }) +
     field('tools.thermo_rooms', 'Rooms or zones', { full: 1, ph: 'Sanctuary, Lobby, Kids wing, Offices' }) +
@@ -313,10 +313,10 @@ function drawStaff() {
   const typed = S.staff.some(p => p.name || p.email);
   return '<section class="card"><h1>Your staff</h1><p class="lead">No need to type everyone in. Names and emails come from your Google Workspace once your EzerOS account is set up. For the rest, send a staff report from your payroll app.</p>' +
     '<div class="f full"><span class="l">Staff report from payroll (recommended)</span>' + fileBox('staff', FILES.staff && FILES.staff.name, S.staffFileName, 'An employee list or census report with job title, hire date, birthday and hourly or salaried. Excel, CSV or PDF, up to 15 MB.', '.csv,.xlsx,.xls,.pdf') + '</div>' +
-    '<div class="grid" style="margin-top:16px">' + field('src.headshots_url', 'Staff headshots folder (optional)', { full: 1, type: 'url', ph: 'https://drive.google.com/… or https://www.dropbox.com/…', hint: 'A shared Google Drive or Dropbox folder, one photo per person. Each person’s photo sits in the corner of every hub page. Without one, we use their Google account photo.' }) + '</div></section>' +
+    '<div class="grid" style="margin-top:16px">' + field('src.headshots_url', 'Staff headshots folder (optional)', { full: 1, type: 'url', ph: 'https://drive.google.com/… or https://www.dropbox.com/…', hint: 'A shared Google Drive or Dropbox folder, one photo per person. Each person’s photo sits in the corner of every HUB page. Without one, we use their Google account photo.' }) + '</div></section>' +
     '<section class="card"><h1 style="font-size:clamp(24px,3vw,32px)">Key people</h1><p class="lead">Just the few people with extra jobs. Separate more than one email with commas.</p><div class="grid">' +
-    field('key.admins', 'Hub admin', { req: 1, full: 1, ph: 'pastor@' + (domain() || 'yourchurch.org'), hint: 'Runs the hub and changes settings. The first one is the owner.' }) +
-    (S.features.reimbursements || S.features.card_receipts || S.features.big_purchases ? field('key.finance_approvers', 'Who approves money', { full: 1, hint: 'Approves reimbursements and big purchases. Leave blank and the hub admin does it.' }) : '') +
+    field('key.admins', 'HUB admin', { req: 1, full: 1, ph: 'pastor@' + (domain() || 'yourchurch.org'), hint: 'Runs the HUB and changes settings. The first one is the owner.' }) +
+    (S.features.reimbursements || S.features.card_receipts || S.features.big_purchases ? field('key.finance_approvers', 'Who approves money', { full: 1, hint: 'Approves reimbursements and big purchases. Leave blank and the HUB admin does it.' }) : '') +
     (S.features.budget || S.features.cash_flow ? field('key.budget_admins', 'Who sees every budget', { full: 1, hint: 'Usually your finance person. Each ministry leader sees only their own; we set that up with you.' }) : '') +
     (S.features.board ? field('key.board_admins', 'Who manages the board page', { full: 1 }) : '') +
     '</div></section>' +
@@ -417,7 +417,7 @@ function drawHandbook() {
     field('church.handbook_version', 'Current version', { ph: '1', hint: 'Staff sign again whenever this changes.' }) + '<div></div>' +
     '<label class="tog full" style="grid-column:1/-1"><input type="checkbox" data-pathb="no_handbook"' + (S.no_handbook ? ' checked' : '') + '><div><b>We don’t have a handbook yet</b><span>That’s fine. You’ll fill in time off yourself in a later step.</span></div></label>' +
     '</div>' + (S.no_handbook && !hasHB() ?
-      '<label class="tog" style="margin-top:16px;border-color:var(--sky);background:#f3f8fd"><input type="checkbox" data-pathb="src.hb_build"' + (S.src.hb_build ? ' checked' : '') + '><div><b>Write us a starter handbook</b><span>We draft a staff handbook and policies from your answers in this form: time off, holidays, pay, reimbursements, spending limits. You review it with us, and it goes on the hub for staff to sign.</span></div></label>' :
+      '<label class="tog" style="margin-top:16px;border-color:var(--sky);background:#f3f8fd"><input type="checkbox" data-pathb="src.hb_build"' + (S.src.hb_build ? ' checked' : '') + '><div><b>Write us a starter handbook</b><span>We draft a staff handbook and policies from your answers in this form: time off, holidays, pay, reimbursements, spending limits. You review it with us, and it goes on the HUB for staff to sign.</span></div></label>' :
       hasHB() ? '<label class="tog" style="margin-top:16px;border-color:var(--sky);background:#f3f8fd"><input type="checkbox" data-pathb="src.hb_audit"' + (S.src.hb_audit ? ' checked' : '') + '><div><b>Review our handbook while you’re at it</b><span>Since we’re reading it anyway, we flag what’s outdated, unclear or missing (for example, a rule that doesn’t match how you actually do time off) and send you suggested updates.</span></div></label>' : '') +
     '</section>' + navBtns();
 }
@@ -425,16 +425,16 @@ function drawHandbook() {
 // ── 3b. Receipts & pay ──
 function drawMoney() {
   const M = S.money, r = M.receipts, app = SPEND[r];
-  const tip = !r ? '' : app ? '<b>Good news: ' + app + ' already reminds staff about missing receipts</b>, so you don’t need our Missing receipts add-on. We’ll put a ' + app + ' button on the hub, and your budgets still come from QuickBooks, which ' + app + ' feeds.' :
+  const tip = !r ? '' : app ? '<b>Good news: ' + app + ' already reminds staff about missing receipts</b>, so you don’t need our Missing receipts add-on. We’ll put a ' + app + ' button on the HUB, and your budgets still come from QuickBooks, which ' + app + ' feeds.' :
     r === 'spark' ? '<b>Missing receipts works with SparkReceipt.</b> Each week it matches your card charges to receipts in SparkReceipt and reminds staff about the ones that are missing.' :
     r === 'none' ? 'No church cards, so you don’t need Missing receipts.' :
-    '<b>Missing receipts is a good fit.</b> Staff get one place to turn in receipts, each week the hub checks your card statement for anything missing and reminds them, and your finance office still records them in QuickBooks the way it does today.';
+    '<b>Missing receipts is a good fit.</b> Staff get one place to turn in receipts, each week the HUB checks your card statement for anything missing and reminds them, and your finance office still records them in QuickBooks the way it does today.';
   return '<section class="card"><h1>Receipts</h1><p class="lead">How do staff turn in receipts for church card purchases today? This tells us which receipt features to switch on, so you don’t pay for something you already have.</p><div class="grid">' +
     field('money.receipts', 'Receipts go into…', { options: RECEIPTS, full: 1 }) +
-    (app ? field('money.reimb_in_tool', 'Do staff also turn in out-of-pocket reimbursements in ' + app + '?', { options: [['', 'Choose…'], ['yes', 'Yes, keep them in ' + app], ['no', 'No, use the hub for those']] }) +
+    (app ? field('money.reimb_in_tool', 'Do staff also turn in out-of-pocket reimbursements in ' + app + '?', { options: [['', 'Choose…'], ['yes', 'Yes, keep them in ' + app], ['no', 'No, use the HUB for those']] }) +
       field('money.receipts_url', app + ' sign-in link (optional)', { type: 'url', check: 'url', ph: 'https://…' }) : '') +
     '</div>' + (tip ? '<div class="note" style="margin-top:14px">' + tip + '</div>' : '') + '</section>' +
-    '<section class="card"><h1>Pay</h1><p class="lead">My Employment shows each person their next payday and a button to your payroll app. Pay amounts never go in the hub.</p><div class="grid">' +
+    '<section class="card"><h1>Pay</h1><p class="lead">My Employment shows each person their next payday and a button to your payroll app. Pay amounts never go in the HUB.</p><div class="grid">' +
     field('money.payroll_provider', 'Payroll app', { options: PAYROLL }) +
     field('money.payroll_url', 'Where staff sign in for pay stubs (optional)', { type: 'url', check: 'url', ph: 'https://…', hint: 'Leave blank and we’ll use your payroll app’s usual sign-in page.' }) +
     field('money.pay_schedule', 'How often is payday?', { options: [['', 'Choose…'], ['biweekly', 'Every other week'], ['semimonthly', 'Twice a month (like the 15th and last day)'], ['monthly', 'Once a month'], ['weekly', 'Every week']] }) +
@@ -472,7 +472,7 @@ function drawReview() {
     (FILES.staff ? '<p><b>Staff report:</b> ' + esc(FILES.staff.name) + '</p>' : '') + (FILES.budget ? '<p><b>Budget:</b> ' + esc(FILES.budget.name) + '</p>' : '') +
     ((S.handbookName && !HB && !a.church.handbook_url) || (S.staffFileName && !FILES.staff) || (S.budgetFileName && !FILES.budget) ? '<div class="note" style="margin-top:12px">Files you chose last time need choosing again before you send: ' + [S.handbookName && !HB && !a.church.handbook_url ? '<a href="#" data-go="1">handbook</a>' : '', S.staffFileName && !FILES.staff ? '<a href="#" data-go="4">staff report</a>' : '', S.budgetFileName && !FILES.budget ? '<a href="#" data-go="7">budget</a>' : ''].filter(Boolean).join(', ') + '.</div>' : '') +
     (S.src.hb_build && !hasHB() ? '<p><b>Handbook:</b> we’ll write you a starter handbook</p>' : S.src.hb_audit && hasHB() ? '<p><b>Handbook review:</b> yes, send suggested updates</p>' : '') +
-    '<div class="note" style="margin-top:12px"><b>What happens next:</b> we read your handbook and reports and build a first draft of your hub. Then we meet for about 30 minutes so you can check our work. Anything we couldn’t find, we ask you then.</div>' +
+    '<div class="note" style="margin-top:12px"><b>What happens next:</b> we read your handbook and reports and build a first draft of your HUB. Then we meet for about 30 minutes so you can check our work. Anything we couldn’t find, we ask you then.</div>' +
     (missing.length ? '<div class="note" style="margin-top:12px"><b>Not finished yet:</b> ' + missing.map(s => '<a href="#" data-go="' + STEPS.indexOf(s) + '">' + esc(s.t) + '</a>').join(', ') + '</div>' : '') +
     '<label class="tog" style="margin-top:16px"><input type="checkbox" data-pathb="church.announce_ok"' + (a.church.announce_ok ? ' checked' : '') + '><div><b>OK to announce us as an EzerOS founder church</b><span>We’d love to welcome you on our website, Instagram and Facebook. We only use your church’s name and city, and we’ll show you the post first.</span></div></label>' +
     '<div id="check" style="margin-top:16px" aria-live="polite"></div>' +

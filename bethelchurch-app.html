@@ -7,15 +7,15 @@
 <meta name="theme-color" content="#f6f6f4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Staff Hub">
+<meta name="apple-mobile-web-app-title" content="Staff HUB">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="bethelchurch-app.webmanifest">
 <link rel="apple-touch-icon" href="bethelchurch-icon-180.png?v=2">
 <link rel="icon" type="image/png" href="bethelchurch-icon-192.png?v=2">
-<title>Bethel Staff Hub</title>
-<!-- EzerOS website app (chunk 2): signs in with Google once, then shows the hub's own pages from the church's "app door"
+<title>Bethel Staff HUB</title>
+<!-- EzerOS website app (chunk 2): signs in with Google once, then shows the HUB's own pages from the church's "app door"
      (Api.gs). The last copy of the home page is kept on the phone and shown instantly; the page then refreshes its data.
-     Pages the app doesn't show yet open the Google version. Not linked anywhere yet; the Google hub stays the live one. -->
+     Pages the app doesn't show yet open the Google version. Not linked anywhere yet; the Google HUB stays the live one. -->
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f6f4;font-family:"Open Sans",Arial,sans-serif;color:#2f3133}
 .w{max-width:460px;margin:0 auto;padding:60px 20px}.card{background:#fff;border:1px solid #e2e2e0;border-radius:20px;padding:24px;text-align:center}
@@ -27,7 +27,7 @@ h1{font-size:22px;margin:0 0 6px}p{color:#6b6e71;line-height:1.5;margin:0 0 16px
 <body>
 <div class="w" id="app"><div class="card"><div class="spin"></div></div></div>
 <script>
-// Everything stays inside this wrapper: hub pages written into this document define their own globals (call, show, D...)
+// Everything stays inside this wrapper: HUB pages written into this document define their own globals (call, show, D...)
 // and would otherwise replace the app's.
 (function () {
 var CFG = {
@@ -35,24 +35,24 @@ var CFG = {
   domain: 'bethelchurch.online',
   door: 'https://script.google.com/macros/s/AKfycbySJ2gl5QKru3lLQky4mpWS7htsNCLA23rm7AygKDBWNCS0ipDMyZM99uT-l1nMubS2/exec',
   doorId: 'AKfycbySJ2gl5QKru3lLQky4mpWS7htsNCLA23rm7AygKDBWNCS0ipDMyZM99uT-l1nMubS2',
-  hub: 'https://script.google.com/a/macros/bethelchurch.online/s/AKfycbzVaRhSuwzNf49KEGyxI6xmXmMs4Mai1VdVmRTp5uwPr0K39rPLBhGtk0NyK4Zw9RCe/exec',
+  HUB: 'https://script.google.com/a/macros/bethelchurch.online/s/AKfycbzVaRhSuwzNf49KEGyxI6xmXmMs4Mai1VdVmRTp5uwPr0K39rPLBhGtk0NyK4Zw9RCe/exec',
   hubId: 'AKfycbzVaRhSuwzNf49KEGyxI6xmXmMs4Mai1VdVmRTp5uwPr0K39rPLBhGtk0NyK4Zw9RCe',
   clientId: '855217310153-ac7ul6ghe1nsqqfo3hrg5qd77h0qe1s6.apps.googleusercontent.com',
   key: 'ez_bethelchurch',
   app: location.origin + location.pathname
 };
 
-/* Runs inside every page the app shows: google.script.run goes through the app door, and links to the Google hub
+/* Runs inside every page the app shows: google.script.run goes through the app door, and links to the Google HUB
    either stay in the app (pages it has) or open the Google version. */
 function ezShim(c) {
-  // Any spelling of the door or hub address (Google gives a few) becomes the one hub address the app knows.
+  // Any spelling of the door or HUB address (Google gives a few) becomes the one HUB address the app knows.
   function fix(t) { return String(t).split(c.door).join(c.hub).replace(new RegExp('https://script\\.google\\.com/[^"\'\\s]*(?:' + c.doorId + '|' + c.hubId + ')/exec', 'g'), c.hub); }
   function post(body) {
     body.session = localStorage.getItem(c.key + '_s') || '';
     if (c.params && c.params.as) body.as = c.params.as;   // View as (admins): look only
     var b = JSON.stringify(body);
     function go(n) { return fetch(c.door, { method: 'POST', body: b }).then(function (r) { return r.text(); }).catch(function (e) {
-      if (n >= 2) throw new Error('Couldn\u2019t reach the hub. Check your connection and try again.');
+      if (n >= 2) throw new Error('Couldn\u2019t reach the HUB. Check your connection and try again.');
       return new Promise(function (ok) { setTimeout(ok, 700 * (n + 1)); }).then(function () { return go(n + 1); }); }); }
     return go(0).then(function (t) { return JSON.parse(fix(t)); });
   }
@@ -77,7 +77,7 @@ function ezShim(c) {
     d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#b3261e;color:#fff;font:12px monospace;padding:8px;border-radius:8px;white-space:pre-wrap';
     d.textContent += (ev.message || 'Error') + ' @' + (ev.lineno || '') + ':' + (ev.colno || '') + '\n';
   });
-  // Cards the hub shows in frames (My PTO, receipts): Safari will not load the Google hub inside another site, so the
+  // Cards the HUB shows in frames (My PTO, receipts): Safari will not load the Google HUB inside another site, so the
   // app fetches those pages through the door and puts them in the frame itself.
   var top_ = window.top || window;
   function hold(html) {
@@ -106,7 +106,7 @@ function ezShim(c) {
   }
   function frames(root) { [].forEach.call((root || document).querySelectorAll('iframe[data-ezsrc]'), loadFrame); }
   // Catch-all: any card frame that ends up pointing straight at Google (however it got there) is taken over
-  // before it loads and filled through the app door instead. Safari can't open the Google hub inside EzerOS.com.
+  // before it loads and filled through the app door instead. Safari can't open the Google HUB inside EzerOS.com.
   function grab(f) {
     var u = f.getAttribute('src'); if (!u || !/^https:\/\/script\.google\.com\//.test(u)) return;
     u = fix(u.replace(/&amp;/g, '&')); if (u.indexOf(c.hub) !== 0) return;
@@ -144,11 +144,11 @@ function ezShim(c) {
     url: { getLocation: function (cb) { var p = c.params || {}, ps = {}; Object.keys(p).forEach(function (k) { ps[k] = [p[k]]; }); cb({ parameter: p, parameters: ps, hash: '' }); } } } };
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
-    var h = fix((a.getAttribute('href') || '').replace(/&amp;/g, '&'));   // any spelling of the hub address
+    var h = fix((a.getAttribute('href') || '').replace(/&amp;/g, '&'));   // any spelling of the HUB address
     if (h.indexOf(c.hub) !== 0) return;
     var q = h.slice(c.hub.length).replace(/^\?/, '').split('#')[0], page = (/(?:^|&)page=([^&#]+)/.exec(q) || [])[1] || 'home';
     if (c.params && c.params.as && !/(^|&)as=/.test(q)) q = (q ? q + '&' : '') + 'as=' + encodeURIComponent(c.params.as);   // stay in View as
-    // Every hub link stays in the app (it asks the hub and only opens Google for pages that aren't in the app),
+    // Every HUB link stays in the app (it asks the HUB and only opens Google for pages that aren't in the app),
     // except the two that always live on Google.
     if (['decide', 'packet'].indexOf(page) < 0) { e.preventDefault(); top_.location.href = c.app + (q && q !== 'page=home' ? '?' + q : ''); }
   }, true);
@@ -161,7 +161,7 @@ function store(k, v) { try { if (v === undefined) return localStorage.getItem(CF
 function doorFetch(body, n) {
   n = n || 0;
   return fetch(CFG.door, { method: 'POST', body: body }).then(function (r) { return r.json(); }).catch(function (e) {
-    if (n >= 2) throw new Error('Couldn\u2019t reach the hub. Check your connection and tap Try again.');
+    if (n >= 2) throw new Error('Couldn\u2019t reach the HUB. Check your connection and tap Try again.');
     return new Promise(function (ok) { setTimeout(ok, 700 * (n + 1)); }).then(function () { return doorFetch(body, n + 1); });
   });
 }
@@ -179,14 +179,14 @@ function signIn(msg) {
   var u = 'https://accounts.google.com/o/oauth2/v2/auth?' + ['client_id=' + encodeURIComponent(CFG.clientId),
     'redirect_uri=' + encodeURIComponent(CFG.app), 'response_type=id_token', 'scope=' + encodeURIComponent('openid email profile'),
     'nonce=' + nonce, 'hd=' + encodeURIComponent(CFG.domain), 'prompt=select_account'].join('&');
-  app.innerHTML = '<div class="card"><h1>' + esc(CFG.church) + ' Staff Hub</h1>' + (msg ? '<p class="err">' + esc(msg) + '</p>' : '') +
+  app.innerHTML = '<div class="card"><h1>' + esc(CFG.church) + ' Staff HUB</h1>' + (msg ? '<p class="err">' + esc(msg) + '</p>' : '') +
     '<p>Sign in with your ' + esc(CFG.domain) + ' Google account. You stay signed in for 30 days.</p>' +
     '<a class="btn" href="' + u + '"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.2 5.6c4.2-3.9 7.1-9.6 7.1-17z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2 1.4-4.7 2.3-8.7 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Sign in with Google</a></div>';
 }
 function jwtPayload(t) { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) { return {}; } }
 function fixLinks(html) { return String(html).split(CFG.door).join(CFG.hub).replace(new RegExp('https://script\\.google\\.com/[^"\'\\s]*(?:' + CFG.doorId + '|' + CFG.hubId + ')/exec', 'g'), CFG.hub); }
-/** Show a hub page: the shim goes in first so the page's own scripts find google.script.run. */
-// View as (hub owner and people they choose): a bar on every page while looking as someone, and the picker.
+/** Show a HUB page: the shim goes in first so the page's own scripts find google.script.run. */
+// View as (HUB owner and people they choose): a bar on every page while looking as someone, and the picker.
 function viewAsBar(name) {
   var back = CFG.app + (PAGE !== 'home' ? '?page=' + encodeURIComponent(PAGE) : '');
   // Pinned to the bottom so it never sits under Ask Ezer and the photo in the top corner.
@@ -196,7 +196,7 @@ function viewAsBar(name) {
 function viewAsPicker() {
   var d = document.createElement('div');
   d.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:rgba(47,49,51,.55);display:flex;align-items:flex-end;justify-content:center;font-family:-apple-system,\'Open Sans\',sans-serif';
-  d.innerHTML = '<div style="background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:560px;padding:20px 18px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;color:#2f3133"><b style="font-size:20px">View the hub as</b><p style="margin:0;font-size:13px;color:#6b6e71">See exactly what they see. Look only: nothing can be changed. Each look goes in the Change Log.</p><div id="vaL">Loading…</div><button type="button" id="vaX" style="font:inherit;font-weight:700;border:1px solid #d6d3cf;background:#fff;border-radius:14px;min-height:46px">Cancel</button></div>';
+  d.innerHTML = '<div style="background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:560px;padding:20px 18px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;color:#2f3133"><b style="font-size:20px">View the HUB as</b><p style="margin:0;font-size:13px;color:#6b6e71">See exactly what they see. Look only: nothing can be changed. Each look goes in the Change Log.</p><div id="vaL">Loading…</div><button type="button" id="vaX" style="font:inherit;font-weight:700;border:1px solid #d6d3cf;background:#fff;border-radius:14px;min-height:46px">Cancel</button></div>';
   document.body.appendChild(d);
   d.querySelector('#vaX').onclick = function () { d.remove(); };
   call('run', { args: { fn: 'viewAsList', args: [] } }).then(function (p) {
@@ -210,7 +210,7 @@ function viewAsPicker() {
 function render(html) {
   html = fixLinks(html);
   var c = Object.assign({}, CFG, { pages: JSON.parse(store('_pages') || '["home"]'), params: PARAMS });
-  var tags = ['<meta name="apple-mobile-web-app-capable" content="yes">', '<meta name="mobile-web-app-capable" content="yes">', '<meta name="apple-mobile-web-app-title" content="Staff Hub">',
+  var tags = ['<meta name="apple-mobile-web-app-capable" content="yes">', '<meta name="mobile-web-app-capable" content="yes">', '<meta name="apple-mobile-web-app-title" content="Staff HUB">',
     '<link rel="manifest" href="bethelchurch-app.webmanifest">', '<link rel="apple-touch-icon" href="bethelchurch-icon-180.png?v=2">', '<link rel="icon" type="image/png" href="bethelchurch-icon-192.png?v=2">'].join('');
   var shim = tags + '<script>(' + ezShim.toString() + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ');<\/script>';
   html = html.replace(/(<iframe\b[^>]*?)\ssrc="([^"]*)"/g, function (m, a, u) { return u.replace(/&amp;/g, '&').indexOf(CFG.hub) === 0 ? a + ' data-ezsrc="' + u + '"' : m; });
@@ -218,13 +218,13 @@ function render(html) {
   if (PARAMS.as) html = /<body[^>]*>/i.test(html) ? html.replace(/<body[^>]*>/i, function (m) { return m + viewAsBar(VA_NAME); }) : viewAsBar(VA_NAME) + html;
   document.open(); document.write(html); document.close();
 }
-// Which hub page this address shows: EzerOS.com/<church>-app.html?page=reimb&tab=trip (no page = home).
+// Which HUB page this address shows: EzerOS.com/<church>-app.html?page=reimb&tab=trip (no page = home).
 var PARAMS = (function () { var p = {}; location.search.replace(/^\?/, '').split('&').forEach(function (kv) { if (!kv) return; var i = kv.indexOf('=');
   var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i)), v = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); if (k !== 'v') p[k] = v; }); return p; })();
 var PAGE = PARAMS.page || 'home', VA_NAME = PARAMS.as ? (store('_van_' + PARAMS.as) || '') : '';
 function homeKey() { return '_pg_' + (store('_e') || '') + '_' + JSON.stringify(PARAMS); }
 function show() {
-  // Pages not in the app yet open the Google version. Ask the hub rather than trusting the saved list, so a page
+  // Pages not in the app yet open the Google version. Ask the HUB rather than trusting the saved list, so a page
   // that was just moved opens in the app right away.
   function toGoogle() { var q = location.search.replace(/([?&])v=[^&]*&?/, '$1').replace(/[?&]$/, ''); location.replace(CFG.hub + q); }
   // Pages that refresh themselves (home, and the fast pages) open from the kept copy. Others open from it too but are
@@ -309,13 +309,13 @@ function start() {
     return;
   }
   if (!store('_s')) { signIn(); return; }
-  if (store('_t') === '0') { location.replace(CFG.hub); return; }   // not in the test group yet: the normal hub
+  if (store('_t') === '0') { location.replace(CFG.hub); return; }   // not in the test group yet: the normal HUB
   if (!store('_e')) { var p = (store('_s') || '').split('.')[0]; try { store('_e', atob(p.replace(/-/g, '+').replace(/_/g, '/')).split('|')[0]); } catch (e) {} }
   show();
 }
-// Start once this page has finished loading: writing the hub page while this page is still being read would add it
+// Start once this page has finished loading: writing the HUB page while this page is still being read would add it
 // below this page instead of replacing it.
-// Only once: writing the hub page reuses this same document, which fires its "loaded" event again.
+// Only once: writing the HUB page reuses this same document, which fires its "loaded" event again.
 var started = false;
 function startOnce() { if (started) return; started = true; setTimeout(start, 0); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startOnce, { once: true }); else startOnce();

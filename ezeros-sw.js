@@ -1,5 +1,5 @@
 /* EzerOS service worker: notifications and the number on the app icon.
-   The hub sends an empty push; this asks the church's app door what is waiting, shows it and sets the badge.
+   The HUB sends an empty push; this asks the church's app door what is waiting, shows it and sets the badge.
    The app page keeps {door, session, app, icon} in IndexedDB ("ezeros" / "kv" / "cfg") for it. */
 function idb() {
   return new Promise(function (ok, no) {
@@ -20,7 +20,7 @@ self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim(
 self.addEventListener('push', function (e) {
   e.waitUntil(idbGet('cfg').then(function (cfg) {
     cfg = cfg || {};
-    var d = { count: null, title: 'Staff Hub', body: 'Something needs you. Tap to open.' };
+    var d = { count: null, title: 'Staff HUB', body: 'Something needs you. Tap to open.' };
     var ask = cfg.door && cfg.session
       ? fetch(cfg.door, { method: 'POST', body: JSON.stringify({ action: 'badge', session: cfg.session }) })
           .then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok && j.data) d = j.data; }).catch(function () {})

@@ -1,6 +1,6 @@
 {
-  "name": "EzerOS Demo Church Staff Hub",
-  "short_name": "Demo Hub",
+  "name": "EzerOS Demo Church Staff HUB",
+  "short_name": "Demo HUB",
   "start_url": "demo.html",
   "scope": "/",
   "display": "standalone",

@@ -419,4 +419,8 @@ all();
 </script>
 <footer class="ezpw"><a class="pw" href="index.html" aria-label="Powered by EzerOS">Powered by <img src="logo.svg" alt="EzerOS" style="height:24px;width:auto;display:block"></a></footer>
 <script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-th]');if(!b)return;document.documentElement.setAttribute('data-theme',b.dataset.th);document.querySelectorAll('[data-th]').forEach(function(x){x.classList.toggle('on',x===b);});});</script>
+<script src="ezlegible.js"></script>
+<script>// every text stays readable in both looks: redo the check whenever the look, the view or the month colour changes
+(function(){function redo(){setTimeout(function(){if(window.__ezLegibleRedo)window.__ezLegibleRedo(document.documentElement.getAttribute('data-theme')==='dark'?{r:23,g:24,b:26,a:1}:null);},60);}
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-th],.seg button'))redo();});document.addEventListener('change',redo);})();</script>
 </body></html>

@@ -46,7 +46,7 @@ var CFG = {
    either stay in the app (pages it has) or open the Google version. */
 function ezShim(c) {
   // Any spelling of the door or HUB address (Google gives a few) becomes the one HUB address the app knows.
-  function fix(t) { return String(t).split(c.door).join(c.hub).replace(new RegExp('https://script\\.google\\.com/[^"\'\\s]*(?:' + c.doorId + '|' + c.hubId + ')/exec', 'g'), c.hub); }
+  function fix(t) { return String(t).replace(/(^|["'(=\s])undefined\?/g, function (m, a) { return a + c.hub + '?'; }).split(c.door).join(c.hub).replace(new RegExp('https://script\\.google\\.com/[^"\'\\s]*(?:' + c.doorId + '|' + c.hubId + ')/exec', 'g'), c.hub); }
   function post(body) {
     body.session = localStorage.getItem(c.key + '_s') || '';
     if (c.params && c.params.as) body.as = c.params.as;   // View as (admins): look only
@@ -108,7 +108,7 @@ function ezShim(c) {
   // Catch-all: any card frame that ends up pointing straight at Google (however it got there) is taken over
   // before it loads and filled through the app door instead. Safari can't open the Google HUB inside EzerOS.com.
   function grab(f) {
-    var u = f.getAttribute('src'); if (!u || !/^https:\/\/script\.google\.com\//.test(u)) return;
+    var u = f.getAttribute('src'); if (u && /^undefined\?/.test(u)) u = c.hub + u.slice(9); if (!u || !/^https:\/\/script\.google\.com\//.test(u)) return;
     u = fix(u.replace(/&amp;/g, '&')); if (u.indexOf(c.hub) !== 0) return;
     // even a card that already loaded once: if something points it at Google again, load it through the door
     f.removeAttribute('src'); f.removeAttribute('data-ezgo'); f.removeAttribute('data-ezready'); f.setAttribute('data-ezsrc', u); loadFrame(f);
@@ -119,7 +119,10 @@ function ezShim(c) {
   }); }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] }); } catch (e) {}
   // Watchdog: if iPhone ever puts a card back on the Google address (coming back to the app, memory clean-up),
   // a card frame turns cross-origin. Load it again through the door.
-  function heal() { [].forEach.call(document.querySelectorAll('iframe[src^="https://script.google.com/"]'), grab);
+  function heal() { [].forEach.call(document.querySelectorAll('iframe[src^="https://script.google.com/"], iframe[src^="undefined?"]'), grab);
+    [].forEach.call(document.querySelectorAll('iframe[data-ezsrc][data-ezready]'), function (f) {
+      var t = ''; try { t = f.contentDocument ? f.contentDocument.title + ' ' + (f.contentDocument.body ? f.contentDocument.body.innerText.slice(0, 200) : '') : ''; } catch (e) {}
+      if (/couldn.t find that page|unable to open the file/i.test(t)) { f.removeAttribute('src'); f.removeAttribute('data-ezgo'); f.removeAttribute('data-ezready'); loadFrame(f); } });
     [].forEach.call(document.querySelectorAll('iframe[data-ezsrc]'), function (f) {
     var cross = false; try { void f.contentWindow.location.href; } catch (e) { cross = true; }
     if (cross) { f.removeAttribute('src'); f.removeAttribute('data-ezgo'); f.removeAttribute('data-ezready'); loadFrame(f); } }); }
@@ -184,7 +187,7 @@ function signIn(msg) {
     '<a class="btn" href="' + u + '"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.2 5.6c4.2-3.9 7.1-9.6 7.1-17z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2 1.4-4.7 2.3-8.7 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Sign in with Google</a></div>';
 }
 function jwtPayload(t) { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) { return {}; } }
-function fixLinks(html) { return String(html).split(CFG.door).join(CFG.hub).replace(new RegExp('https://script\\.google\\.com/[^"\'\\s]*(?:' + CFG.doorId + '|' + CFG.hubId + ')/exec', 'g'), CFG.hub); }
+function fixLinks(html) { return String(html).replace(/(^|["'(=\s])undefined\?/g, function (m, a) { return a + CFG.hub + '?'; }).split(CFG.door).join(CFG.hub).replace(new RegExp('https://script\\.google\\.com/[^"\'\\s]*(?:' + CFG.doorId + '|' + CFG.hubId + ')/exec', 'g'), CFG.hub); }
 /** Show a HUB page: the shim goes in first so the page's own scripts find google.script.run. */
 // View as (HUB owner and people they choose): a bar on every page while looking as someone, and the picker.
 function viewAsBar(name) {
@@ -300,6 +303,8 @@ function pushSetup() {
   }).catch(function () {});
 }
 function start() {
+  // Saved copies made during the 8:15–8:50 link slip on Dec 7 point their cards nowhere: drop them so they're fetched fresh.
+  try { Object.keys(localStorage).forEach(function (k) { if (/_pg_|_fr_/.test(k) && String(localStorage.getItem(k) || '').indexOf('undefined?') >= 0) localStorage.removeItem(k); }); } catch (e) {}
   var m = /[#&]id_token=([^&]+)/.exec(location.hash);
   if (m) {
     var tok = decodeURIComponent(m[1]); history.replaceState(null, '', location.pathname);

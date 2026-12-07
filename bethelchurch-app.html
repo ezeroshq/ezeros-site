@@ -45,6 +45,24 @@ var CFG = {
 /* Runs inside every page the app shows: google.script.run goes through the app door, and links to the Google HUB
    either stay in the app (pages it has) or open the Google version. */
 function ezShim(c) {
+  // Pull down at the top of the page to refresh, like other apps (works when the pull starts on a card too).
+  (function () {
+    var T; try { T = window.top; void T.document; } catch (e) { return; }
+    var y0 = null, pull = 0, ind = null;
+    function tip() { if (!ind) { ind = T.document.getElementById('ezptr'); if (!ind) { ind = T.document.createElement('div'); ind.id = 'ezptr';
+      ind.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 6px);transform:translate(-50%,-70px);z-index:2147483647;background:#2f3133;color:#fff;border-radius:999px;padding:9px 16px;font:600 14px/1 -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none;opacity:0';
+      T.document.documentElement.appendChild(ind); } } return ind; }
+    function hide() { if (ind) { ind.style.opacity = 0; ind.style.transform = 'translate(-50%,-70px)'; } }
+    addEventListener('touchstart', function (e) { y0 = (T.scrollY <= 0 && e.touches.length === 1) ? e.touches[0].clientY : null; pull = 0; }, { passive: true });
+    addEventListener('touchmove', function (e) { if (y0 == null) return; pull = e.touches[0].clientY - y0;
+      if (pull < 15 || T.scrollY > 0) { hide(); return; }
+      var d = tip(), p = Math.min(pull, 120); d.style.opacity = 1; d.style.transform = 'translate(-50%,' + (p - 70) + 'px)';
+      d.textContent = pull > 95 ? '↻ Let go to refresh' : '↓ Pull to refresh'; }, { passive: true });
+    addEventListener('touchend', function () { if (y0 == null) return; y0 = null;
+      if (pull > 95 && T.scrollY <= 0) { tip().textContent = 'Refreshing…';
+        try { var L = T.localStorage; Object.keys(L).forEach(function (k) { if (/_pg_|_fr_/.test(k)) L.removeItem(k); }); } catch (e) {}
+        T.location.reload(); } else hide(); });
+  })();
   // Any spelling of the door or HUB address (Google gives a few) becomes the one HUB address the app knows.
   function fix(t) { return String(t).replace(/(^|["'(=\s])undefined\?/g, function (m, a) { return a + c.hub + '?'; }).split(c.door).join(c.hub).replace(new RegExp('https://script\\.google\\.com/[^"\'\\s]*(?:' + c.doorId + '|' + c.hubId + ')/exec', 'g'), c.hub); }
   function post(body) {

@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EzerOS Sample Church Hub</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Plus+Jakarta+Sans:wght@800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a working staff portal, calm and practical. IDEA: the church's front desk on one screen.
    PICTURE: the live hub itself. COLOUR: charcoal cards, white tiles field, one monthly accent.
-   TYPE: Oswald caps for headings, Open Sans for everything else. LAYOUT: banner, two columns, calendar. */
+   TYPE: Lexend caps for headings, Open Sans for everything else. LAYOUT: banner, two columns, calendar. */
 :root{color-scheme:light dark;--acc:#E97B5F;--accL:#FFB4A6;--bg:light-dark(#f6f6f4,#151617);--card:light-dark(#fff,#1f2123);--ink:light-dark(#2f3133,#eceae6);--mute:light-dark(#6b6e71,#a3a6a9);--line:light-dark(#e2e2e0,#33363a);--dark:#4a4c4e;--red:#c62828;--green:#2f9e5b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Open Sans",Arial,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Oswald,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin:0;line-height:1.1}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin:0;line-height:1.1}
 button,input,select,textarea{font:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -28,9 +28,9 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 </style></head><body>
 
 <style>
-.top{position:sticky;top:0;z-index:5;background:light-dark(#fff,#1b1c1e);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:10px max(4vw,14px);flex-wrap:wrap}
-.logo{font-family:Oswald,sans-serif;font-size:21px;font-weight:600;display:flex;align-items:center;gap:10px}
-.logo i{width:30px;height:30px;border-radius:50%;background:var(--ink);display:grid;place-items:center;color:var(--bg);font:600 15px Oswald,sans-serif;font-style:normal}
+.top{position:sticky;top:0;z-index:5;background:light-dark(#fff,#1b1c1e);border-bottom:3px solid var(--acc);display:flex;align-items:center;gap:14px;padding:10px max(4vw,14px);flex-wrap:wrap}
+.logo{font-family:Lexend,sans-serif;font-size:21px;font-weight:600;display:flex;align-items:center;gap:10px}
+.logo i{width:30px;height:30px;border-radius:50%;background:var(--ink);display:grid;place-items:center;color:var(--bg);font:600 15px Lexend,sans-serif;font-style:normal}
 .seg{display:flex;background:light-dark(#f1f1f0,#2a2c2f);border-radius:12px;padding:4px;gap:4px;margin-left:auto}
 .seg button{border:0;background:none;color:var(--mute);font-weight:700;font-size:14px;padding:8px 12px;border-radius:9px;min-height:40px}
 .seg button.on{background:var(--acc);color:#fff}
@@ -50,6 +50,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
     <button data-r="staff" class="on">Staff</button><button data-r="leader">Ministry leader</button><button data-r="board">Board</button><button data-r="admin">Admin</button>
   </div>
   <label class="mo">Monthly color <select id="month"></select></label>
+  <div class="seg thm" role="tablist" aria-label="Light or dark" style="margin-left:0"><button data-th="light">☀️ Light</button><button data-th="dark" class="on">🌙 Dark</button></div>
   <button type="button" class="askz" data-act="ezer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Ask Ezer</button>
   <div id="ezme"><button type="button" id="meb" aria-label="Signed in as Gage Haveri" aria-expanded="false"><span class="i"><img src="gage.jpg" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block"></span><span class="ct" id="mect"></span></button><div class="pn" id="mepn"></div></div>
 </header>
@@ -75,12 +76,12 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 @media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}}
 .me{background:var(--dark);color:#fff;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px;min-height:330px}
 .me .r{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;opacity:.85}
-.pill{background:var(--acc);color:#fff;border-radius:20px;padding:4px 12px;font:600 13px Oswald,sans-serif;letter-spacing:.5px;text-transform:uppercase}
+.pill{background:var(--acc);color:#fff;border-radius:20px;padding:4px 12px;font:600 13px Lexend,sans-serif;letter-spacing:.5px;text-transform:uppercase}
 .ring{display:flex;align-items:center;gap:18px}
-.ring svg{width:110px;height:110px;flex:none}.big{font:600 46px Oswald,sans-serif;line-height:1}
-.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.3}.stat b{display:block;font:600 24px Oswald,sans-serif}
+.ring svg{width:110px;height:110px;flex:none}.big{font:600 46px Lexend,sans-serif;line-height:1}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.3}.stat b{display:block;font:600 24px Lexend,sans-serif}
 .stat.btn{background:var(--acc);border:0;color:#fff;text-align:left}
-.yt button{background:none;border:0;color:#fff;opacity:.55;font:600 14px Oswald,sans-serif;margin-left:8px;padding:6px 2px;min-height:36px}.yt button.on{opacity:1;border-bottom:2px solid var(--accL)}
+.yt button{background:none;border:0;color:#fff;opacity:.55;font:600 14px Lexend,sans-serif;margin-left:8px;padding:6px 2px;min-height:36px}.yt button.on{opacity:1;border-bottom:2px solid var(--accL)}
 .ln{font-size:14px}.ln .lt{display:flex;justify-content:space-between;gap:10px}.ln i{font-style:normal;opacity:.55}
 .bar{height:6px;border-radius:4px;background:rgba(255,255,255,.15);margin-top:4px}.bar div{height:100%;border-radius:4px;background:var(--accL)}
 .side{display:grid;gap:12px;align-content:start}
@@ -111,7 +112,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 <style>
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
 .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.hd h2{font-size:22px}
-.badge{border-radius:20px;padding:4px 12px;font:600 13px Oswald,sans-serif;background:light-dark(#e9f6ee,#1d3326);color:light-dark(#1e7b45,#7fd6a2);white-space:nowrap}
+.badge{border-radius:20px;padding:4px 12px;font:600 13px Lexend,sans-serif;background:light-dark(#e9f6ee,#1d3326);color:light-dark(#1e7b45,#7fd6a2);white-space:nowrap}
 .badge.warn{background:light-dark(#fdeaea,#3a1f1f);color:var(--red)}
 .sub{color:var(--mute);font-size:14px;margin:0 0 12px}
 .it{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line);margin-bottom:8px;background:none;color:var(--ink);width:100%;text-align:left;min-height:48px}
@@ -125,7 +126,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .mtg{margin-top:auto;display:grid;gap:10px}.mtg .nx{font-size:13.5px;opacity:.9}.mtg .nx b{display:block;font-size:14px;opacity:1}
 .stat.ghost{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.35);color:#fff;text-align:left}
 .bb .yr{display:flex;gap:6px}.bb .yr button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);font-weight:700}.bb .yr button.on{background:var(--acc);border-color:var(--acc);color:#fff}
-.bsum{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 14px}.bsum div{flex:1 1 140px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--mute)}.bsum b{display:block;font:600 24px Oswald,sans-serif;color:var(--ink)}
+.bsum{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 14px}.bsum div{flex:1 1 140px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--mute)}.bsum b{display:block;font:600 24px Lexend,sans-serif;color:var(--ink)}
 .bc{border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
 .bc summary,.bl{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr)) 18px;gap:10px;align-items:center;padding:10px 14px}
 .bc summary{list-style:none;cursor:pointer;min-height:48px;font-weight:700}.bc summary::-webkit-details-marker{display:none}
@@ -149,18 +150,18 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .day.today>span{background:var(--acc);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-grid;place-items:center}
 .e{display:block;margin-top:3px;font-size:11px;line-height:16px;border-radius:5px;padding:0 5px;color:#fff;background:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .e.oc{background:var(--red)}.e.bd{background:#38b26b}.e.bm{background:#4a4c4e}
-#ezme{position:relative;flex:none;order:2}#ezme>button{width:40px;height:40px;border-radius:50%;border:2px solid var(--acc);padding:0;background:light-dark(#ecebe8,#2a2c2f);cursor:pointer;position:relative;font:700 14px 'Open Sans',sans-serif;color:var(--mute)}
+#ezme{position:relative;flex:none;order:2}#ezme>button{width:40px;height:40px;border-radius:50%;border:2px solid var(--acc);padding:0;background:light-dark(#ecebe8,#2a2c2f);cursor:pointer;position:relative;font:700 14px Lexend,sans-serif;color:var(--mute)}
 #ezme .ct{position:absolute;top:-5px;right:-6px;min-width:19px;height:19px;border-radius:10px;background:#d93f2b;color:#fff;font-size:11px;line-height:19px;padding:0 5px;border:2px solid #fff}#ezme .ct:empty{display:none}
 #ezme .pn{display:none;position:absolute;right:0;top:48px;width:290px;max-width:calc(100vw - 24px);background:light-dark(#fff,#222326);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.18);overflow:hidden;z-index:20;text-align:left}
 #ezme.open .pn{display:block}#ezme .who{padding:14px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}#ezme .who b{display:block;color:var(--ink);font-size:15px}
 #ezme .h{padding:10px 16px 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}#ezme .it2{display:block;padding:9px 16px;font-size:13.5px;border-top:1px solid var(--line);color:var(--ink)}#ezme .it2 small{display:block;color:var(--mute);font-size:12px}#ezme .none{padding:8px 16px 14px;font-size:13px;color:var(--mute)}
 @media (max-width:640px){#ezme{margin-left:auto}}
 .ezpw{text-align:center;padding:28px 0 36px}.ezpw .pw{display:inline-flex}
-.ring .rg{position:relative;flex:none;line-height:0}.ring .rg .ini{position:absolute;left:15%;top:15%;width:70%;height:70%;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);color:#fff;font:600 30px Oswald,sans-serif;line-height:1}
+.ring .rg{position:relative;flex:none;line-height:0}.ring .rg .ini{position:absolute;left:15%;top:15%;width:70%;height:70%;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);color:#fff;font:600 30px Lexend,sans-serif;line-height:1}
 .dots{display:flex;gap:4px;margin-top:6px}.dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.22)}.dots i.on{background:var(--acc)}
 .tmnav{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;opacity:.8;margin-top:auto;gap:8px}.tmnav button{background:rgba(255,255,255,.12);border:0;color:#fff;width:30px;height:30px;border-radius:50%;font-size:18px;cursor:pointer}
 .fdots{display:flex;gap:6px;justify-content:center;margin-top:14px}.fdots button{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:var(--line);cursor:pointer}.fdots button.on{background:var(--acc)}
-.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kp{background:light-dark(#f6f6f4,#26282b);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--mute)}.kp b{display:block;font:600 22px Oswald,sans-serif;color:var(--ink)}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kp{background:light-dark(#f6f6f4,#26282b);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--mute)}.kp b{display:block;font:600 22px Lexend,sans-serif;color:var(--ink)}
 .leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:12px}.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 @media(max-width:600px){.day{min-height:64px;padding:4px}.e{font-size:9.5px;padding:0 3px}}
 </style>
@@ -183,7 +184,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .acts button{min-height:44px;border-radius:12px;padding:0 18px;font-weight:700;border:1px solid var(--line);background:none;color:var(--ink)}
 .acts .go{background:var(--acc);border-color:var(--acc);color:#fff}
 .temp{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px}
-.temp b{font:600 28px Oswald,sans-serif}.temp button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font-weight:700}
+.temp b{font:600 28px Lexend,sans-serif}.temp button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font-weight:700}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:#2f3133;color:#fff;border-radius:12px;padding:12px 18px;font-weight:700;transition:transform .25s;z-index:20;max-width:92vw}
 .toast.show{transform:translateX(-50%) translateY(0)}
 </style>
@@ -312,7 +313,7 @@ S.care=S.care||[{n:'The Rivera family',w:'Surgery Thursday. Meals for the week a
 S.cared=S.cared||[{n:'Walter Briggs',f:'Pastor Sam',p:'Nov 30'}];
 S.prayers=S.prayers||[{n:'Dana',t:'My dad’s surgery on Thursday. Pray for the doctors and for peace for our family.',w:['Gage','Marcus','Priya']},{n:'Marcus',t:'Our youth retreat in January: that students would meet Jesus.',w:['Erin']},{n:'Priya',t:'Wisdom for the new small group leaders starting this month.',w:[]}];
 function drawPray(){const el=$('praycard');if(!el)return;if(S.role==='board'){el.innerHTML='';return;}
- el.innerHTML='<div style="background:#2b5f8a;color:#fff;border-radius:20px;padding:18px;margin:0 0 14px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><b style="font-family:Oswald,sans-serif;font-size:22px;font-weight:600;letter-spacing:.02em">🙏 STAFF PRAYER · 12–1 PM</b><span style="font-size:13px;opacity:.9">Wherever you are, join us</span></div>'+
+ el.innerHTML='<div style="background:#2b5f8a;color:#fff;border-radius:20px;padding:18px;margin:0 0 14px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><b style="font-family:Lexend,sans-serif;font-size:22px;font-weight:600;letter-spacing:.02em">🙏 STAFF PRAYER · 12–1 PM</b><span style="font-size:13px;opacity:.9">Wherever you are, join us</span></div>'+
   '<p style="margin:10px 0 4px;font-size:16px;line-height:1.5">“Bear one another’s burdens, and so fulfill the law of Christ.” <b>Galatians 6:2 (ESV)</b></p>'+
   '<p style="margin:0;font-size:14px;opacity:.92">Who on our team is carrying something heavy? Pray for them by name, then ask how you can carry part of it this week.</p>'+
   '<a data-act="prayboard" style="display:flex;justify-content:space-between;margin-top:12px;background:rgba(255,255,255,.16);color:#fff;border-radius:14px;padding:12px 14px;font-weight:700;cursor:pointer;text-decoration:none"><span>Prayer board · '+S.prayers.length+' requests</span><span>→</span></a></div>';}
@@ -323,7 +324,7 @@ document.addEventListener('click',e=>{const v=e.target.closest('[data-va]');if(!
 function huddleGo(){if(S.huddle){S.huddle=0;toast('Huddle ended. Who was there is saved to the Huddle Log.');}else{S.huddle=1;toast('Your care team just got a “Staff huddle started” notification, and your meeting notes opened.');}drawCare();}
 function drawCare(){const el=$('carecard');if(!el)return;if(S.role!=='staff'&&S.role!=='admin'){el.innerHTML='';return;}
  const mine=S.care.filter(x=>x.mine);
- const hd=(S.role==='admin'||S.huddle)?'<div style="background:#2b5f8a;color:#fff;border-radius:20px;padding:16px 18px;margin:0 0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b style="font-family:Oswald,sans-serif;font-size:22px;font-weight:600;letter-spacing:.02em">STAFF HUDDLE</b><div style="font-size:13px;opacity:.9">'+(S.huddle?'● Live · care, then prayer, then tasks':'Monday huddle · '+S.care.length+' need care')+'</div></div><button type="button" onclick="huddleGo()" style="font:inherit;font-weight:700;font-size:15px;border:0;border-radius:14px;padding:12px 18px;min-height:46px;cursor:pointer;background:#e97b5f;color:#fff">'+(S.huddle?(S.role==='admin'?'End huddle':'Join the huddle'):'Start huddle')+'</button></div>':'';
+ const hd=(S.role==='admin'||S.huddle)?'<div style="background:#2b5f8a;color:#fff;border-radius:20px;padding:16px 18px;margin:0 0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b style="font-family:Lexend,sans-serif;font-size:22px;font-weight:600;letter-spacing:.02em">STAFF HUDDLE</b><div style="font-size:13px;opacity:.9">'+(S.huddle?'● Live · care, then prayer, then tasks':'Monday huddle · '+S.care.length+' need care')+'</div></div><button type="button" onclick="huddleGo()" style="font:inherit;font-weight:700;font-size:15px;border:0;border-radius:14px;padding:12px 18px;min-height:46px;cursor:pointer;background:#e97b5f;color:#fff">'+(S.huddle?(S.role==='admin'?'End huddle':'Join the huddle'):'Start huddle')+'</button></div>':'';
  el.innerHTML=hd+'<div class="card" style="margin:0 0 14px"><div class="hd"><h2>Pastoral care</h2><span class="pill" style="background:#fbe3e0;color:#9b2c1f">'+S.care.length+' need care</span></div>'+
   (mine.length?'<p style="margin:8px 0 4px;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--acc)">YOURS TO FOLLOW UP · '+mine.length+'</p>'+mine.map(x=>'<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0"><b>'+esc(x.n)+'</b><span style="color:'+(x.d>=7&&!x.up?'#b23b2a':'var(--mute)')+'">'+(x.up?'update '+x.up.split(' · ')[0]:x.d>=7?'no update in '+x.d+' days':'no updates yet')+'</span></div>').join(''):'')+
   '<a data-act="care" style="display:flex;justify-content:space-between;margin-top:12px;background:var(--dark,#2f3133);color:#fff;border-radius:14px;padding:12px 14px;font-weight:700;cursor:pointer;text-decoration:none"><span>Open the list (huddle view)</span><span>→</span></a></div>';}
@@ -372,7 +373,7 @@ const FORMS={
  packet:()=>dlg('<h2>My packet</h2><p class="sub">Each contractor sees only their own onboarding packet: role, pay, days off, and the forms to sign.</p>',null),
  ask:()=>dlg('<h2>Questions?</h2><p class="sub">This tile opens an email to the office: office@cedarhill.example</p>',null),
  emp:()=>{const nx=(function(){let d=new Date(2026,11,18);while(d<new Date(now.getFullYear(),now.getMonth(),now.getDate()))d=add(d,14);return d;})();
-  dlg('<h2>My Employment</h2><div style="display:flex;gap:12px;align-items:center"><span style="width:52px;height:52px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font:600 20px Oswald,sans-serif;background:url(gage.jpg) center/cover"></span><div><b>Gage Haveri</b><div class="sub" style="margin:0">Executive Pastor · 6 years at Cedar Hill · full-time since 2020</div></div></div>'+
+  dlg('<h2>My Employment</h2><div style="display:flex;gap:12px;align-items:center"><span style="width:52px;height:52px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font:600 20px Lexend,sans-serif;background:url(gage.jpg) center/cover"></span><div><b>Gage Haveri</b><div class="sub" style="margin:0">Executive Pastor · 6 years at Cedar Hill · full-time since 2020</div></div></div>'+
   '<div class="mini"><div class="kp"><b>'+nx.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+'</b>Next payday</div><div class="kp"><b>'+(S.pto.allow-S.pto.used)+' of '+S.pto.allow+'</b>PTO days left</div></div>'+
   '<div class="sub" style="margin:0">Pay stubs, W-2s and retirement stay in your payroll app. The hub links there and never stores pay.</div>'+
   '<div class="it" style="cursor:default"><span class="d">Nov 26</span><span>Vacation · 2 days<span style="display:block;font-size:12.5px;color:var(--mute)">Approved by Dana Price</span></span><button type="button" class="link" data-chg="1">Ask for a change</button></div>'+
@@ -413,4 +414,5 @@ all();
 }
 </script>
 <footer class="ezpw"><a class="pw" href="index.html" aria-label="Powered by EzerOS">Powered by <img src="logo.svg" alt="EzerOS" style="height:24px;width:auto;display:block"></a></footer>
+<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-th]');if(!b)return;document.documentElement.setAttribute('data-theme',b.dataset.th);document.querySelectorAll('[data-th]').forEach(function(x){x.classList.toggle('on',x===b);});});</script>
 </body></html>

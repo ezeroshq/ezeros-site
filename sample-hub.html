@@ -99,6 +99,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 <main class="wrap">
   <div id="plannag"></div>
   <section class="me" id="me" aria-live="polite"></section>
+  <div id="carecard"></div>
   <aside class="side">
     <div class="chips" id="chips"></div>
     <div class="out"><div class="ic"><svg class="i" viewBox="0 0 24 24" style="color:#fff"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><div><b>Out of office today</b><span id="outToday"></span></div></div>
@@ -302,7 +303,16 @@ function drawMeBtn(){const w=WAIT[S.role],n={admin:'Gage Haveri',staff:'Gage Hav
  $('meb').firstChild.innerHTML=(S.role==='staff'||S.role==='admin')?'<img src="gage.jpg" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block">':esc(ini);$('mect').textContent=w.length||'';$('meb').setAttribute('aria-label','Signed in as '+n+(w.length?'. '+w.length+' waiting on you':''));
  $('mepn').innerHTML='<div class="who">Signed in as<b>'+esc(n)+'</b>'+esc(n.split(' ')[0].toLowerCase())+'@cedarhill.example</div><div class="h">Waiting on you</div>'+(w.length?w.map(x=>'<div class="it2">'+esc(x[0])+'<small>'+esc(x[1])+'</small></div>').join(''):'<div class="none">You’re all caught up.</div>');}
 document.addEventListener('click',e=>{const z=$('ezme');if(e.target.closest('#meb')){z.classList.toggle('open');$('meb').setAttribute('aria-expanded',z.classList.contains('open'));return;}if(!z.contains(e.target))z.classList.remove('open');});
-function all(){theme();drawMeBtn();$('heroT').textContent={staff:'Home | Staff Hub',leader:'Home | Leaders Hub',board:'Board of Directors',admin:'Home | Staff Hub'}[S.role];drawPlanNag();drawMe();drawSide();drawLower();drawBud();drawCal();}
+function all(){theme();drawMeBtn();$('heroT').textContent={staff:'Home | Staff Hub',leader:'Home | Leaders Hub',board:'Board of Directors',admin:'Home | Staff Hub'}[S.role];drawPlanNag();drawMe();drawCare();drawSide();drawLower();drawBud();drawCal();}
+// Pastoral care (full-time staff and admins): the huddle list, with who follows up and quick updates.
+S.care=S.care||[{n:'The Rivera family',w:'Surgery Thursday. Meals for the week after.',f:'Pastor Sam',by:'Gage Haveri',d:6,up:'Dec 3 · Erin: home now, recovering.',mine:true},
+ {n:'Dorothy Hale',w:'Moved to assisted living. Loves visitors.',f:'Gage Haveri',by:'Marcus Lee',d:12,up:'',mine:true},{n:'Jake & Lily Turner',w:'New baby! Needs a meal train.',f:'Erin Cole',by:'Erin Cole',d:2,up:'',mine:false}];
+S.cared=S.cared||[{n:'Walter Briggs',f:'Pastor Sam',p:'Nov 30'}];
+function drawCare(){const el=$('carecard');if(!el)return;if(S.role!=='staff'&&S.role!=='admin'){el.innerHTML='';return;}
+ const mine=S.care.filter(x=>x.mine);
+ el.innerHTML='<div class="card" style="margin:0 0 14px"><div class="hd"><h2>Pastoral care</h2><span class="pill" style="background:#fbe3e0;color:#9b2c1f">'+S.care.length+' need care</span></div>'+
+  (mine.length?'<p style="margin:8px 0 4px;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--acc)">YOURS TO FOLLOW UP · '+mine.length+'</p>'+mine.map(x=>'<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0"><b>'+esc(x.n)+'</b><span style="color:'+(x.d>=7&&!x.up?'#b23b2a':'var(--mute)')+'">'+(x.up?'update '+x.up.split(' · ')[0]:x.d>=7?'no update in '+x.d+' days':'no updates yet')+'</span></div>').join(''):'')+
+  '<a data-act="care" style="display:flex;justify-content:space-between;margin-top:12px;background:var(--dark,#2f3133);color:#fff;border-radius:14px;padding:12px 14px;font-weight:700;cursor:pointer;text-decoration:none"><span>Open the list (huddle view)</span><span>→</span></a></div>';}
 function drawPlanNag(){const el=$('plannag'),due=new Date(now);due.setDate(due.getDate()+7);
  el.innerHTML=S.role==='leader'&&!S.planned?'<a data-act="plan"><span style="font-size:26px">📅</span><span style="flex:1;min-width:0"><b>Plan my '+(now.getFullYear()+1)+' budget</b><small>Split Men’s &amp; Seniors by month · due '+due.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})+'</small></span><b style="font-size:15px;white-space:nowrap">Start →</b></a>':'';}
 
@@ -311,6 +321,13 @@ function dlg(html,onOk,lbl){F.innerHTML=html+'<div class="acts"><button value="x
  F.onsubmit=e=>{e.preventDefault();if(onOk&&onOk()!==false)D.close();};D.showModal();const f=F.querySelector('input,select,textarea');if(f)f.focus();}
 F.addEventListener('click',e=>{if(e.target.closest('[data-close]'))D.close();});
 const FORMS={
+ care:()=>{const row=(x,i)=>'<div style="border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px"><div style="display:flex;justify-content:space-between"><b>'+esc(x.n)+'</b><small style="color:var(--mute)">'+x.d+' days</small></div><p style="margin:6px 0;font-size:14px">'+esc(x.w)+'</p><p style="margin:0;font-size:13px;color:var(--mute)"><b style="color:inherit">Follow-up:</b> '+esc(x.f)+' · added by '+esc(x.by)+'</p>'+(x.up?'<p style="margin:8px 0 0;font-size:13px;background:#f4f2ef;border-radius:10px;padding:8px 10px">'+esc(x.up)+'</p>':'')+
+   '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" data-cu="'+i+'">Add update</button><button type="button" class="go" data-cp="'+i+'">Pastoral Care Provided</button></div></div>';
+  dlg('<h2>Pastoral care</h2><p class="sub">Only full-time staff (and people you add) see this list. Whoever added someone, or the owner, marks care provided.</p><p style="margin:14px 0 0;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--acc)">NEEDS PASTORAL CARE · '+S.care.length+'</p><div id="cl">'+S.care.map(row).join('')+'</div>'+
+   '<p style="margin:16px 0 0;font-size:12px;font-weight:700;letter-spacing:.06em;color:#3f6b46">PASTORAL CARE PROVIDED · LAST 2 WEEKS</p>'+S.cared.map(x=>'<p style="margin:6px 0 0;font-size:14px;background:#eef6ef;border-radius:10px;padding:8px 10px"><b>'+esc(x.n)+'</b> · provided '+esc(x.p)+' by '+esc(x.f)+'</p>').join(''));
+  F.onclick=e=>{const u=e.target.closest('[data-cu]'),p=e.target.closest('[data-cp]');
+   if(u){const x=S.care[+u.dataset.cu];const t=prompt('Quick update for '+x.n);if(t){x.up='Today · Gage: '+t;D.close();drawCare();FORMS.care();}}
+   if(p){const x=S.care[+p.dataset.cp];if(!confirm('Did you add a note in Nurture about the care given to '+x.n+'?'))return;S.care.splice(+p.dataset.cp,1);S.cared.unshift({n:x.n,f:'Gage Haveri',p:'Today'});D.close();drawCare();toast(x.n+' moved to Pastoral Care Provided. They go to the log in 2 weeks.');}};},
  pto:()=>dlg('<h2>Request time off</h2><div class="row2"><label>First day<input type="date" id="f1" required value="'+key(add(now,7))+'"></label><label>Last day<input type="date" id="f2" required value="'+key(add(now,8))+'"></label></div><label>Type<select id="f3"><option>Vacation</option><option>Personal</option><option>Sick</option><option>Sunday off</option></select></label><label>Note for your supervisor<textarea id="f4" rows="2" placeholder="Optional"></textarea></label>',()=>{
   const a=new Date($('f1').value+'T12:00'),b=new Date($('f2').value+'T12:00');if(b<a){toast('The last day is before the first day.');return false;}
   let n=0;for(let d=a;d<=b;d=add(d,1)){S.events.push({d:key(d),t:'Gage Haveri',c:''});n++;}

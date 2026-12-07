@@ -164,14 +164,14 @@ const FEATURES = [['pto','Time off','Balances by type, requests and approvals, a
   ['budget','Ministry budgets','Each ministry sees spent vs. left, updated from QuickBooks.',false,1],
   ['cash_flow','Cash flow planning','Leaders split their budget by month; see payroll, spending and giving month by month.',false,1],
   ['big_purchases','Big purchase approvals','Staff ask before an unusual purchase over your limit; approve in one tap.',false,1],
-  ['board','Board page & minutes','Finances and approvals for the board, and meetings with Gemini taking notes.',false,1],
+  ['board','Board page & minutes','Finances and approvals for the board, private meetings with Gemini taking notes, action items for board members, and the staff calendar.',false,1],
   ['time_clock','Hourly time clock','Clock in and out for hourly staff, weekly hours to supervisors.',false,1]];
 const TZ = [['America/New_York','Eastern'],['America/Chicago','Central'],['America/Denver','Mountain'],['America/Phoenix','Arizona'],['America/Los_Angeles','Pacific'],['America/Anchorage','Alaska'],['Pacific/Honolulu','Hawaii']];
 const TYPES0 = [{name:'Vacation',kind:'yearly',days:10,counts:'weekdays',paid:true,carryover:0,applies:'all'},{name:'Sick',kind:'yearly',days:5,counts:'weekdays',paid:true,carryover:0,applies:'all'},
   {name:'Sundays off',kind:'yearly',days:4,counts:'sundays',paid:true,carryover:0,applies:'all'},{name:'Professional leave',kind:'yearly',days:5,counts:'weekdays',paid:true,carryover:0,applies:'salaried'},
   {name:'Bereavement',kind:'per_event',days:3,counts:'weekdays',paid:true,carryover:0,applies:'all'}];
 
-const blank = () => ({ step: 0, church: { timezone: 'America/New_York', first_year: String(new Date().getMonth() >= 9 ? new Date().getFullYear() + 1 : new Date().getFullYear()), handbook_version: '1' },
+const blank = () => ({ step: 0, church: { look_theme: 'dark', look_font: 'Lexend', timezone: 'America/New_York', first_year: String(new Date().getMonth() >= 9 ? new Date().getFullYear() + 1 : new Date().getFullYear()), handbook_version: '1' },
   features: Object.fromEntries(FEATURES.map(f => [f[0], f[3]])), staff: [], timeoff: TYPES0.map(t => Object.assign({}, t)), timeoff_people: [],
   board: [], budgetText: '', access: [], handbookName: '', logoName: '', tools: blankTools(), money: {}, key: {}, src: blankSrc() });
 const blankSrc = () => ({ timeoff_from_handbook: true, staff_from_workspace: true, workweek: 'Monday–Friday', closed_days: '', headshots_url: '' });
@@ -261,6 +261,8 @@ function drawChurch() {
     field('church.contact_name', 'Main contact name', { req: 1, auto: 'name', hint: 'Who we work with during setup.' }) +
     field('church.contact_email', 'Main contact email', { req: 1, type: 'email', check: 'email', auto: 'email' }) +
     field('church.workspace_admin', 'Who manages your Google Workspace?', { req: 1, type: 'email', check: 'email', hint: 'Their email. They’ll create the EzerOS account below.' }) +
+    field('church.look_theme', 'Hub look for everyone', { options: [['dark', 'Dark (recommended)'], ['light', 'Light']], hint: 'Everyone starts here, then can switch Light/Dark, the header style and their font from their photo menu.' }) +
+    field('church.look_font', 'Starting font', { options: [['Lexend', 'Lexend (easy to read, recommended)'], ['Inter', 'Inter'], ['DM Sans', 'DM Sans'], ['Plus Jakarta Sans', 'Plus Jakarta Sans'], ['Open Sans', 'Open Sans'], ['Nunito', 'Nunito'], ['Poppins', 'Poppins']], hint: 'Any Google Font works. Staff can pick their own.' }) +
     '<div class="f full"><span class="l">Church logo (optional)</span><div class="drop" id="logodrop" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">' +
     (LOGO ? '<img src="' + LOGO.url + '" alt="Your logo" style="max-height:56px;max-width:200px;object-fit:contain;background:#fff;border-radius:6px;padding:4px">' : '') +
     '<div><p style="margin:0 0 10px">' + (LOGO ? '<b>' + esc(LOGO.name) + '</b> is ready to send.' : S.logoName ? 'You chose <b>' + esc(S.logoName) + '</b> earlier. Choose it again to include it.' : 'Shown on the hub and in staff emails. We match the hub’s color to it. PNG works best, up to 5 MB.') + '</p>' +
@@ -374,7 +376,8 @@ function chairField() {
   const opts = S.board.filter(b => isEmail(b.email)).map(b => [b.email.trim().toLowerCase(), b.name || b.email])
     .concat(S.staff.filter(p => isEmail(p.email) && p.roles.includes('board_members')).map(p => [p.email.trim().toLowerCase(), p.name || p.email]));
   return '<div class="grid" style="margin-bottom:14px">' + field('church.board_chair', 'Board chair', { options: [['', 'Choose…']].concat(opts), hint: 'Board meetings start and are scheduled from this Google account, with Gemini taking notes.' }) +
-    field('church.board_vice_chair', 'Vice chair (optional)', { options: [['', 'None']].concat(opts) }) + '</div>';
+    field('church.board_vice_chair', 'Vice chair (optional)', { options: [['', 'None']].concat(opts) }) +
+    field('church.board_meeting_leads', 'Who else runs board meetings? (optional)', { full: 1, ph: 'Names or emails', hint: 'They can start and schedule board meetings and assign action items to board members. Meetings, notes and action items stay private to the board.' }) + '</div>';
 }
 function drawBoard() {
   let h = '';

@@ -49,6 +49,7 @@ function ezShim(c) {
   function fix(t) { return String(t).split(c.door).join(c.hub).replace(new RegExp('https://script\\.google\\.com/[^"\'\\s]*(?:' + c.doorId + '|' + c.hubId + ')/exec', 'g'), c.hub); }
   function post(body) {
     body.session = localStorage.getItem(c.key + '_s') || '';
+    if (c.params && c.params.as) body.as = c.params.as;   // View as (admins): look only
     var b = JSON.stringify(body);
     function go(n) { return fetch(c.door, { method: 'POST', body: b }).then(function (r) { return r.text(); }).catch(function (e) {
       if (n >= 2) throw new Error('Couldn\u2019t reach the hub. Check your connection and try again.');
@@ -92,7 +93,7 @@ function ezShim(c) {
     if (f.getAttribute('data-ezgo')) return; f.setAttribute('data-ezgo', '1');
     var u = f.getAttribute('data-ezsrc').replace(/&amp;/g, '&'), q = (u.split('?')[1] || '').split('#')[0], params = {};
     q.split('&').forEach(function (kv) { if (!kv) return; var i = kv.indexOf('='); params[decodeURIComponent(i < 0 ? kv : kv.slice(0, i))] = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); });
-    var key = c.key + '_fr_' + (localStorage.getItem(c.key + '_e') || '') + '_' + q, kept = null;
+    var key = c.key + '_fr_' + (localStorage.getItem(c.key + '_e') || '') + (c.params && c.params.as ? '_as_' + c.params.as : '') + '_' + q, kept = null;
     try { kept = localStorage.getItem(key); } catch (e) {}
     if (kept) fill(f, kept);
     post({ action: 'page', args: { page: params.page || 'home', params: params } }).then(function (j) {
@@ -141,6 +142,7 @@ function ezShim(c) {
     var h = fix((a.getAttribute('href') || '').replace(/&amp;/g, '&'));   // any spelling of the hub address
     if (h.indexOf(c.hub) !== 0) return;
     var q = h.slice(c.hub.length).replace(/^\?/, '').split('#')[0], page = (/(?:^|&)page=([^&#]+)/.exec(q) || [])[1] || 'home';
+    if (c.params && c.params.as && !/(^|&)as=/.test(q)) q = (q ? q + '&' : '') + 'as=' + encodeURIComponent(c.params.as);   // stay in View as
     if (c.pages.indexOf(page) >= 0) { e.preventDefault(); top_.location.href = c.app + (q && q !== 'page=home' ? '?' + q : ''); }
   }, true);
 }
@@ -157,7 +159,7 @@ function doorFetch(body, n) {
   });
 }
 function call(action, extra) {
-  var body = Object.assign({ action: action, session: store('_s') || '' }, extra || {});
+  var body = Object.assign({ action: action, session: store('_s') || '' }, PARAMS.as ? { as: PARAMS.as } : {}, extra || {});
   return doorFetch(JSON.stringify(body)).then(function (j) {
     if (!j.ok && j.auth) { store('_s', null); signIn(); throw new Error('signin'); }
     if (!j.ok) throw new Error(j.error || 'Something went wrong.');
@@ -177,6 +179,27 @@ function signIn(msg) {
 function jwtPayload(t) { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) { return {}; } }
 function fixLinks(html) { return String(html).split(CFG.door).join(CFG.hub).replace(new RegExp('https://script\\.google\\.com/[^"\'\\s]*(?:' + CFG.doorId + '|' + CFG.hubId + ')/exec', 'g'), CFG.hub); }
 /** Show a hub page: the shim goes in first so the page's own scripts find google.script.run. */
+// View as (hub owner and people they choose): a bar on every page while looking as someone, and the picker.
+function viewAsBar(name) {
+  var back = CFG.app + (PAGE !== 'home' ? '?page=' + encodeURIComponent(PAGE) : '');
+  // Pinned to the bottom so it never sits under Ask Ezer and the photo in the top corner.
+  return '<style>body{padding-bottom:calc(70px + env(safe-area-inset-bottom))!important}</style><div id="ezvab" style="position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483600;background:#2b5f8a;color:#fff;font:14px -apple-system,\'Open Sans\',sans-serif;padding:8px 8px 8px 14px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:640px;margin:0 auto">' +
+    '<span><b>Viewing as ' + esc(name || PARAMS.as) + '</b> · look only</span><a href="' + esc(back) + '" target="_top" style="color:#fff;font-weight:700;background:rgba(255,255,255,.18);border-radius:999px;padding:8px 12px;text-decoration:none;white-space:nowrap">Back to my view</a></div>';
+}
+function viewAsPicker() {
+  var d = document.createElement('div');
+  d.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:rgba(47,49,51,.55);display:flex;align-items:flex-end;justify-content:center;font-family:-apple-system,\'Open Sans\',sans-serif';
+  d.innerHTML = '<div style="background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:560px;padding:20px 18px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;color:#2f3133"><b style="font-size:20px">View the hub as</b><p style="margin:0;font-size:13px;color:#6b6e71">See exactly what they see. Look only: nothing can be changed. Each look goes in the Change Log.</p><div id="vaL">Loading…</div><button type="button" id="vaX" style="font:inherit;font-weight:700;border:1px solid #d6d3cf;background:#fff;border-radius:14px;min-height:46px">Cancel</button></div>';
+  document.body.appendChild(d);
+  d.querySelector('#vaX').onclick = function () { d.remove(); };
+  call('run', { args: { fn: 'viewAsList', args: [] } }).then(function (p) {
+    var sel = function (lab, list) { return list.length ? '<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;margin-top:6px">' + lab +
+      '<select data-va style="font:inherit;font-weight:400;font-size:16px;border:1px solid #d6d3cf;border-radius:12px;padding:10px;background:#fff"><option value="">Pick…</option>' +
+      list.map(function (x) { return '<option value="' + esc(x.email) + '">' + esc(x.name + (x.sub ? ' · ' + x.sub : '')) + '</option>'; }).join('') + '</select></label>' : ''; };
+    d.querySelector('#vaL').innerHTML = sel('Staff', p.staff) + sel('Ministry leader', p.leader) + sel('Board / Director', p.board);
+    [].forEach.call(d.querySelectorAll('[data-va]'), function (s) { s.onchange = function () { if (s.value) location.href = CFG.app + '?as=' + encodeURIComponent(s.value); }; });
+  }).catch(function (e) { d.querySelector('#vaL').textContent = e.message; });
+}
 function render(html) {
   html = fixLinks(html);
   var c = Object.assign({}, CFG, { pages: JSON.parse(store('_pages') || '["home"]'), params: PARAMS });
@@ -185,12 +208,13 @@ function render(html) {
   var shim = tags + '<script>(' + ezShim.toString() + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ');<\/script>';
   html = html.replace(/(<iframe\b[^>]*?)\ssrc="([^"]*)"/g, function (m, a, u) { return u.replace(/&amp;/g, '&').indexOf(CFG.hub) === 0 ? a + ' data-ezsrc="' + u + '"' : m; });
   html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (m) { return m + shim; }) : shim + html;
+  if (PARAMS.as) html = /<body[^>]*>/i.test(html) ? html.replace(/<body[^>]*>/i, function (m) { return m + viewAsBar(VA_NAME); }) : viewAsBar(VA_NAME) + html;
   document.open(); document.write(html); document.close();
 }
 // Which hub page this address shows: EzerOS.com/<church>-app.html?page=reimb&tab=trip (no page = home).
 var PARAMS = (function () { var p = {}; location.search.replace(/^\?/, '').split('&').forEach(function (kv) { if (!kv) return; var i = kv.indexOf('=');
   var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i)), v = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); if (k !== 'v') p[k] = v; }); return p; })();
-var PAGE = PARAMS.page || 'home';
+var PAGE = PARAMS.page || 'home', VA_NAME = PARAMS.as ? (store('_van_' + PARAMS.as) || '') : '';
 function homeKey() { return '_pg_' + (store('_e') || '') + '_' + JSON.stringify(PARAMS); }
 function show() {
   // Pages not in the app yet open the Google version. Ask the hub rather than trusting the saved list, so a page
@@ -203,12 +227,14 @@ function show() {
   if (saved) render(saved);
   call('page', { args: { page: PAGE, params: PARAMS } }).then(function (d) {
     if (d.pages) store('_pages', JSON.stringify(d.pages));
+    if (PARAMS.as && d.me) { VA_NAME = d.me.name; store('_van_' + PARAMS.as, VA_NAME); }
     var html = fixLinks(d.html);
     // the kept copy always asks for today's data when it opens (pages refresh themselves when they were a saved copy)
     var keep = html.replace('"cached":false', '"cached":true');
     if (NOKEEP.indexOf(PAGE) < 0) store(homeKey(), keep);
     if (!saved || (SELF.indexOf(PAGE) < 0 && keep !== saved)) render(html);
-    if (PAGE === 'home') setTimeout(pushSetup, 2500);
+    if (PAGE === 'home' && !PARAMS.as) setTimeout(pushSetup, 2500);
+    if (PARAMS.viewas && !PARAMS.as) setTimeout(viewAsPicker, 300);
   }).catch(function (e) { if (/not in the app/.test(e.message)) { toGoogle(); return; } if (e.message !== 'signin' && !saved) app.innerHTML = '<div class="card"><p class="err">' + esc(e.message) + '</p><p><button onclick="location.reload()" style="border:0;background:#E97B5F;color:#fff;font-weight:700;border-radius:12px;padding:12px 22px;font-size:16px">Try again</button></p></div>'; });
 }
 // ── Notifications and the number on the icon (ezeros-sw.js + Push.gs) ──

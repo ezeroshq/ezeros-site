@@ -119,12 +119,15 @@ function ezShim(c) {
   }); }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] }); } catch (e) {}
   // Watchdog: if iPhone ever puts a card back on the Google address (coming back to the app, memory clean-up),
   // a card frame turns cross-origin. Load it again through the door.
-  function heal() { [].forEach.call(document.querySelectorAll('iframe[data-ezsrc]'), function (f) {
+  function heal() { [].forEach.call(document.querySelectorAll('iframe[src^="https://script.google.com/"]'), grab);
+    [].forEach.call(document.querySelectorAll('iframe[data-ezsrc]'), function (f) {
     var cross = false; try { void f.contentWindow.location.href; } catch (e) { cross = true; }
     if (cross) { f.removeAttribute('src'); f.removeAttribute('data-ezgo'); f.removeAttribute('data-ezready'); loadFrame(f); } }); }
   document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(heal, 300); });
   window.addEventListener('pageshow', function () { setTimeout(heal, 300); });
   setInterval(heal, 4000);
+  // and right away while the page is settling, so a card never sits on Google's error page
+  [0, 150, 400, 800, 1500, 2500].forEach(function (t) { setTimeout(heal, t); });
   var ih = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
   Object.defineProperty(Element.prototype, 'innerHTML', { configurable: true, enumerable: ih.enumerable, get: ih.get, set: function (v) {
     if (typeof v === 'string' && v.indexOf('<iframe') >= 0) v = fix(v);
@@ -134,8 +137,9 @@ function ezShim(c) {
   } });
   // A held frame's first (empty) load is not the card arriving.
   document.addEventListener('load', function (e) { var t = e.target;
+    if (t && t.tagName === 'IFRAME' && /^https:\/\/script\.google\.com\//.test(t.getAttribute('src') || '')) { grab(t); return; }
     if (t && t.tagName === 'IFRAME' && t.hasAttribute('data-ezsrc') && !t.hasAttribute('data-ezready')) e.stopImmediatePropagation(); }, true);
-  document.addEventListener('DOMContentLoaded', function () { frames(document); });
+  document.addEventListener('DOMContentLoaded', function () { frames(document); heal(); });
   window.google = { script: { run: runner({}), host: { close: function () {}, setHeight: function () {}, setWidth: function () {} },
     url: { getLocation: function (cb) { var p = c.params || {}, ps = {}; Object.keys(p).forEach(function (k) { ps[k] = [p[k]]; }); cb({ parameter: p, parameters: ps, hash: '' }); } } } };
   document.addEventListener('click', function (e) {

@@ -144,7 +144,9 @@ function ezShim(c) {
     if (h.indexOf(c.hub) !== 0) return;
     var q = h.slice(c.hub.length).replace(/^\?/, '').split('#')[0], page = (/(?:^|&)page=([^&#]+)/.exec(q) || [])[1] || 'home';
     if (c.params && c.params.as && !/(^|&)as=/.test(q)) q = (q ? q + '&' : '') + 'as=' + encodeURIComponent(c.params.as);   // stay in View as
-    if (c.pages.indexOf(page) >= 0) { e.preventDefault(); top_.location.href = c.app + (q && q !== 'page=home' ? '?' + q : ''); }
+    // Every hub link stays in the app (it asks the hub and only opens Google for pages that aren't in the app),
+    // except the two that always live on Google.
+    if (['decide', 'packet'].indexOf(page) < 0) { e.preventDefault(); top_.location.href = c.app + (q && q !== 'page=home' ? '?' + q : ''); }
   }, true);
 }
 
@@ -233,7 +235,9 @@ function show() {
     // the kept copy always asks for today's data when it opens (pages refresh themselves when they were a saved copy)
     var keep = html.replace('"cached":false', '"cached":true');
     if (NOKEEP.indexOf(PAGE) < 0) store(homeKey(), keep);
-    if (!saved || (SELF.indexOf(PAGE) < 0 && keep !== saved)) render(html);
+    // A kept copy made with another look (dark/light, font) or an older EzerOS is swapped for the fresh page right away.
+    var sig = function (h) { return (String(h || '').match(/<!--ezsig:[^>]*-->/) || [''])[0]; };
+    if (!saved || (SELF.indexOf(PAGE) < 0 && keep !== saved) || sig(keep) !== sig(saved)) render(html);
     if (PAGE === 'home' && !PARAMS.as) setTimeout(pushSetup, 2500);
     if (PARAMS.viewas && !PARAMS.as) setTimeout(viewAsPicker, 300);
   }).catch(function (e) { if (/not in the app/.test(e.message)) { toGoogle(); return; } if (e.message !== 'signin' && !saved) app.innerHTML = '<div class="card"><p class="err">' + esc(e.message) + '</p><p><button onclick="location.reload()" style="border:0;background:#E97B5F;color:#fff;font-weight:700;border-radius:12px;padding:12px 22px;font-size:16px">Try again</button></p></div>'; });

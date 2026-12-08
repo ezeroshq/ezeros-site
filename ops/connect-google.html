@@ -15,7 +15,7 @@ textarea{width:100%;box-sizing:border-box;border:1px solid #c9d6e0;border-radius
 <p>Use <b>gage@haverics.com</b>. Google will ask to let "clasp" manage your Apps Script projects. That's Google's own publishing tool; approve it.</p>
 <button id="go" disabled>Loading…</button></div>
 <div class="step"><b class="n">2</b><b>Copy the address</b>
-<p>After you approve, the browser lands on a page that says it can't connect to <i>localhost</i>. That's expected. Copy the whole address from the address bar and paste it here:</p>
+<p>Sign-in opens in a new tab. After you approve, that tab lands on a page that says it can't connect to <i>localhost</i>. That's expected. Copy the whole address from that tab's address bar, come back to this tab, and paste it here within 10 minutes:</p>
 <textarea id="url" placeholder="http://localhost:8888/?code=…"></textarea><button id="get">Make my key</button><p id="msg"></p></div>
 <div class="step" id="s3" hidden><b class="n">3</b><b>Save it in GitHub</b>
 <p>Copy this key, then open GitHub's secret page. Name it <b>GOOGLE_REFRESH_TOKEN</b>, paste the key as the value, and click <b>Add secret</b>.</p>
@@ -27,8 +27,8 @@ var C={},R='http://localhost:8888';
 fetch('https://cdn.jsdelivr.net/npm/@google/clasp@2.4.2/build/src/auth.js').then(function(r){return r.text();}).then(function(t){
   C.id=(/clientId:\s*'([^']+)'/.exec(t)||[])[1];C.secret=(/clientSecret:\s*'([^']+)'/.exec(t)||[])[1];
   var b=document.getElementById('go');if(!C.id){b.textContent='Could not load. Refresh the page.';return;}b.disabled=false;b.textContent='Sign in with Google';
-  b.onclick=function(){location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:C.id,redirect_uri:R,response_type:'code',access_type:'offline',prompt:'consent',
-    scope:'https://www.googleapis.com/auth/script.projects https://www.googleapis.com/auth/script.deployments'}).toString();};});
+  b.onclick=function(){window.open('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:C.id,redirect_uri:R,response_type:'code',access_type:'offline',prompt:'consent',
+    scope:'https://www.googleapis.com/auth/script.projects https://www.googleapis.com/auth/script.deployments'}).toString(),'_blank');};});
 document.getElementById('get').onclick=function(){var m=document.getElementById('msg');m.className='';m.textContent='Working…';
   var code='';try{code=new URL(document.getElementById('url').value.trim()).searchParams.get('code')||'';}catch(e){}
   if(!code){m.className='err';m.textContent='That address has no code in it. Copy the full address after approving.';return;}

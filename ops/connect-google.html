@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Connect Google publishing · EzerOS</title>
+<style>
+body{margin:0;font:16px/1.55 -apple-system,"Open Sans",Arial,sans-serif;color:#1d2b36;background:#f7fafc}
+main{max-width:640px;margin:40px auto;padding:0 20px}h1{font-size:28px;margin:0 0 6px}p{margin:8px 0}
+.step{background:#fff;border:1px solid #dce4eb;border-radius:16px;padding:20px;margin-top:16px}.step b.n{display:inline-block;width:26px;height:26px;border-radius:50%;background:#2a6db0;color:#fff;text-align:center;line-height:26px;margin-right:8px;font-size:14px}
+button,a.btn{display:inline-block;border:0;border-radius:12px;background:#2a6db0;color:#fff;font:700 15px inherit;padding:12px 18px;cursor:pointer;text-decoration:none;margin-top:8px}
+textarea{width:100%;box-sizing:border-box;border:1px solid #c9d6e0;border-radius:10px;padding:10px;font:14px monospace;min-height:70px}
+.key{word-break:break-all;background:#eef3f7;border-radius:10px;padding:12px;font:13px monospace}.muted{color:#4a5d6c;font-size:14px}.err{color:#b23b2a}
+</style></head><body><main>
+<h1>Connect Google publishing</h1>
+<p class="muted">For Gage only. This lets GitHub publish EzerOS updates to the HUBs. Everything on this page stays in your browser; nothing is sent to EzerOS or Claude.</p>
+<div class="step"><b class="n">1</b><b>Sign in</b>
+<p>Use <b>gage@haverics.com</b>. Google will ask to let "clasp" manage your Apps Script projects. That's Google's own publishing tool; approve it.</p>
+<button id="go" disabled>Loading…</button></div>
+<div class="step"><b class="n">2</b><b>Copy the address</b>
+<p>After you approve, the browser lands on a page that says it can't connect to <i>localhost</i>. That's expected. Copy the whole address from the address bar and paste it here:</p>
+<textarea id="url" placeholder="http://localhost:8888/?code=…"></textarea><button id="get">Make my key</button><p id="msg"></p></div>
+<div class="step" id="s3" hidden><b class="n">3</b><b>Save it in GitHub</b>
+<p>Copy this key, then open GitHub's secret page. Name it <b>GOOGLE_REFRESH_TOKEN</b>, paste the key as the value, and click <b>Add secret</b>.</p>
+<div class="key" id="key"></div><button id="copy">Copy key</button>
+<a class="btn" href="https://github.com/ezeroshq/ezeros/settings/secrets/actions/new" target="_blank" rel="noopener">Open GitHub secrets</a>
+<p class="muted">Then close this page. To cancel this access later: Google Account → Security → Third-party connections → clasp → Remove.</p></div>
+</main><script>
+var C={},R='http://localhost:8888';
+fetch('https://cdn.jsdelivr.net/npm/@google/clasp@2.4.2/build/src/auth.js').then(function(r){return r.text();}).then(function(t){
+  C.id=(/clientId:\s*'([^']+)'/.exec(t)||[])[1];C.secret=(/clientSecret:\s*'([^']+)'/.exec(t)||[])[1];
+  var b=document.getElementById('go');if(!C.id){b.textContent='Could not load. Refresh the page.';return;}b.disabled=false;b.textContent='Sign in with Google';
+  b.onclick=function(){location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:C.id,redirect_uri:R,response_type:'code',access_type:'offline',prompt:'consent',
+    scope:'https://www.googleapis.com/auth/script.projects https://www.googleapis.com/auth/script.deployments'}).toString();};});
+document.getElementById('get').onclick=function(){var m=document.getElementById('msg');m.className='';m.textContent='Working…';
+  var code='';try{code=new URL(document.getElementById('url').value.trim()).searchParams.get('code')||'';}catch(e){}
+  if(!code){m.className='err';m.textContent='That address has no code in it. Copy the full address after approving.';return;}
+  fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},
+    body:new URLSearchParams({grant_type:'authorization_code',code:code,client_id:C.id,client_secret:C.secret,redirect_uri:R}).toString()})
+  .then(function(r){return r.json();}).then(function(j){if(!j.refresh_token){m.className='err';m.textContent='Google said: '+(j.error_description||j.error||'no key returned')+'. Start again at step 1.';return;}
+    m.textContent='Done.';document.getElementById('key').textContent=j.refresh_token;document.getElementById('s3').hidden=false;document.getElementById('url').value='';});};
+document.getElementById('copy').onclick=function(){navigator.clipboard.writeText(document.getElementById('key').textContent);this.textContent='Copied';};
+</script></body></html>

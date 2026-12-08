@@ -276,7 +276,7 @@ function drawFeatures() {
   const tog = f => '<label class="tog"><input type="checkbox" data-feat="' + f[0] + '"' + (S.features[f[0]] ? ' checked' : '') + '><div><b>' + esc(f[1]) + (f[4] ? '<span class="tag">ADD-ON</span>' : '') + '</b><span>' + esc(f[2]) + '</span></div></label>';
   return '<section class="card"><h1>Choose what you want at launch</h1><p class="lead">Start with what your staff need most. Every feature can be turned on or off later.</p>' +
     '<h2 style="font-size:20px;margin:0 0 10px">Included</h2><div class="feat">' + FEATURES.filter(f => !f[4] && f[0] !== 'strikes').map(tog).join('') + '</div>' +
-    '<h2 style="font-size:20px;margin:24px 0 4px">Add-ons</h2><p class="hint" style="margin:0 0 10px">$25 a month each, or $90 a month for all of them. Founder churches: free for the first 12 months, then these prices locked in.</p><div class="feat">' +
+    '<h2 style="font-size:20px;margin:24px 0 4px">Add-ons</h2><p class="hint" style="margin:0 0 10px">$25 a month each, or $90 a month for all of them. Founder churches: free for life, every add-on included.</p><div class="feat">' +
     FEATURES.filter(f => f[4] || f[0] === 'strikes').filter(f => f[0] !== 'strikes' || S.features.card_receipts).map(tog).join('') + '</div></section>' + navBtns();
 }
 

@@ -15,9 +15,12 @@ function bgOf(el){var L=[],n=el,own=null;while(n&&n.nodeType===1){var cs=getComp
 function op(el){var o=1,n=el;while(n&&n.nodeType===1){o*=parseFloat(getComputedStyle(n).opacity||1);n=n.parentElement;}return o;}
 function need(cs){var z=parseFloat(cs.fontSize),b=parseInt(cs.fontWeight,10)>=700;return(z>=24||(b&&z>=18.66))?3:4.5;}
 function hasText(el){if(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))return true;for(var i=0;i<el.childNodes.length;i++){var n=el.childNodes[i];if(n.nodeType===3&&n.data.trim())return true;}return false;}
+// A show/hide fade still running (a badge or toast mid fade-in): its opacity is not where it will settle, so check again when it ends.
+function fading(el){var n=el;for(var k=0;k<8&&n&&n.nodeType===1;k++,n=n.parentElement){var a=n.getAnimations?n.getAnimations():[];for(var i=0;i<a.length;i++)if(a[i].playState==='running'&&/^(opacity|all)$/.test(a[i].transitionProperty||''))return a[i];}return null;}
+function fades(n){var cs=getComputedStyle(n);return/(^|,\s*)(opacity|all)(\s*,|$)/.test(cs.transitionProperty)&&cs.transitionDuration.split(',').some(function(d){return parseFloat(d)>0;});}
 function fix(el){
   if(!el.isConnected||/^(SCRIPT|STYLE|SVG|svg|OPTION|HTML|HEAD)$/.test(el.tagName)||el.closest('svg,[data-ezkeep]')||el.disabled)return;
-  if(!hasText(el))return;var cs=getComputedStyle(el);   // hidden tabs and menus are checked too, so they read well when they open
+  if(!hasText(el))return;var mv=fading(el);if(mv){mv.finished.then(function(){later(el);},function(){later(el);});return;}var cs=getComputedStyle(el);   // hidden tabs and menus are checked too, so they read well when they open
   var fg=P(cs.color);if(!fg)return;var B=bgOf(el);if(!B)return;var o=op(el);if(o<.12)return;
   var f=O({r:fg.r,g:fg.g,b:fg.b,a:fg.a*o},B.c),n=need(cs);if(R(f,B.c)>=n)return;
   var bh=hsl(B.c),fh=hsl(f),ow=B.own,os=ow?getComputedStyle(ow):null;
@@ -29,7 +32,7 @@ function fix(el){
   for(var i=1;i<=50;i++){var l2=dark?Math.min(1,fh[2]+i*.02):Math.max(0,fh[2]-i*.02);var c=rgb(fh[0],fh[1],l2);if(ok(c)){best=c;break;}}
   if(!best){best=dark?{r:236,g:235,b:232,a:1}:{r:47,g:49,b:51,a:1};
     // faded on purpose (a past day, a muted row): still readable, so lift the fade where it sits
-    if(!ok(best)){var n2=el;for(var k=0;k<4&&n2&&n2!==D.body;k++,n2=n2.parentElement)if(parseFloat(getComputedStyle(n2).opacity)<1)put(n2,'opacity','1');}}
+    if(!ok(best)){var n2=el;for(var k=0;k<4&&n2&&n2!==D.body;k++,n2=n2.parentElement)if(parseFloat(getComputedStyle(n2).opacity)<1&&!fades(n2))put(n2,'opacity','1');}}
   put(el,'color',css(best));
 }
 function scan(root){var a=(root.nodeType===1?[root]:[]).concat([].slice.call((root.querySelectorAll?root:D).querySelectorAll('*')));for(var i=0;i<a.length;i++){try{fix(a[i]);}catch(e){}}}

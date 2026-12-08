@@ -12,17 +12,20 @@ textarea{width:100%;box-sizing:border-box;border:1px solid #c9d6e0;border-radius
 <h1>Connect Google publishing</h1>
 <p class="muted">For Gage only. This lets GitHub publish EzerOS updates to the HUBs. Everything on this page stays in your browser; nothing is sent to EzerOS or Claude.</p>
 <div class="step"><b class="n">1</b><b>Sign in</b>
-<p>Use <b>gage@haverics.com</b>. Google will ask to let "clasp" manage your Apps Script projects. That's Google's own publishing tool; approve it.</p>
+<p>Use <b id=acct>gage@haverics.com</b>. Google will ask to let "clasp" manage your Apps Script projects. That's Google's own publishing tool; approve it.</p>
 <button id="go" disabled>Loading…</button></div>
 <div class="step"><b class="n">2</b><b>Copy the address</b>
 <p>Sign-in opens in a new tab. After you approve, that tab lands on a page that says it can't connect to <i>localhost</i>. That's expected. Copy the whole address from that tab's address bar, come back to this tab, and paste it here within 10 minutes:</p>
 <textarea id="url" placeholder="http://localhost:8888/?code=…"></textarea><button id="get">Make my key</button><p id="msg"></p></div>
 <div class="step" id="s3" hidden><b class="n">3</b><b>Save it in GitHub</b>
-<p>Copy this key, then open GitHub's secret page. Name it <b>GOOGLE_REFRESH_TOKEN</b>, paste the key as the value, and click <b>Add secret</b>.</p>
+<p>Copy this key, then open GitHub's secret page. Name it <b id=sname>GOOGLE_REFRESH_TOKEN</b>, paste the key as the value, and click <b>Add secret</b>.</p>
 <div class="key" id="key"></div><button id="copy">Copy key</button>
 <a class="btn" href="https://github.com/ezeroshq/ezeros/settings/secrets/actions/new" target="_blank" rel="noopener">Open GitHub secrets</a>
 <p class="muted">Then close this page. To cancel this access later: Google Account → Security → Third-party connections → clasp → Remove.</p></div>
 </main><script>
+// ?for=bethel → Bethel's own account and secret (Google only lets an account in the church's domain publish its HUB).
+var FOR={bethel:['gage@bethelchurch.online','GOOGLE_REFRESH_TOKEN_BETHEL']}[new URLSearchParams(location.search).get('for')||''];
+if(FOR){document.getElementById('acct').textContent=FOR[0];document.getElementById('sname').textContent=FOR[1];}
 var C={},R='http://localhost:8888';
 fetch('https://cdn.jsdelivr.net/npm/@google/clasp@2.4.2/build/src/auth.js').then(function(r){return r.text();}).then(function(t){
   C.id=(/clientId:\s*'([^']+)'/.exec(t)||[])[1];C.secret=(/clientSecret:\s*'([^']+)'/.exec(t)||[])[1];

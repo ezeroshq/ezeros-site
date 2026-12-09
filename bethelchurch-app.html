@@ -53,8 +53,12 @@ function ezShim(c) {
       ind.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 6px);transform:translate(-50%,-70px);z-index:2147483647;background:#2f3133;color:#fff;border-radius:999px;padding:9px 16px;font:600 14px/1 -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none;opacity:0';
       T.document.documentElement.appendChild(ind); } } return ind; }
     function hide() { if (ind) { ind.style.opacity = 0; ind.style.transform = 'translate(-50%,-70px)'; } }
-    addEventListener('touchstart', function (e) { y0 = (T.scrollY <= 0 && e.touches.length === 1) ? e.touches[0].clientY : null; pull = 0; }, { passive: true });
+    var x0 = 0;
+    // Swipes sideways (board tabs, the Projects card) never count as a pull, and neither does a drag inside something that scrolls sideways.
+    function sideways(el) { for (; el && el !== document.body; el = el.parentElement) { try { var cs = getComputedStyle(el); if (/(auto|scroll)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 2) return true; } catch (e) {} } return false; }
+    addEventListener('touchstart', function (e) { y0 = (T.scrollY <= 0 && e.touches.length === 1 && !sideways(e.target)) ? e.touches[0].clientY : null; x0 = y0 == null ? 0 : e.touches[0].clientX; pull = 0; }, { passive: true });
     addEventListener('touchmove', function (e) { if (y0 == null) return; pull = e.touches[0].clientY - y0;
+      if (Math.abs(e.touches[0].clientX - x0) > Math.max(12, pull)) { y0 = null; hide(); return; }
       if (pull < 15 || T.scrollY > 0) { hide(); return; }
       var d = tip(), p = Math.min(pull, 120); d.style.opacity = 1; d.style.transform = 'translate(-50%,' + (p - 70) + 'px)';
       d.textContent = pull > 95 ? '↻ Let go to refresh' : '↓ Pull to refresh'; }, { passive: true });

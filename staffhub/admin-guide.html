@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff HUB Admin Guide · EzerOS</title>
+<meta name="description" content="How to run your church's Staff HUB: weekly admin jobs, people and roles, settings, and How To answers.">
+<link rel="icon" href="/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<!-- One guide for every church. Add ?church=Open%20Door&link=EzerOS.com/OpenDoor to put a church's name and app link in it.
+     Print or "Save as PDF" for the copy we send each church's HUB admins (about 3 pages). -->
+<style>
+:root{--c:#e97b5f;--cl:#fff3ef;--ink:#2f3133;--mute:#6b6e71;--line:#ececea;--bg:#f6f6f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Open Sans",Arial,sans-serif}
+.top{background:#fff;border-bottom:3px solid var(--c)}
+.top .in{max-width:860px;margin:0 auto;padding:14px 22px;display:flex;align-items:center;gap:14px}
+.top img{height:34px;width:auto}
+.top .app{font:800 15px Lexend,sans-serif;letter-spacing:.02em}
+.top .app span{color:var(--c)}
+.top .pr{margin-left:auto;border:1px solid #d9d9d9;background:#fff;border-radius:10px;padding:7px 12px;font:600 13px "Open Sans",sans-serif;cursor:pointer;color:var(--ink)}
+main{max-width:860px;margin:0 auto;padding:22px 22px 40px}
+.hero{background:linear-gradient(135deg,var(--c),#c4553b);color:#fff;border-radius:20px;padding:26px 26px 22px;margin-bottom:16px}
+.hero .k{font:700 12px Lexend,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.hero h1{font:800 clamp(28px,5vw,40px)/1.1 Lexend,sans-serif;text-transform:uppercase;margin:6px 0 8px}
+.hero p{margin:0;max-width:600px;opacity:.95}
+.card{background:#fff;border-radius:16px;padding:20px 22px;margin:0 0 14px;box-shadow:0 1px 2px rgba(0,0,0,.04);break-inside:avoid}
+h2{font:800 15px Lexend,sans-serif;text-transform:uppercase;letter-spacing:.06em;margin:0 0 10px;display:flex;align-items:center;gap:10px}
+h2 .n{background:var(--cl);color:#c4553b;border-radius:8px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+p{margin:0 0 10px}ul{margin:0 0 6px;padding-left:20px}li{margin:3px 0}
+b{font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.job{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.job b{display:block;font-family:Lexend,sans-serif;font-size:14px;margin-bottom:3px}
+.job span{color:var(--mute);font-size:13.5px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 10px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 12px Lexend,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.note{background:var(--cl);border-radius:12px;padding:10px 14px;font-size:14px}
+details{border-bottom:1px solid var(--line);padding:2px 0}
+details:last-child{border-bottom:0}
+summary{cursor:pointer;list-style:none;padding:10px 26px 10px 0;font-weight:700;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:4px;top:6px;color:var(--c);font:700 20px Lexend,sans-serif}
+details[open] summary::after{content:"–"}
+details .a{padding:0 0 12px;color:#45484b}
+details .a ol{margin:0;padding-left:20px}
+.path{font-weight:700;color:#c4553b}
+.help{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.help .big{font:800 22px Lexend,sans-serif;color:var(--c);text-decoration:none}
+footer{text-align:center;color:var(--mute);font-size:12.5px;margin-top:18px}
+@media print{
+  body{background:#fff;font-size:11pt}
+  .top .pr{display:none}
+  main{padding:10px 0}
+  .card{box-shadow:none;border:1px solid var(--line);padding:14px 16px;margin-bottom:10px}
+  .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  h2 .n,.note,.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  details{break-inside:avoid}
+  details>.a{display:block}
+  summary::after{content:""}
+  .faq{break-before:page}
+}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><a href="/"><img src="/logo.svg" alt="EzerOS"></a><div class="app">STAFF <span>HUB</span> · ADMIN GUIDE</div><button class="pr" type="button" onclick="openAll();print()">Print or save as PDF</button></div></div>
+<main>
+
+<section class="hero">
+  <div class="k" data-church-k>For HUB admins</div>
+  <h1>Running Your Staff HUB</h1>
+  <p><span data-church>Your church</span>’s staff home: time off, reimbursements, receipts, the staff calendar, the handbook and chat, all in one app. It runs inside your church’s own Google Workspace, so your data stays yours.</p>
+</section>
+
+<section class="card">
+  <h2><span class="n">1</span>Welcome</h2>
+  <p>As a <b>HUB admin</b>, you keep the HUB accurate. No technical skills needed. Most weeks it takes 10 to 15 minutes: approve what’s waiting, keep the staff list current, and send your team reminders through the HUB.</p>
+  <p class="note"><b>Your first month:</b> we meet with you for a short check-in every week. Bring questions, anything that felt confusing, and anything staff asked you about. After that, email us any time.</p>
+</section>
+
+<section class="card">
+  <h2><span class="n">2</span>Getting In</h2>
+  <ul>
+    <li><b>Your app link:</b> <span class="path" data-link>EzerOS.com/YourChurch</span>. It’s the one link to give staff.</li>
+    <li><b>Sign in</b> with your church Google account (your church email). Personal Gmail accounts can’t sign in.</li>
+    <li><b>On your phone:</b> open the link and tap <b>Get the app</b>. iPhone: Share → Add to Home Screen. Android: menu → Install app.</li>
+    <li><b>On a computer:</b> bookmark the same link.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2><span class="n">3</span>Your Weekly Admin Jobs</h2>
+  <div class="grid">
+    <div class="job"><b>Check The Bell</b><span>The bell beside your photo lists everything waiting on you. Clear it once or twice a week.</span></div>
+    <div class="job"><b>Approve Time Off</b><span>Requests go to each person’s supervisor. Approved time off goes on the Staff Out calendar and comes off their balance on its own.</span></div>
+    <div class="job"><b>Approve Reimbursements</b><span>Your finance approvers approve them and mark them paid. Staff get an email at each step.</span></div>
+    <div class="job"><b>Send Action Items</b><span>Remind one person or the whole team from the Action Items card. It goes to the HUB and their phone. Use it instead of email.</span></div>
+    <div class="job"><b>Time Off Needs A Reason</b><span>Staff pick a reason every time they’re out, from your church’s list. If one is missing, the HUB asks them for it.</span></div>
+    <div class="job"><b>Fix Mistakes</b><span>Wrong time off or clock-in? Fix it on the Corrections page. Every fix is logged.</span></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="n">4</span>People And Roles</h2>
+  <p>The <b>Staff page</b> is your staff list. For each person you set their <b>type</b> (full-time, part-time, hourly, ministry leader or board member), their <b>supervisor</b>, and the <b>budget they can see</b>. People with no photo are marked <b>No photo</b>.</p>
+  <table>
+    <tr><th>Person</th><th>Sees</th></tr>
+    <tr><td>Staff</td><td>Their own time off and pay dates; who is out and why</td></tr>
+    <tr><td>Ministry leaders</td><td>Their budget card; who is out (names only)</td></tr>
+    <tr><td>Board members</td><td>The board page; who is out (names only)</td></tr>
+    <tr><td>HUB admins</td><td>Everything, including finances and chat history</td></tr>
+  </table>
+  <p><b>View The HUB As</b> (photo menu) shows the HUB exactly as someone else sees it, chat included. It’s look only, and each look is logged.</p>
+</section>
+
+<section class="card">
+  <h2><span class="n">5</span>Settings And Updates</h2>
+  <p><b>You can change in HUB Settings:</b> who can do what, request form links, colors and photos, each person’s time off for the year, time-off reasons, features, and common questions for the Policies page.</p>
+  <p><b>Send to us:</b> new features, a change you can’t find in Settings, next year’s budget file, or anything that looks broken.</p>
+  <p><b>Updates</b> arrive overnight on their own. We tell you before anything changes that staff will notice. Updates never touch your data. <b>Each December</b> we set up next year’s time off with you.</p>
+</section>
+
+<section class="card faq">
+  <h2><span class="n">6</span>How To</h2>
+  <details><summary>How do I add a new staff member?</summary><div class="a"><ol><li>Make sure they have a church Google account.</li><li>Open the <span class="path">Staff</span> page and tap <b>+ Add someone</b>.</li><li>Pick their type and supervisor, and check the budget lines they should see.</li></ol></div></details>
+  <details><summary>How do I remove someone who left?</summary><div class="a"><ol><li>On the <span class="path">Staff</span> page, open the person and tap <b>Remove</b>.</li><li>Suspend their Google account the same day.</li></ol></div></details>
+  <details><summary>How do I approve a time-off request?</summary><div class="a">Tap the <b>bell</b>, open the request and choose <b>Approve</b> or <b>Decline</b> (add a note if you decline). It goes on the Staff Out calendar and comes off their balance on its own.</div></details>
+  <details><summary>How do I add or fix someone’s time off?</summary><div class="a">Open <span class="path">Corrections</span>, pick the person and the year, then use <b>Add time off</b> with dates and a reason from your list. Every fix needs a short note and is logged.</div></details>
+  <details><summary>How do I change our time-off reasons?</summary><div class="a"><span class="path">HUB Settings → Time-Off Reasons</span>. One reason per line, using the names in your handbook. The first five show as buttons for staff.</div></details>
+  <details><summary>How do I change someone’s days off for the year?</summary><div class="a"><span class="path">HUB Settings → Time off</span>. Change the person’s days, or set the years-of-service rule once and fill the year from it.</div></details>
+  <details><summary>How do I send a reminder to my team?</summary><div class="a">On the home page, use the <b>Action Items</b> card. Pick one person or everyone, write the reminder and send. They get a phone notification and mark it Done.</div></details>
+  <details><summary>How do I see what someone else sees?</summary><div class="a">Tap your photo → <b>View The HUB As</b> and pick the person. Tap <b>Exit</b> to come back. It’s look only, so nothing changes for them.</div></details>
+  <details><summary>How do I read someone’s chat history?</summary><div class="a">Use <b>View The HUB As</b> for that person and open <b>Chat</b>. You can read their channels and direct messages, but can’t send, react or mark anything read. Each look goes in the Change Log, and staff are told admins can see chat history.</div></details>
+  <details><summary>How do I give someone a new role (approvals, budgets, board)?</summary><div class="a"><span class="path">HUB Settings → Who can do what</span> (and <b>More roles</b>). Add them with the drop-down; tap × to take someone off. Then tap <b>Save</b>.</div></details>
+  <details><summary>How do I add a photo for someone?</summary><div class="a"><span class="path">HUB Settings → Look → Staff photos</span>. Use the <b>No photo</b> filter on the Staff page to see who still needs one.</div></details>
+  <details><summary>How do I change where the request buttons go?</summary><div class="a"><span class="path">HUB Settings → Request forms</span>. Paste each form’s full link (starting with https://). Leave one empty to hide that button.</div></details>
+  <details><summary>How do I see who changed what?</summary><div class="a"><span class="path">HUB Settings → Change log</span> shows the last 25 changes, including who viewed the HUB as someone else.</div></details>
+</section>
+
+<section class="card">
+  <h2><span class="n">7</span>Getting Help</h2>
+  <div class="help"><a class="big" href="mailto:help@ezeros.com">help@ezeros.com</a><span>Replies within <b>2 business days</b>. If staff can’t use the HUB at all, put <b>URGENT</b> in the subject: replies within <b>1 business day</b>.</span></div>
+  <p style="margin-top:10px">Include who it happened to, the page they were on, and a screenshot. <span data-church>Your church</span> owns its HUB and data; to remove our access, suspend the ezeros@ account in your Google Workspace.</p>
+</section>
+
+<footer>Staff HUB is an app by EzerOS · Haveri Creative Solutions, LLC · <a href="/privacy.html">Privacy policy</a></footer>
+</main>
+<script>
+// ?church=Open%20Door&link=EzerOS.com/OpenDoor personalizes the guide for one church.
+(function () {
+  var q = new URLSearchParams(location.search), church = (q.get('church') || '').slice(0, 60), link = (q.get('link') || '').slice(0, 80);
+  if (church) {
+    document.querySelectorAll('[data-church]').forEach(function (e) { e.textContent = church; });
+    document.querySelector('[data-church-k]').textContent = 'For ' + church + ' HUB admins';
+    document.title = church + ' Staff HUB Admin Guide';
+  }
+  if (link) document.querySelectorAll('[data-link]').forEach(function (e) { e.textContent = link; });
+})();
+function openAll() { document.querySelectorAll('details').forEach(function (d) { d.open = true; }); }
+</script>
+</body>
+</html>

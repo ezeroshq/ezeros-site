@@ -476,6 +476,7 @@ function drawReview() {
     (missing.length ? '<div class="note" style="margin-top:12px"><b>Not finished yet:</b> ' + missing.map(s => '<a href="#" data-go="' + STEPS.indexOf(s) + '">' + esc(s.t) + '</a>').join(', ') + '</div>' : '') +
     '<label class="tog" style="margin-top:16px"><input type="checkbox" data-pathb="church.announce_ok"' + (a.church.announce_ok ? ' checked' : '') + '><div><b>OK to announce us as an EzerOS founder church</b><span>We’d love to welcome you on our website, Instagram and Facebook. We only use your church’s name and city, and we’ll show you the post first.</span></div></label>' +
     '<div id="check" style="margin-top:16px" aria-live="polite"></div>' +
+    '<p style="margin-top:14px;font-size:13px;opacity:.75">By sending, you agree we can use these answers to build your Staff HUB, as described in our <a href="/privacy.html" target="_blank" rel="noopener">privacy policy</a>.</p>' +
     '<div class="nav" style="margin-top:18px"><button class="b g" type="button" data-act="prev">← Back</button><span style="display:flex;gap:10px;flex-wrap:wrap"><button class="b g" type="button" data-act="download">Download a copy</button><button class="b" type="button" data-act="send"' + (missing.length ? ' disabled' : '') + '>Send to EzerOS</button></span></div></section>';
 }
 async function post(body) {

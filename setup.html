@@ -252,7 +252,7 @@ function set(path, v) { const ks = path.split('.'), last = ks.pop(); const o = k
 // ── 1. Church ──
 function drawChurch() {
   return '<section class="card"><h1>Tell us about your church</h1><p class="lead">The basics we need to build your HUB inside your church’s Google Workspace. Fields marked * are required.</p>' +
-    '<div class="note" style="margin-bottom:18px"><b>You won’t do any technical work.</b> Before your build, whoever manages your Google Workspace creates one account for us, <b>ezeros@' + esc(domain() || 'yourchurch.org') + '</b>, and gives it administrator rights. We build, connect and maintain everything from there, and you can remove that access at any time.</div><div class="grid">' +
+    '<div class="note" style="margin-bottom:18px"><b>You won’t do any technical work.</b> Before your build, whoever manages your Google Workspace creates one account for us, <b>ezeros@' + esc(domain() || 'yourchurch.org') + '</b>, and gives it administrator rights. We build, connect and maintain everything from there, and you can remove that access at any time. How we handle your church’s information: <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</div><div class="grid">' +
     field('church.church_name', 'Church legal name', { req: 1, ph: 'Grace Community Church', hint: 'As it appears on your nonprofit paperwork.' }) +
     field('church.church_short_name', 'Short name', { req: 1, ph: 'Grace', hint: 'Used in emails: “Grace Staff Assistant”.' }) +
     field('church.church_domain', 'Staff email domain', { req: 1, ph: 'gracechurch.org', hint: 'The part after @ in staff Google Workspace emails.' }) +

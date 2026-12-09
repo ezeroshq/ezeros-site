@@ -382,7 +382,9 @@ function chairField() {
 }
 function drawBoard() {
   let h = '';
-  if (S.features.board) h += '<section class="card"><h1>Board of Directors</h1><p class="lead">Board members who aren’t on staff. Staff on the board can be marked “Board member” on the Staff step.</p>' + chairField() + '' +
+  if (S.features.board) h += '<section class="card"><h1>' + esc(S.church.board_name || 'Board of Directors') + '</h1><p class="lead">Members who aren’t on staff. Staff who serve can be marked “Board member” on the Staff step.</p>' +
+    '<div class="grid" style="margin-bottom:14px">' + field('church.board_name', 'What do you call your board?', { ph: 'Board of Directors, Elders, Deacons, Council…', hint: 'The HUB uses this name everywhere. Leave blank for Board of Directors.' }) +
+    field('church.board_member', 'One member is called', { ph: 'Board member, Elder, Deacon…', hint: 'Optional.' }) + '</div>' + chairField() + '' +
     '<div class="scroll"><table class="t"><thead><tr><th>Full name</th><th>Email</th><th>Role</th><th></th></tr></thead><tbody>' +
     S.board.map((b, i) => '<tr><td><input type="text" data-path="board.' + i + '.name" value="' + esc(b.name) + '" aria-label="Full name"></td><td><input type="email" data-path="board.' + i + '.email" value="' + esc(b.email) + '" aria-label="Email"></td><td><input type="text" data-path="board.' + i + '.role" value="' + esc(b.role) + '" placeholder="Chair" aria-label="Role"></td><td><button class="x" type="button" data-del="board" data-i="' + i + '" aria-label="Remove">×</button></td></tr>').join('') +
     '</tbody></table></div><button class="b g s" type="button" data-add="board" style="margin-top:8px">+ Add a board member</button></section>';

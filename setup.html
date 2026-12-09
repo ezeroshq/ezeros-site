@@ -274,10 +274,10 @@ function drawChurch() {
 
 // ── 2. Features ──
 function drawFeatures() {
-  const tog = f => '<label class="tog"><input type="checkbox" data-feat="' + f[0] + '"' + (S.features[f[0]] ? ' checked' : '') + '><div><b>' + esc(f[1]) + (f[4] ? '<span class="tag">ADD-ON</span>' : '') + '</b><span>' + esc(f[2]) + '</span></div></label>';
+  const tog = f => '<label class="tog"><input type="checkbox" data-feat="' + f[0] + '"' + (S.features[f[0]] ? ' checked' : '') + '><div><b>' + esc(f[1]) + (f[4] ? '<span class="tag">ADD-ON · $25/MO</span><span class="tag" style="background:#e6f4ea;color:#1e6b3a">FOUNDER: $0</span>' : '') + '</b><span>' + esc(f[2]) + '</span></div></label>';
   return '<section class="card"><h1>Choose what you want at launch</h1><p class="lead">Start with what your staff need most. Every feature can be turned on or off later.</p>' +
     '<h2 style="font-size:20px;margin:0 0 10px">Included</h2><div class="feat">' + FEATURES.filter(f => !f[4] && f[0] !== 'strikes').map(tog).join('') + '</div>' +
-    '<h2 style="font-size:20px;margin:24px 0 4px">Add-ons</h2><p class="hint" style="margin:0 0 10px">$25 a month each, or $90 a month for all of them. Founder churches: free for life, every add-on included.</p><div class="feat">' +
+    '<h2 style="font-size:20px;margin:24px 0 4px">Add-ons</h2><p class="hint" style="margin:0 0 10px">Add-ons are paid options: $25 a month each, or $90 a month for all of them.</p><div style="background:#e6f4ea;color:#1e4d2b;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:14px"><b>Founder churches are never billed for add-ons.</b> As one of our first five founder churches, every add-on you pick is included free for life. We show the price so you know what’s included.</div><div class="feat">' +
     FEATURES.filter(f => f[4] || f[0] === 'strikes').filter(f => f[0] !== 'strikes' || S.features.card_receipts).map(tog).join('') + '</div></section>' + navBtns();
 }
 
@@ -481,7 +481,7 @@ function drawReview() {
   const a = answers(), on = FEATURES.filter(f => a.features[f[0]]);
   const missing = visible().filter(s => s.id !== 'review' && !s.ok());
   return '<section class="card"><h1>Review and send</h1><p class="lead">Check the summary, then send it to EzerOS. Nothing goes live until we’ve reviewed it with you.</p>' +
-    '<div class="sum"><div><b>' + on.length + '</b><span>features</span></div><div><b>' + on.filter(f => f[4]).length + '</b><span>add-ons</span></div><div><b>' + (hasHB() ? '✓' : '–') + '</b><span>handbook</span></div><div><b>' + (S.staffFileName ? '✓' : a.staff.filter(p => p.name).length || '–') + '</b><span>' + (S.staffFileName ? 'staff report' : 'staff typed in') + '</span></div></div>' +
+    '<div class="sum"><div><b>' + on.length + '</b><span>features</span></div><div><b>' + on.filter(f => f[4]).length + '</b><span>add-ons · $0 for founders</span></div><div><b>' + (hasHB() ? '✓' : '–') + '</b><span>handbook</span></div><div><b>' + (S.staffFileName ? '✓' : a.staff.filter(p => p.name).length || '–') + '</b><span>' + (S.staffFileName ? 'staff report' : 'staff typed in') + '</span></div></div>' +
     '<p><b>' + esc(a.church.church_name || 'Your church') + '</b> · ' + esc(domain() || 'no domain yet') + ' · ' + esc((TZ.filter(t => t[0] === a.church.timezone)[0] || ['', ''])[1]) + ' time</p>' +
     '<p><b>Features:</b> ' + (on.map(f => esc(f[1])).join(', ') || 'none') + '</p>' +
     (fromHB() ? '<p><b>Time off:</b> from your handbook</p>' : '') + (a.money.receipts ? '<p><b>Receipts:</b> ' + esc((RECEIPTS.filter(x => x[0] === a.money.receipts)[0] || ['', ''])[1]) + (a.money.payroll_provider ? ' · <b>Payroll:</b> ' + esc(a.money.payroll_provider) : '') + '</p>' : '') +

@@ -218,6 +218,7 @@ const STEPS = [
   { id: 'timeoff', t: 'Time off', draw: drawTimeoff, show: () => S.features.pto, ok: () => fromHB() || S.timeoff.some(t => t.name) },
   { id: 'tools', t: 'Tools & links', draw: drawTools, ok: () => ['comms_url', 'facilities_url', 'monday_url', 'calendar_feed'].every(k => !String(S.tools[k] || '').trim() || isUrl(S.tools[k])) },
   { id: 'board', t: 'Board & budget', draw: drawBoard, show: () => S.features.board || S.features.budget || S.features.cash_flow || S.features.big_purchases, ok: () => true },
+  { id: 'access', t: 'Build access', draw: drawAccess, ok: () => !!S.church.account_status && String(S.church.account_phone || '').replace(/\D/g, '').length >= 10 },
   { id: 'review', t: 'Review & send', draw: drawReview, ok: () => !!S.sentId }
 ];
 const visible = () => STEPS.filter(s => !s.show || s.show());
@@ -423,6 +424,23 @@ function drawHandbook() {
       '<label class="tog" style="margin-top:16px;border-color:var(--sky);background:#f3f8fd"><input type="checkbox" data-pathb="src.hb_build"' + (S.src.hb_build ? ' checked' : '') + '><div><b>Write us a starter handbook</b><span>We draft a staff handbook and policies from your answers in this form: time off, holidays, pay, reimbursements, spending limits. You review it with us, and it goes on the HUB for staff to sign.</span></div></label>' :
       hasHB() ? '<label class="tog" style="margin-top:16px;border-color:var(--sky);background:#f3f8fd"><input type="checkbox" data-pathb="src.hb_audit"' + (S.src.hb_audit ? ' checked' : '') + '><div><b>Review our handbook while you’re at it</b><span>Since we’re reading it anyway, we flag what’s outdated, unclear or missing (for example, a rule that doesn’t match how you actually do time off) and send you suggested updates.</span></div></label>' : '') +
     '</section>' + navBtns();
+}
+
+// ── Build access: the one account we build the HUB from ──
+function drawAccess() {
+  const d = esc(domain() || 'yourchurch.org');
+  return '<section class="card"><h1>Build access</h1><p class="lead">We build your HUB from one account in your church’s Google Workspace: <b>ezeros@' + d + '</b>. It belongs to your church, and you can turn it off any time. This is the only technical step, and it takes about 5 minutes for whoever manages your Google Workspace.</p>' +
+    '<ol style="line-height:1.7;margin:0 0 14px;padding-left:22px">' +
+    '<li>Go to <a href="https://admin.google.com" target="_blank" rel="noopener">admin.google.com</a> and sign in as your Workspace admin.</li>' +
+    '<li><b>Directory → Users → Add new user.</b> First name <b>EzerOS</b>, last name <b>Build</b>, email <b>ezeros@' + d + '</b>.</li>' +
+    '<li>Set a temporary password and leave “Ask for a new password when they sign in” on. <b>Don’t type the password on this page.</b></li>' +
+    '<li>Open the new user → <b>Admin roles and privileges → Assign role → Super Admin</b>. That lets us approve the HUB’s Google permissions and share its calendar.</li>' +
+    '<li>We’ll call or text the number below for the temporary password, then change it and turn on 2-step sign-in.</li></ol>' +
+    '<div class="grid">' +
+    field('church.account_status', 'Is the account ready?', { req: 1, options: [['', 'Choose…'], ['done', 'Yes, ezeros@' + (domain() || 'yourchurch.org') + ' is made and is a Super Admin'], ['later', 'Not yet. We’ll make it before our build call']] }) +
+    field('church.account_phone', 'Phone for the password hand-off', { req: 1, type: 'tel', ph: '(919) 555-0123', hint: 'Whoever made the account. A 2-minute call; we never ask for it by email or on this page.' }) +
+    field('church.workspace_plan', 'Your Google Workspace plan', { options: [['', 'Not sure'], ['nonprofits', 'Google for Nonprofits'], ['starter', 'Business Starter'], ['standard', 'Business Standard or higher'], ['none', 'We don’t have Google Workspace yet']], hint: 'Not sure? We’ll check on the call.' }) +
+    '</div></section>';
 }
 
 // ── 3b. Receipts & pay ──

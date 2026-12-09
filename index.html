@@ -3,20 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EzerOS · The staff HUB for churches</title>
-<meta name="description" content="Ezer is Hebrew for helper. EzerOS puts time off, receipts, ministry budgets and board reports on one home page, built inside your church's Google Workspace.">
-<link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-
+<title>EzerOS · Helpers for church staff</title>
+<meta name="description" content="Ezer is Hebrew for helper. EzerOS builds simple apps for church staff, inside the Google Workspace your church already has. Our first app is Staff HUB.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 body{margin:0;font-family:"Open Sans",Arial,sans-serif;color:#1d2b36;background:#f7fafc}
 h1,h2,h3{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;letter-spacing:-.015em;margin:0;line-height:1.08}
 p{margin:0}
 a{color:#2a6db0}a:hover{color:#1d4f80}
-summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
-details[open] .plus{transform:rotate(45deg)}
+html{scroll-behavior:smooth}
+.btn{display:inline-flex;align-items:center;min-height:48px;box-sizing:border-box;padding:12px 22px;border-radius:12px;font-weight:700;text-decoration:none}
+.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+.card{background:#fff;border:1px solid #dce4eb;border-radius:24px;padding:32px;min-width:0}
+.tag{align-self:flex-start;font:700 12px 'Plus Jakarta Sans',sans-serif;letter-spacing:.08em;padding:5px 11px;border-radius:999px}
+.ico{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center}
 </style>
-<style>html{scroll-behavior:smooth}</style>
 </head>
 <body>
 <div style="width:100%;font-size:17px;line-height:1.6">
@@ -24,117 +26,90 @@ details[open] .plus{transform:rotate(45deg)}
 <div id="welcome" hidden style="background:#2f8a5b;color:#fff;text-align:center;padding:12px 20px;font:700 17px 'Plus Jakarta Sans',sans-serif"></div>
 <header style="background:#fff;border-bottom:1px solid #dce4eb">
 <div style="max-width:1180px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap">
-<a href="index.html" aria-label="EzerOS home"><img src="logo.svg" alt="EzerOS" width="104" height="53" style="display:block;height:53px;width:auto"></a>
+<a href="/" aria-label="EzerOS home"><img src="/logo.svg" alt="EzerOS" width="104" height="53" style="display:block;height:53px;width:auto"></a>
 <nav style="display:flex;gap:22px;flex-wrap:wrap;margin-left:auto;font-weight:600;font-size:15px">
-<a href="features.html" style="color:#1d2b36;text-decoration:none">Features</a>
-<a href="pricing.html" style="color:#1d2b36;text-decoration:none">Pricing</a>
-<a href="faq.html" style="color:#1d2b36;text-decoration:none">FAQ</a>
-<a href="sample-hub.html" style="color:#1d2b36;text-decoration:none">Try the sample</a>
+<a href="#apps" style="color:#1d2b36;text-decoration:none">Apps</a>
+<a href="#about" style="color:#1d2b36;text-decoration:none">About</a>
+<a href="#contact" style="color:#1d2b36;text-decoration:none">Contact</a>
 </nav>
-<a href="index.html#founding" style="background:#2a6db0;color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:11px 18px;border-radius:12px;min-height:44px;box-sizing:border-box">Apply for a free build</a>
+<a href="/staffhub/" class="btn" style="background:#2a6db0;color:#fff;font-size:15px;min-height:44px;padding:11px 18px">Staff HUB</a>
 </div>
 </header>
 
-
 <section style="background:#1d2b36;color:#fff">
-<div style="max-width:1180px;margin:0 auto;padding:88px 24px 80px;display:flex;flex-wrap:wrap;gap:48px;align-items:center">
-<div style="flex:1 1 520px;display:flex;flex-direction:column;gap:22px">
-<span id="spotsBadge" style="align-self:flex-start;background:#2a6db0;border-radius:20px;padding:5px 14px;font:700 14px 'Plus Jakarta Sans',sans-serif;letter-spacing:.6px">NOW TAKING 5 FOUNDER CHURCHES · APPLY BY DEC 31</span>
-<h1 style="font-size:clamp(40px,5.4vw,68px);font-weight:600">Your church office, on one screen</h1>
-<p style="margin:0;font-size:18px;color:#9cc7ee;max-width:560px"><b style="color:#fff">Ezer</b> (AY-zer) is the Hebrew word for <b style="color:#fff">“helper.”</b> It’s the word Genesis 2:18 uses for the helper God made, because it is not good to be alone. EzerOS is that helper for your church office.</p>
-<p style="font-size:20px;color:#c9d6e0;max-width:560px">EzerOS puts time off, receipts, ministry budgets and board reports on one home page, built inside the Google Workspace your church already has. No new app. No new login.</p>
-<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">
-<a href="sample-hub.html" style="background:#fff;color:#1d2b36;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px">Try the sample HUB</a>
-<a href="#founding" style="border:2px solid #9cc7ee;color:#9cc7ee;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:12px">Claim a free build</a>
+<div style="max-width:1180px;margin:0 auto;padding:96px 24px 100px;display:flex;flex-direction:column;gap:22px">
+<p style="font:700 14px 'Plus Jakarta Sans',sans-serif;letter-spacing:.14em;color:#9cc7ee">EZER (AY-ZER) · HEBREW FOR “HELPER”</p>
+<h1 style="font-size:clamp(40px,5.4vw,68px);font-weight:700;max-width:860px">Helpers for the people who run the church.</h1>
+<p style="font-size:20px;color:#c9d6e0;max-width:680px">EzerOS builds simple apps for church staff, inside the Google Workspace your church already has. Each one takes a piece of the admin load off your team.</p>
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:6px">
+<a href="#apps" class="btn" style="background:#fff;color:#1d2b36">See our apps</a>
+<a href="#contact" class="btn" style="border:2px solid #9cc7ee;color:#9cc7ee">Talk to us</a>
 </div>
-</div>
-<div style="flex:1 1 380px;background:#2c3e4c;border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:12px" aria-hidden="true">
-<div style="display:flex;justify-content:space-between;font-size:14px;color:#c9d6e0"><span>Good morning, Sarah</span><span style="background:#2a6db0;color:#fff;border-radius:20px;padding:2px 12px;font:700 13px 'Plus Jakarta Sans',sans-serif">STAFF</span></div>
-<div style="display:flex;gap:10px;flex-wrap:wrap">
-<div style="flex:1 1 120px;background:rgba(255,255,255,.1);border-radius:12px;padding:12px"><b style="display:block;font:700 30px 'Plus Jakarta Sans',sans-serif">11</b><span style="font-size:13px">PTO days left</span></div>
-<div style="flex:1 1 120px;background:rgba(255,255,255,.1);border-radius:12px;padding:12px"><b style="display:block;font:700 30px 'Plus Jakarta Sans',sans-serif">3</b><span style="font-size:13px">Sundays off left</span></div>
-<div style="flex:1 1 120px;background:#2a6db0;border-radius:12px;padding:12px"><b style="display:block;font:700 30px 'Plus Jakarta Sans',sans-serif">2</b><span style="font-size:13px">Receipts due Friday</span></div>
-</div>
-<div style="background:rgba(255,255,255,.08);border-radius:12px;padding:12px;font-size:14px"><b>Out today:</b> Mike, Jen</div>
-<div style="font-size:14px"><div style="display:flex;justify-content:space-between"><span>Youth budget</span><span>$3,140 left of $8,000</span></div><div style="height:7px;border-radius:4px;background:rgba(255,255,255,.15);margin-top:6px"><div style="width:61%;height:100%;border-radius:4px;background:#9cc7ee"></div></div></div>
-</div>
-</div>
-</section>
-<section id="why" style="max-width:1180px;margin:0 auto;padding:64px 24px">
-<h2 style="font-size:clamp(30px,3.6vw,44px);max-width:760px">Stop chasing it. The HUB does the reminding.</h2>
-<div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:28px">
-<div style="flex:1 1 300px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:26px"><div style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#2a6db0;letter-spacing:.6px">BEFORE: TEXTS AND EMAIL</div><h3 style="font-size:22px;margin-top:8px">Time off</h3><p style="color:#4a5d6c;margin-top:8px">Staff ask in the HUB, see what they have left, and it goes straight to their supervisor.</p></div><div style="flex:1 1 300px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:26px"><div style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#2a6db0;letter-spacing:.6px">BEFORE: MONTH-END SURPRISES</div><h3 style="font-size:22px;margin-top:8px">Receipts</h3><p style="color:#4a5d6c;margin-top:8px">Every card charge is matched to a receipt, and cardholders get reminded for you.</p></div><div style="flex:1 1 300px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:26px"><div style="font:700 13px 'Plus Jakarta Sans',sans-serif;color:#2a6db0;letter-spacing:.6px">BEFORE: A WEEKEND OF SPREADSHEETS</div><h3 style="font-size:22px;margin-top:8px">Budgets and board</h3><p style="color:#4a5d6c;margin-top:8px">Leaders see what’s left. The board sees it all, already up to date.</p></div>
-</div>
-</section>
-<section style="background:#eef3f7">
-<div style="max-width:1180px;margin:0 auto;padding:64px 24px">
-<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><h2 style="font-size:clamp(30px,3.6vw,44px)">What's inside</h2><a href="features.html" style="font-weight:700;text-decoration:none">See every feature →</a></div>
-<div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:28px">
-<div style="flex:1 1 300px;background:#fff;border-radius:16px;padding:22px"><h3 style="font-size:19px">Home page</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">Balances, who’s out and the calendar on one screen.</p></div><div style="flex:1 1 300px;background:#fff;border-radius:16px;padding:22px"><h3 style="font-size:19px">Time off and PTO</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">Ask, approve and track, with your rules built in.</p></div><div style="flex:1 1 300px;background:#fff;border-radius:16px;padding:22px"><h3 style="font-size:19px">Reimbursements</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">Purchases and mileage routed to the right approver.</p></div><div style="flex:1 1 300px;background:#fff;border-radius:16px;padding:22px"><h3 style="font-size:19px">Staff huddle</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">Agenda, care list and prayer, with a log of who was there.</p></div><div style="flex:1 1 300px;background:#fff;border-radius:16px;padding:22px"><h3 style="font-size:19px">Org chart</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">Who reports to whom, always up to date, on any screen.</p></div><div style="flex:1 1 300px;background:#fff;border-radius:16px;padding:22px"><h3 style="font-size:19px">Ask Ezer</h3><p style="color:#4a5d6c;font-size:15px;margin-top:6px">A helper on every page that answers from your HUB.</p></div>
-</div>
-</div>
-</section>
-<section style="max-width:1180px;margin:0 auto;padding:64px 24px 16px">
-<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><h2 style="font-size:clamp(30px,3.6vw,44px)">Simple pricing</h2><a href="pricing.html" style="font-weight:700;text-decoration:none">Full pricing and add-ons →</a></div>
-<div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:28px">
-<div style="flex:1 1 240px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:24px"><div style="font-weight:700;color:#4a5d6c">Small · up to 20 users</div><div style="font:800 44px 'Plus Jakarta Sans',sans-serif;color:#1d2b36;margin-top:6px">$75<span style="font-size:17px;color:#4a5d6c">/mo</span></div></div><div style="flex:1 1 240px;background:#fff;border:2px solid #2a6db0;border-radius:18px;padding:24px"><div style="font-weight:700;color:#4a5d6c">Growing · 21–49 users</div><div style="font:800 44px 'Plus Jakarta Sans',sans-serif;color:#1d2b36;margin-top:6px">$125<span style="font-size:17px;color:#4a5d6c">/mo</span></div></div><div style="flex:1 1 240px;background:#fff;border:1px solid #dce4eb;border-radius:18px;padding:24px"><div style="font-weight:700;color:#4a5d6c">Large · 50+ users</div><div style="font:800 44px 'Plus Jakarta Sans',sans-serif;color:#1d2b36;margin-top:6px">$225<span style="font-size:17px;color:#4a5d6c">/mo</span></div></div>
-</div>
-</section>
-<section id="founding" style="max-width:1180px;margin:0 auto;padding:48px 24px">
-<div style="background:#2a6db0;color:#fff;border-radius:26px;padding:48px 40px;display:flex;flex-wrap:wrap;gap:36px;align-items:center">
-<div style="flex:1 1 460px;display:flex;flex-direction:column;gap:14px">
-<span id="spotsLine" style="font:700 15px 'Plus Jakarta Sans',sans-serif;letter-spacing:.8px">FOUNDER CHURCH PROGRAM · 5 SPOTS · APPLY BY DEC 31, 2026</span>
-<p id="partners" hidden style="margin:0;font-size:16px;background:rgba(255,255,255,.14);border-radius:12px;padding:10px 14px"></p>
-<h2 style="font-size:clamp(32px,4vw,48px)">Free for life, for helping us build it</h2>
-<p style="font-size:18px">Five founder churches get EzerOS free for life: the full build with no setup fee (a $1,500–$3,000 value), every add-on, and no monthly bill, ever. It’s our thank-you for helping us build it. In return, you use it with your staff and tell us honestly what works and what doesn't.</p>
-</div>
-<div style="flex:1 1 340px;background:rgba(0,0,0,.18);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:10px;font-size:16px">
-<b style="font:700 18px 'Plus Jakarta Sans',sans-serif;letter-spacing:.5px">FOUNDER CHURCHES GET</b>
-<span>✓ No setup fee: build, branding and training included</span>
-<span>✓ Free for life: no monthly bill, ever</span>
-<span>✓ Every add-on included</span>
-<span>✓ A say in what we build next</span>
-<b style="font:700 18px 'Plus Jakarta Sans',sans-serif;letter-spacing:.5px;margin-top:8px">WE ASK FOR</b>
-<span>• Google Workspace on your church domain</span>
-<span>• A 30-minute check-in each month</span>
-<span>• A short testimonial, if you love it</span>
-<a href="mailto:hello@ezeros.com?subject=EzerOS%20Founder%20Church%20Program" style="background:#fff;color:#1d4f80;text-decoration:none;font-weight:700;text-align:center;padding:14px;border-radius:12px;margin-top:10px">Apply by Dec 31, 2026</a>
-</div>
-</div>
-</section>
-<section style="background:#1d2b36;color:#fff">
-<div style="max-width:1180px;margin:0 auto;padding:72px 24px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between">
-<div style="flex:1 1 480px"><h2 style="font-size:clamp(30px,3.6vw,44px)">See it before you decide</h2><p style="color:#c9d6e0;margin-top:10px;font-size:18px">Click through a working sample HUB as staff, a ministry leader or a board member.</p></div>
-<div style="display:flex;gap:12px;flex-wrap:wrap">
-<a href="sample-hub.html" style="background:#fff;color:#1d2b36;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px">Open the sample HUB</a>
-<a href="index.html#founding" style="background:#2a6db0;color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px">Apply for a free build</a>
-</div>
-</div>
-<div style="max-width:1180px;margin:0 auto;padding:20px 24px 28px;border-top:1px solid #2c3e4c;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;font-size:14px;color:#9fb0bd">
-<span>EzerOS · © 2026 Haveri Creative Solutions LLC · Goldsboro, NC</span>
-<span>hello@ezeros.com</span>
 </div>
 </section>
 
+<section id="apps" style="max-width:1180px;margin:0 auto;padding:80px 24px 40px;display:flex;flex-direction:column;gap:32px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<p style="font:700 14px 'Plus Jakarta Sans',sans-serif;letter-spacing:.14em;color:#2a6db0">OUR APPS</p>
+<h2 style="font-size:clamp(30px,3.6vw,44px)">One app for every part of the church office.</h2>
+</div>
+<div class="apps">
+<article class="card" style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:36px;align-items:center">
+<div style="flex:1 1 340px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;align-items:center;gap:12px">
+<span class="ico" style="background:#2a6db0;color:#fff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+<span class="tag" style="color:#1d6b3a;background:#e3f3e8">LIVE NOW</span>
+</div>
+<h3 style="font-size:34px">Staff HUB</h3>
+<p style="font-size:17px;color:#4a5d6c">Your church office on one screen: time off, receipts, budgets, the staff calendar, prayer, pastoral care and more. Staff, leaders and the board each see what they need.</p>
+<p style="font-weight:700">Founder churches get Staff HUB free for life. 5 spots, apply by Dec 31.</p>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<a href="/staffhub/" class="btn" style="background:#2a6db0;color:#fff">Explore Staff HUB</a>
+<a href="/sample-hub.html" class="btn" style="border:1px solid #c9d6e0;color:#1d2b36;font-weight:600">Try the sample HUB</a>
+</div>
+</div>
+<div style="flex:1 1 280px;display:flex;justify-content:center;background:#e8eef4;border-radius:18px;padding:28px 20px 0;overflow:hidden">
+<img src="/staffhub-home.jpg" alt="The Staff HUB home page for a sample church" width="300" height="467" style="display:block;width:100%;max-width:300px;height:auto;border:10px solid #0b0d0f;border-bottom:0;border-radius:36px 36px 0 0">
+</div>
+</article>
+<article class="card" style="border-style:dashed;border-color:#c9d6e0;display:flex;flex-direction:column;gap:14px">
+<span class="ico" style="background:#e8eef4;color:#4a5d6c"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><circle cx="9" cy="10" r="2.2"/><path d="M5.5 15c.6-1.6 1.9-2.5 3.5-2.5s2.9.9 3.5 2.5M14.5 9h4M14.5 12h3M8 21h8"/></svg></span>
+<span class="tag" style="color:#4a5d6c;background:#eef2f6">COMING SOON</span>
+<h3 style="font-size:26px">Assign Pro</h3>
+<p style="color:#4a5d6c">See who’s serving, right from Planning Center Online: each person’s name, photo and position on any screen. Built for the green room, so every mic assignment is clear before the service.</p>
+</article>
+<article class="card" style="border-style:dashed;border-color:#c9d6e0;display:flex;flex-direction:column;gap:14px">
+<span class="ico" style="background:#e8eef4;color:#4a5d6c"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+<span class="tag" style="color:#4a5d6c;background:#eef2f6">NEXT</span>
+<h3 style="font-size:26px">More helpers on the way</h3>
+<p style="color:#4a5d6c">Every EzerOS app starts as a real problem in a real church office.</p>
+</article>
+</div>
+</section>
+
+<section id="about" style="max-width:1180px;margin:0 auto;padding:56px 24px 80px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px">
+<div style="display:flex;flex-direction:column;gap:10px"><h3 style="font-size:20px">Built inside a real church</h3><p style="color:#4a5d6c">Every app starts as a fix for a real problem in our own church office, then gets shaped with our founder churches.</p></div>
+<div style="display:flex;flex-direction:column;gap:10px"><h3 style="font-size:20px">Your Google Workspace</h3><p style="color:#4a5d6c">No new logins. Your data stays in your church’s own Google account, and it stays yours if you ever leave.</p></div>
+<div style="display:flex;flex-direction:column;gap:10px"><h3 style="font-size:20px">We do the setup</h3><p style="color:#4a5d6c">No coding for your team. You tell us how your church works, and we build it.</p></div>
+</section>
+
+<footer id="contact" style="background:#1d2b36;color:#c9d6e0">
+<div style="max-width:1180px;margin:0 auto;padding:48px 24px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;font-size:15px">
+<div style="display:flex;flex-direction:column;gap:6px"><b style="color:#fff;font:800 18px 'Plus Jakarta Sans',sans-serif">EzerOS</b><span>© 2026 Haveri Creative Solutions LLC · Goldsboro, NC</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:center">
+<a href="mailto:hello@ezeros.com" style="color:#9cc7ee">hello@ezeros.com</a>
+<a href="https://www.instagram.com/ezeros.official/" style="color:#9cc7ee">@ezeros.official</a>
+<a href="/privacy.html" style="color:#9cc7ee">Privacy</a>
+</div>
+</div>
+</footer>
 </div>
 <script>
-// Founder spots and welcome banner come from founders.json (see docs/founder-welcome.md).
-fetch('founders.json', { cache: 'no-store' }).then(r => r.json()).then(f => {
-  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const p = (f.partners || []).filter(x => x && x.name), left = Math.max(0, (f.spots || 5) - p.length);
-  const word = ['no', 'one', 'two', 'three', 'four', 'five'][left] || left;
-  const sb=document.getElementById('spotsBadge'); if(sb) sb.textContent = left ? left + ' OF ' + f.spots + ' FOUNDER SPOTS LEFT · APPLY BY ' + String(f.deadline || 'Dec 31').toUpperCase() : 'FOUNDER SPOTS ARE FULL · JOIN THE WAITLIST';
-  const sl=document.getElementById('spotsLine'); if(sl) sl.textContent = 'FOUNDER CHURCH PROGRAM · ' + (left ? left + ' OF ' + f.spots + ' SPOTS LEFT' : 'FULL') + ' · APPLY BY ' + String(f.deadline || 'Dec 31').toUpperCase() + ', 2026';
-  if (!p.length) return;
-  const list = document.getElementById('partners'); if (!list) return;
-  list.innerHTML = '<b>Our founder churches:</b> ' + p.map(x => esc(x.name) + (x.city ? ' (' + esc(x.city) + ')' : '')).join(', ');
-  list.hidden = false;
+// "Welcome to our new partners at …" banner when a founder church finishes setup (founders.json).
+fetch('/founders.json', { cache: 'no-store' }).then(r => r.json()).then(f => {
+  const p = (f.partners || []).filter(x => x && x.name); if (!p.length) return;
   const last = p[p.length - 1], days = (Date.now() - new Date(last.joined || 0)) / 864e5;
-  if (days >= 0 && days <= 14) {
-    const w = document.getElementById('welcome');
-    w.textContent = 'Welcome to our new partners at ' + last.name + '!' + (left ? ' ' + word.charAt(0).toUpperCase() + word.slice(1) + ' founder spot' + (left === 1 ? '' : 's') + ' left.' : '');
-    w.hidden = false;
-  }
+  if (days >= 0 && days <= 14) { const w = document.getElementById('welcome'); w.textContent = 'Welcome to our new partners at ' + last.name + '!'; w.hidden = false; }
 }).catch(() => {});
 </script>
 </body>

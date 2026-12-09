@@ -167,6 +167,7 @@ function ezShim(c) {
     var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
     var h = fix((a.getAttribute('href') || '').replace(/&amp;/g, '&'));   // any spelling of the HUB address
     if (h.indexOf(c.hub) !== 0) return;
+    if (/[?&]viewas=1(&|#|$)/.test(h) && window.ezVA) { e.preventDefault(); window.ezVA.open(); return; }   // View as: open the picker here, no reload
     var q = h.slice(c.hub.length).replace(/^\?/, '').split('#')[0], page = (/(?:^|&)page=([^&#]+)/.exec(q) || [])[1] || 'home';
     if (c.params && c.params.as && !/(^|&)as=/.test(q)) q = (q ? q + '&' : '') + 'as=' + encodeURIComponent(c.params.as);   // stay in View as
     // Every HUB link stays in the app (it asks the HUB and only opens Google for pages that aren't in the app),
@@ -211,25 +212,77 @@ function fixLinks(html) { return String(html).replace(/(^|["'(=\s])undefined\?/g
 // This month's HUB color (same palette as THEME_PALETTE in Code.gs), for pages that don't set --acc.
 function monthColor() { return ['#3B82C4','#D9547A','#3E9E7E','#7A6FF0','#2BA58C','#2F95D6','#E5534B','#D9822B','#B5654A','#D96A2B','#8E5BA8','#E97B5F'][new Date().getMonth()]; }
 function viewAsBar(name) {
-  var back = CFG.app + (PAGE !== 'home' ? '?page=' + encodeURIComponent(PAGE) : '');
-  // Pinned to the bottom so it never sits under Ask Ezer and the photo in the top corner.
-  return '<style>body{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}.arrbar{bottom:calc(122px + env(safe-area-inset-bottom))!important}</style><div id="ezvab" style="position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483600;background:var(--acc,' + monthColor() + ');color:#fff;font:14px -apple-system,\'Open Sans\',sans-serif;padding:8px 8px 8px 14px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;max-width:640px;margin:0 auto">' +
-    '<span style="min-width:0"><b>Viewing as ' + esc(name || PARAMS.as) + '</b> · look only</span><span style="display:flex;gap:6px;flex:none"><a href="' + esc(CFG.app + '?viewas=1') + '" target="_top" style="color:#fff;font-weight:700;background:rgba(255,255,255,.18);border-radius:999px;padding:8px 12px;text-decoration:none;white-space:nowrap">Change view</a><a href="' + esc(back) + '" target="_top" style="color:#2f3133;font-weight:700;background:#fff;border-radius:999px;padding:8px 12px;text-decoration:none;white-space:nowrap">Back to my view</a></span></div>';
+  // Pinned to the bottom so it never sits under Ask Ezer and the photo in the top corner. Switch and Exit never reload.
+  return '<style>body{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}.arrbar{bottom:calc(122px + env(safe-area-inset-bottom))!important}</style><div id="ezvab" style="position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483600;background:var(--acc,' + monthColor() + ');color:#fff;font:14px -apple-system,\'Open Sans\',sans-serif;padding:8px 8px 8px 14px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:640px;margin:0 auto">' +
+    '<span style="min-width:0;line-height:1.25"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Viewing as ' + esc(name || PARAMS.as) + '</b><span style="font-size:12px;opacity:.9">Look only</span></span><span style="display:flex;gap:6px;flex:none">' +
+    '<button type="button" onclick="ezVA.open()" style="font:inherit;color:#fff;font-weight:700;background:rgba(255,255,255,.2);border:0;border-radius:999px;padding:9px 14px;cursor:pointer">Switch</button>' +
+    '<button type="button" onclick="ezVA.go(\'\')" style="font:inherit;color:#2f3133;font-weight:700;background:#fff;border:0;border-radius:999px;padding:9px 14px;cursor:pointer">Exit</button></span></div>';
 }
+// View as: the picker opens at once from the saved list (refreshed quietly), and choosing someone stays on the same page.
+function vaInitials(n) { return String(n || '').replace(/^(Pastor|Pr\.?|Rev\.?|Dr\.?)\s+/i, '').split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(); }
 function viewAsPicker() {
-  var d = document.createElement('div');
-  d.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:rgba(47,49,51,.55);display:flex;align-items:flex-end;justify-content:center;font-family:-apple-system,\'Open Sans\',sans-serif';
-  d.innerHTML = '<div style="background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:560px;padding:20px 18px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;color:#2f3133"><b style="font-size:20px">View the HUB as</b><p style="margin:0;font-size:13px;color:#6b6e71">See exactly what they see. Look only: nothing can be changed. Each look goes in the Change Log.</p><div id="vaL">Loading…</div><button type="button" id="vaX" style="font:inherit;font-weight:700;border:1px solid #d6d3cf;background:#fff;border-radius:14px;min-height:46px">Cancel</button></div>';
+  var old = document.getElementById('ezvap'); if (old) old.remove();
+  var bg = getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [255, 255, 255], dark = (+bg[0] * 299 + +bg[1] * 587 + +bg[2] * 114) / 1000 < 128;
+  var C = dark ? { sh: '#2a2c2f', ink: '#ecebe8', mute: '#a6a8aa', line: '#3d4044', row: '#34373b', inp: '#1f2123', av: '#44474b' }
+               : { sh: '#ffffff', ink: '#2f3133', mute: '#6b6e71', line: '#e6e3df', row: '#f4f2ef', inp: '#f7f6f4', av: '#d9d6d2' };
+  var d = document.createElement('div'); d.id = 'ezvap';
+  d.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,0);transition:background .2s;display:flex;align-items:flex-end;justify-content:center;font-family:-apple-system,\'Open Sans\',sans-serif';
+  d.innerHTML = '<div id="vaS" style="background:' + C.sh + ';color:' + C.ink + ';border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:82vh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .22s cubic-bezier(.2,.8,.2,1)">' +
+    '<div style="padding:16px 18px 8px"><div style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:19px">View The HUB As</b><button type="button" id="vaX" aria-label="Close" style="font:inherit;font-size:22px;line-height:1;border:0;background:none;color:' + C.mute + ';padding:6px;cursor:pointer">&times;</button></div>' +
+    '<input id="vaQ" type="search" placeholder="Search names" autocomplete="off" style="box-sizing:border-box;width:100%;margin-top:10px;font:inherit;font-size:16px;border:1px solid ' + C.line + ';background:' + C.inp + ';color:' + C.ink + ';border-radius:12px;padding:10px 12px"></div>' +
+    '<div id="vaL" style="overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px"></div>' +
+    '<p style="margin:0;padding:10px 18px calc(14px + env(safe-area-inset-bottom));font-size:12px;color:' + C.mute + '">Look only: nothing can be changed. Each look goes in the Change Log.</p></div>';
   document.body.appendChild(d);
-  d.querySelector('#vaX').onclick = function () { d.remove(); };
+  requestAnimationFrame(function () { d.style.background = 'rgba(0,0,0,.45)'; d.querySelector('#vaS').style.transform = 'none'; });
+  var close = function () { d.remove(); };
+  d.querySelector('#vaX').onclick = close; d.onclick = function (e) { if (e.target === d) close(); };
+  var me = store('_e') || '', key = '_val_' + me, data = null; try { data = JSON.parse(store(key) || 'null'); } catch (e) {}
+  var recent = []; try { recent = JSON.parse(store('_var_' + me) || '[]'); } catch (e) {}
+  var L = d.querySelector('#vaL'), Q = d.querySelector('#vaQ');
+  function row(x) { var cur = PARAMS.as && PARAMS.as === x.email;
+    return '<button type="button" data-ve="' + esc(x.email) + '" data-vn="' + esc(x.name) + '" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:inherit;background:' + (cur ? C.row : 'none') + ';border:0;border-radius:12px;padding:9px 8px;cursor:pointer;min-height:52px">' +
+      '<span style="width:36px;height:36px;border-radius:50%;background:' + C.av + ';display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none">' + esc(vaInitials(x.name)) + '</span>' +
+      '<span style="flex:1;min-width:0"><b style="display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.name) + '</b>' + (x.sub ? '<span style="font-size:12px;color:' + C.mute + '">' + esc(x.sub) + '</span>' : '') + '</span>' +
+      (cur ? '<span style="font-size:12px;color:' + C.mute + '">Viewing</span>' : '') + '</button>'; }
+  function group(t, list) { return list.length ? '<div style="font-size:11px;font-weight:700;letter-spacing:.07em;color:' + C.mute + ';margin:12px 8px 2px">' + t.toUpperCase() + '</div>' + list.map(row).join('') : ''; }
+  function draw() {
+    if (!data) { L.innerHTML = '<p style="color:' + C.mute + ';padding:8px">Loading…</p>'; return; }
+    var f = Q.value.trim().toLowerCase(), m = function (x) { return !f || (x.name + ' ' + (x.sub || '')).toLowerCase().indexOf(f) >= 0; };
+    var all = data.staff.concat(data.leader, data.board), known = {}; all.forEach(function (x) { known[x.email] = x; });
+    var rec = f ? [] : recent.map(function (e) { return known[e]; }).filter(Boolean);
+    var h = group('Recent', rec) + group('Staff', data.staff.filter(m)) + group('Ministry Leaders', data.leader.filter(m)) + group('Board', data.board.filter(m));
+    L.innerHTML = h || '<p style="color:' + C.mute + ';padding:8px">No one by that name.</p>';
+  }
+  Q.oninput = draw;
+  L.onclick = function (e) { var b = e.target.closest('[data-ve]'); if (!b) return; close(); ezVA.go(b.getAttribute('data-ve'), b.getAttribute('data-vn')); };
+  draw();
   call('run', { args: { fn: 'viewAsList', args: [] } }).then(function (p) {
-    var sel = function (lab, list) { return list.length ? '<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;margin-top:6px">' + lab +
-      '<select data-va style="font:inherit;font-weight:400;font-size:16px;border:1px solid #d6d3cf;border-radius:12px;padding:10px;background:#fff"><option value="">Pick…</option>' +
-      list.map(function (x) { return '<option value="' + esc(x.email) + '">' + esc(x.name + (x.sub ? ' · ' + x.sub : '')) + '</option>'; }).join('') + '</select></label>' : ''; };
-    d.querySelector('#vaL').innerHTML = sel('Staff', p.staff) + sel('Ministry leader', p.leader) + sel('Board / Director', p.board);
-    [].forEach.call(d.querySelectorAll('[data-va]'), function (s) { s.onchange = function () { if (s.value) location.href = CFG.app + '?as=' + encodeURIComponent(s.value); }; });
-  }).catch(function (e) { d.querySelector('#vaL').textContent = e.message; });
+    var s = JSON.stringify(p); if (s !== store(key)) { store(key, s); data = p; if (document.body.contains(d)) draw(); }
+  }).catch(function (e) { if (!data) L.innerHTML = '<p style="padding:8px">' + esc(e.message) + '</p>'; });
 }
+function parseParams() { var p = {}; location.search.replace(/^\?/, '').split('&').forEach(function (kv) { if (!kv) return; var i = kv.indexOf('=');
+  var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i)), v = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); if (k !== 'v') p[k] = v; }); return p; }
+function vaLoading(name) {
+  var t = document.createElement('div');
+  t.style.cssText = 'position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483647;background:#2f3133;color:#fff;font:600 14px -apple-system,\'Open Sans\',sans-serif;padding:12px 18px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:nowrap';
+  t.textContent = name ? 'Loading ' + name + '’s view…' : 'Back to your view…'; document.body.appendChild(t);
+}
+var ezVA = window.ezVA = {
+  open: viewAsPicker,
+  // Switch who you're looking as (email '' = back to your own view) without leaving the page you're on.
+  go: function (email, name) {
+    var p = {}; Object.keys(PARAMS).forEach(function (k) { if (k !== 'as' && k !== 'viewas') p[k] = PARAMS[k]; });
+    if (email) { p.as = email; if (name) store('_van_' + email, name);
+      var me = store('_e') || '', r = []; try { r = JSON.parse(store('_var_' + me) || '[]'); } catch (e) {}
+      r = [email].concat(r.filter(function (x) { return x !== email; })).slice(0, 3); store('_var_' + me, JSON.stringify(r)); }
+    var q = Object.keys(p).filter(function (k) { return !(k === 'page' && p[k] === 'home'); }).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(p[k]); }).join('&');
+    try { history.pushState(null, '', CFG.app + (q ? '?' + q : '')); } catch (e) { location.href = CFG.app + (q ? '?' + q : ''); return; }
+    PARAMS = p; PAGE = p.page || 'home'; VA_NAME = email ? (name || store('_van_' + email) || '') : '';
+    vaLoading(email ? (VA_NAME || '').split(' ')[0] : '');
+    show();
+  }
+};
+function vaPop() { PARAMS = parseParams(); PAGE = PARAMS.page || 'home'; VA_NAME = PARAMS.as ? (store('_van_' + PARAMS.as) || '') : ''; show(); }
 function render(html) {
   html = fixLinks(html);
   var c = Object.assign({}, CFG, { pages: JSON.parse(store('_pages') || '["home"]'), params: PARAMS });
@@ -240,10 +293,10 @@ function render(html) {
   html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (m) { return m + shim; }) : shim + html;
   if (PARAMS.as) html = /<body[^>]*>/i.test(html) ? html.replace(/<body[^>]*>/i, function (m) { return m + viewAsBar(VA_NAME); }) : viewAsBar(VA_NAME) + html;
   document.open(); document.write(html); document.close();
+  window.onpopstate = vaPop;
 }
 // Which HUB page this address shows: EzerOS.com/<church>-app.html?page=reimb&tab=trip (no page = home).
-var PARAMS = (function () { var p = {}; location.search.replace(/^\?/, '').split('&').forEach(function (kv) { if (!kv) return; var i = kv.indexOf('=');
-  var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i)), v = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); if (k !== 'v') p[k] = v; }); return p; })();
+var PARAMS = parseParams();
 var PAGE = PARAMS.page || 'home', VA_NAME = PARAMS.as ? (store('_van_' + PARAMS.as) || '') : '';
 function homeKey() { return '_pg_' + (store('_e') || '') + '_' + JSON.stringify(PARAMS); }
 function show() {

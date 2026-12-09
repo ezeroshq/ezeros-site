@@ -33,7 +33,7 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 <header><div class="hd">
 <a class="brand" href="/"><img src="logo.svg" alt="EzerOS" width="94" height="48" style="display:block;height:48px;width:auto"></a><a href="/staffhub/" style="color:#1d2b36;text-decoration:none;font:800 17px 'Plus Jakarta Sans',sans-serif;border-left:1px solid #dce4eb;padding-left:14px;margin-left:14px">Staff HUB</a>
 <span style="color:var(--mid);font-weight:600">Setup</span>
-<span class="saved" id="saved" aria-live="polite"></span>
+<span class="saved" id="saved" aria-live="polite"></span><button type="button" id="later" style="margin-left:12px;border:1px solid #cfd9e2;background:#fff;color:#1d2b36;border-radius:10px;min-height:40px;padding:0 14px;font:700 14px inherit;cursor:pointer">Save And Finish Later</button>
 </div></header>
 
 <style>
@@ -581,6 +581,27 @@ function wire() {
 }
 el('steps').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(+b.getAttribute('data-go')); });
 render();
+// Save and finish later: email a link that brings these answers back on any device (files aren't included).
+el('later').onclick = async () => {
+  const b = el('later'), to = (window.prompt('We’ll email you a link to finish later, on any device. Your email:', (S.later_email || (S.church && S.church.contact_email) || '')) || '').trim();
+  if (!to) return;
+  b.disabled = true; b.textContent = 'Saving…';
+  try {
+    const j = await post({ action: 'draft_save', state: S, email: to, code: S.draftCode || '' });
+    S.draftCode = j.code; S.later_email = to; save();
+    alert('Saved. We emailed a link to ' + to + '. Open it any time to finish. Files you picked will need to be picked again.');
+  } catch (e) { alert(e.message); }
+  b.disabled = false; b.textContent = 'Save And Finish Later';
+};
+(async () => {
+  const code = new URLSearchParams(location.search).get('resume'); if (!code) return;
+  try {
+    const j = await post({ action: 'draft_load', code: code });
+    if (j.state && j.state.church) { S = j.state; S.draftCode = code; if (!S.tools) S.tools = blankTools(); if (!S.money) S.money = {}; if (!S.key) S.key = {}; if (!S.src) S.src = blankSrc(); save(); render(); }
+    el('saved').textContent = 'Your saved answers are back. Pick any files again before you send.';
+  } catch (e) { alert(e.message); }
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+})();
 }
 </script>
 </body>

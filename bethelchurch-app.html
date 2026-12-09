@@ -200,6 +200,17 @@ function ezShim(c) {
 }
 
 var app = document.getElementById('app');
+// The app shell's look (styles, colors), kept so the loading screen can come back after a HUB page has replaced the document
+// (switching pages in place, View The HUB As, the back button).
+var BOOT_HEAD = Array.prototype.map.call(document.querySelectorAll('head meta, head style, head link'), function (e) { return e.outerHTML; }).join('') +
+  Array.prototype.map.call(document.querySelectorAll('body > style'), function (e) { return e.outerHTML; }).join('');
+var BOOT_ROOT = document.documentElement.getAttribute('style') || '';
+function appEl() {
+  var a = document.getElementById('app'); if (a && a.isConnected) return (app = a);
+  document.open(); document.write('<!DOCTYPE html><html style="' + esc(BOOT_ROOT) + '"><head>' + BOOT_HEAD + '</head><body><div id="app"></div></body></html>'); document.close();
+  window.onpopstate = vaPop;
+  return (app = document.getElementById('app'));
+}
 function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(CFG.key + k); if (v === null) localStorage.removeItem(CFG.key + k); else localStorage.setItem(CFG.key + k, v); } catch (e) { return null; } }
 // Phones on cell data sometimes drop a request ("Load failed"). Try up to 3 times before showing an error.
@@ -224,7 +235,7 @@ function signIn(msg) {
   var u = 'https://accounts.google.com/o/oauth2/v2/auth?' + ['client_id=' + encodeURIComponent(CFG.clientId),
     'redirect_uri=' + encodeURIComponent(CFG.app), 'response_type=id_token', 'scope=' + encodeURIComponent('openid email profile'),
     'nonce=' + nonce, 'hd=' + encodeURIComponent(CFG.domain), 'prompt=select_account'].join('&');
-  app.innerHTML = '<div class="card"><h1>' + esc(CFG.church) + ' Staff HUB</h1>' + (msg ? '<p class="err">' + esc(msg) + '</p>' : '') +
+  appEl().innerHTML = '<div class="card"><h1>' + esc(CFG.church) + ' Staff HUB</h1>' + (msg ? '<p class="err">' + esc(msg) + '</p>' : '') +
     '<p>Sign in with your ' + esc(CFG.domain) + ' Google account. You stay signed in for 30 days.</p>' +
     '<a class="btn" href="' + u + '"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.2 5.6c4.2-3.9 7.1-9.6 7.1-17z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2 1.4-4.7 2.3-8.7 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Sign in with Google</a></div>';
 }
@@ -324,9 +335,9 @@ function loader(page) {
   var i = Math.floor(Math.random() * TIPS.length);
   h += '<div class="ldtip" id="ldtip" role="button" tabindex="0"><small>DID YOU KNOW?</small><p id="ldtt">' + esc(TIPS[i]) + '</p><div class="n"><span id="ldtc">' + (i + 1) + ' of ' + TIPS.length + '</span><span>Tap for another →</span></div></div>' +
     '<div class="ldpg"><i></i></div><div class="ldslow" id="ldslow">Still working… <button onclick="location.reload()">Try again</button></div></div>';
-  app.innerHTML = h;
+  appEl().innerHTML = h;
   var next = function () { var t = document.getElementById('ldtt'); if (!t) return false; i = (i + 1) % TIPS.length; t.textContent = TIPS[i]; document.getElementById('ldtc').textContent = (i + 1) + ' of ' + TIPS.length; return true; };
-  document.getElementById('ldtip').onclick = next;
+  var tipEl = document.getElementById('ldtip'); if (tipEl) tipEl.onclick = next;
   var tick = setInterval(function () { if (!next()) clearInterval(tick); }, 6000);
   setTimeout(function () { var s = document.getElementById('ldslow'); if (s) s.style.display = 'block'; }, 8000);
 }
@@ -367,7 +378,7 @@ function show() {
     if (!saved || (SELF.indexOf(PAGE) < 0 && keep !== saved) || sig(keep) !== sig(saved)) render(html);
     if (PAGE === 'home' && !PARAMS.as) setTimeout(pushSetup, 2500);
     if (PARAMS.viewas && !PARAMS.as) setTimeout(viewAsPicker, 300);
-  }).catch(function (e) { if (/not in the app/.test(e.message)) { toGoogle(); return; } if (e.message !== 'signin' && !saved) app.innerHTML = '<div class="card"><p class="err">' + esc(e.message) + '</p><p><button onclick="location.reload()" style="border:0;background:#E97B5F;color:#fff;font-weight:700;border-radius:12px;padding:12px 22px;font-size:16px">Try again</button></p></div>'; });
+  }).catch(function (e) { if (/not in the app/.test(e.message)) { toGoogle(); return; } if (e.message !== 'signin' && !saved) appEl().innerHTML = '<div class="card"><p class="err">' + esc(e.message) + '</p><p><button onclick="location.reload()" style="border:0;background:#E97B5F;color:#fff;font-weight:700;border-radius:12px;padding:12px 22px;font-size:16px">Try again</button></p></div>'; });
 }
 // ── Notifications and the number on the icon (ezeros-sw.js + Push.gs) ──
 // iPhone allows them only for the app saved to the home screen, and asks once, after a tap.

@@ -118,9 +118,10 @@
         try { if (f.contentWindow && !f.contentWindow.__ezHooked) { f.contentWindow.__ezHooked = 1; f.contentWindow.addEventListener('error', function (e) { errs.push(String(e.message)); }); } } catch (e) {}
         var txt = ''; try { txt = textOf(f.contentWindow); } catch (e) {}
         // The "Viewing as … Look only · Switch · Exit" bar is there before the page draws: it doesn't count as content.
-        quiet = (txt === last && body(txt).length > 40) ? quiet + 1 : 0; last = txt;
+        quiet = (txt === last && body(txt).length > 0) ? quiet + 1 : 0; last = txt;
         var el = Date.now() - t0;
-        if ((el > 5000 && quiet >= 3 && !stuckShown(f.contentWindow)) || el > 30000) { clearInterval(iv); resolve({ frame: f, text: txt, ms: el, errors: errs }); }
+        // A short page ("This page is for the Board of Directors.") settles after 8 quiet seconds instead of timing out (Dec 10).
+        if ((el > 5000 && quiet >= (body(txt).length > 40 ? 3 : 8) && !stuckShown(f.contentWindow)) || el > 30000) { clearInterval(iv); resolve({ frame: f, text: txt, ms: el, errors: errs }); }
       }, 1000);
     });
   }

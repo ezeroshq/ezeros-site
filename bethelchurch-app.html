@@ -88,6 +88,16 @@ function ezShim(c) {
   })();
   // Any spelling of the door or HUB address (Google gives a few) becomes the one HUB address the app knows.
   function fix(t) { return String(t).replace(/(^|["'(=\s])undefined\?/g, function (m, a) { return a + c.hub + '?'; }).split(c.door).join(c.hub).replace(new RegExp('https://script\\.google\\.com/[^"\'\\s]*(?:' + c.doorId + '|' + c.hubId + ')/exec', 'g'), c.hub); }
+  // Every HUB link on the page points at the app itself (EzerOS.com), not the Google address, except 'decide' and
+  // 'packet', which live on Google. Then a tap that the click catcher below misses (iPhone link previews, long press,
+  // a new tab) still opens the app: the Google address opened Google Drive's "Sorry, unable to open the file" on iPhone (Dec 10).
+  function appHref(h) {
+    var x = fix(String(h || '').replace(/&amp;/g, '&')); if (x.indexOf(c.hub) !== 0) return null;
+    var q = x.slice(c.hub.length).replace(/^\?/, ''), page = (/(?:^|&)page=([^&#]+)/.exec(q.split('#')[0]) || [])[1] || 'home';
+    if (['decide', 'packet'].indexOf(page) >= 0) return null;
+    return c.app + (q && q !== 'page=home' ? '?' + q : '');
+  }
+  function relink(root) { try { [].forEach.call((root || document).querySelectorAll('a[href]'), function (a) { var u = appHref(a.getAttribute('href')); if (u) a.setAttribute('href', u); }); } catch (e) {} }
   function post(body) {
     body.session = localStorage.getItem(c.key + '_s') || '';
     if (c.params && c.params.as) body.as = c.params.as;   // View as (admins): look only
@@ -155,9 +165,10 @@ function ezShim(c) {
     f.removeAttribute('src'); f.removeAttribute('data-ezgo'); f.removeAttribute('data-ezready'); f.setAttribute('data-ezsrc', u); loadFrame(f);
   }
   try { new MutationObserver(function (ms) { ms.forEach(function (m) {
-    if (m.type === 'attributes') { if (m.target.tagName === 'IFRAME') grab(m.target); return; }
-    [].forEach.call(m.addedNodes, function (n) { if (n.nodeType !== 1) return; if (n.tagName === 'IFRAME') grab(n); else if (n.querySelectorAll) [].forEach.call(n.querySelectorAll('iframe[src]'), grab); });
-  }); }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] }); } catch (e) {}
+    if (m.type === 'attributes') { if (m.target.tagName === 'IFRAME') grab(m.target); else if (m.target.tagName === 'A') relink(m.target.parentNode || document); return; }
+    [].forEach.call(m.addedNodes, function (n) { if (n.nodeType !== 1) return; if (n.tagName === 'IFRAME') grab(n); else if (n.querySelectorAll) [].forEach.call(n.querySelectorAll('iframe[src]'), grab);
+      if (n.tagName === 'A') { var u = appHref(n.getAttribute('href')); if (u) n.setAttribute('href', u); } else if (n.querySelectorAll) relink(n); });
+  }); }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'href'] }); } catch (e) {}
   // Watchdog: if iPhone ever puts a card back on the Google address (coming back to the app, memory clean-up),
   // a card frame turns cross-origin. Load it again through the door.
   function heal() { [].forEach.call(document.querySelectorAll('iframe[src^="https://script.google.com/"], iframe[src^="undefined?"]'), grab);
@@ -183,12 +194,13 @@ function ezShim(c) {
   document.addEventListener('load', function (e) { var t = e.target;
     if (t && t.tagName === 'IFRAME' && /^https:\/\/script\.google\.com\//.test(t.getAttribute('src') || '')) { grab(t); return; }
     if (t && t.tagName === 'IFRAME' && t.hasAttribute('data-ezsrc') && !t.hasAttribute('data-ezready')) e.stopImmediatePropagation(); }, true);
-  document.addEventListener('DOMContentLoaded', function () { frames(document); heal(); });
+  document.addEventListener('DOMContentLoaded', function () { frames(document); heal(); relink(document); });
   window.google = { script: { run: runner({}), host: { close: function () {}, setHeight: function () {}, setWidth: function () {} },
     url: { getLocation: function (cb) { var p = c.params || {}, ps = {}; Object.keys(p).forEach(function (k) { ps[k] = [p[k]]; }); cb({ parameter: p, parameters: ps, hash: '' }); } } } };
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
-    var h = fix((a.getAttribute('href') || '').replace(/&amp;/g, '&'));   // any spelling of the HUB address
+    var raw = (a.getAttribute('href') || '').replace(/&amp;/g, '&'), h = fix(raw);   // any spelling of the HUB address
+    if (raw.indexOf(c.app) === 0 && (raw.length === c.app.length || /^[?#]/.test(raw.slice(c.app.length)))) h = c.hub + raw.slice(c.app.length);   // links relink() pointed at the app
     if (h.indexOf(c.hub) !== 0) return;
     if (/[?&]viewas=1(&|#|$)/.test(h) && window.ezVA) { e.preventDefault(); window.ezVA.open(); return; }   // View as: open the picker here, no reload
     var q = h.slice(c.hub.length).replace(/^\?/, '').split('#')[0], page = (/(?:^|&)page=([^&#]+)/.exec(q) || [])[1] || 'home';
@@ -222,7 +234,7 @@ function doorFetch(body, n) {
   });
 }
 function call(action, extra) {
-  var body = Object.assign({ action: action, session: store('_s') || '' }, PARAMS.as ? { as: PARAMS.as } : {}, extra || {});
+  var body = Object.assign({ action: action, session: store('_s') || '', app: CFG.app }, PARAMS.as ? { as: PARAMS.as } : {}, extra || {});   // app: so HUB emails can link here
   return doorFetch(JSON.stringify(body)).then(function (j) {
     if (!j.ok && j.auth) { store('_s', null); signIn(); throw new Error('signin'); }
     if (!j.ok) throw new Error(j.error || 'Something went wrong.');
@@ -368,6 +380,8 @@ function show() {
   if (saved) render(saved); else loader(PAGE);
   call('page', { args: { page: PAGE, params: PARAMS } }).then(function (d) {
     if (d.pages) store('_pages', JSON.stringify(d.pages));
+    if (d.tester === false && !PARAMS.as) { store('_t', '0'); toGoogle(); return; }   // not using the app yet: the Google HUB
+    if (d.tester) store('_t', '1');
     if (PARAMS.as && d.me) { VA_NAME = d.me.name; store('_van_' + PARAMS.as, VA_NAME); }
     var html = fixLinks(d.html);
     // the kept copy always asks for today's data when it opens (pages refresh themselves when they were a saved copy)
@@ -445,7 +459,8 @@ function start() {
     return;
   }
   if (!store('_s')) { signIn(); return; }
-  if (store('_t') === '0') { location.replace(CFG.hub); return; }   // not in the test group yet: the normal HUB
+  // (Dec 10) A phone that signed in before the church moved everyone to the app kept '_t' = '0' and was sent to the Google
+  // HUB for up to 30 days. Each page answer now says whether this person uses the app; only that sends them to Google.
   if (!store('_e')) { var p = (store('_s') || '').split('.')[0]; try { store('_e', atob(p.replace(/-/g, '+').replace(/_/g, '/')).split('|')[0]); } catch (e) {} }
   show();
 }

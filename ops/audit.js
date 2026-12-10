@@ -10,7 +10,7 @@
   var PAGES = ['home', 'pto', 'receipts', 'leadercard', 'timeoff', 'dayoff', 'reimb', 'budget', 'cashflow', 'board', 'staff',
     'settings', 'employment', 'prayer', 'care', 'huddle', 'org', 'myhours', 'hours', 'policies', 'handbook', 'hbsign', 'hbtrack',
     'help', 'fix', 'thermo', 'tsched', 'bcard', 'mybday', 'strikes', 'amexpolicy', 'alcohol', 'alcoholref', 'ask', 'links', 'cal', 'look',
-    'projects', 'request', 'week', 'feedback', 'outwhy', 'chat', 'passwords'];   // keep in step with API_PAGES in Api.gs
+    'projects', 'request', 'week', 'feedback', 'outwhy', 'chat', 'passwords', 'usage'];   // keep in step with API_PAGES in Api.gs
   var WIDTH = { phone: 390, computer: 1280 };
   var BAD = [
     [/Not available in the app/i, 'not available in the app'],

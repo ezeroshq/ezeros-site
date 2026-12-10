@@ -50,7 +50,10 @@ export default {
   "huddle": true,
   "calendar_feed": false,
   "org_chart": true,
-  "feedback": false
+  "feedback": false,
+  "subs": true,
+  "certs": true,
+  "duty": true
  },
  "people": {
   "rachel.carter@wcs.demo": {
@@ -205,6 +208,21 @@ export default {
    "tony.garcia@wcs.demo",
    "hannah.reed@wcs.demo",
    "nick.foster@wcs.demo"
+  ],
+  "sub_coordinators": [
+   "susan.wright@wcs.demo",
+   "laura.hill@wcs.demo",
+   "mark.owens@wcs.demo",
+   "rachel.carter@wcs.demo"
+  ],
+  "cert_admins": [
+   "kim.taylor@wcs.demo",
+   "susan.wright@wcs.demo"
+  ],
+  "duty_admins": [
+   "laura.hill@wcs.demo",
+   "mark.owens@wcs.demo",
+   "susan.wright@wcs.demo"
   ]
  },
  "request_links": {
@@ -874,5 +892,28 @@ export default {
   "/wcs/hero-3.svg",
   "/wcs/hero-4.svg",
   "/wcs/hero-5.svg"
+ ],
+ "pto_request_types": [
+  {
+   "key": "pto",
+   "name": "Personal/Sick Days",
+   "kind": "yearly",
+   "counts": "weekdays",
+   "col": 6
+  },
+  {
+   "key": "professional",
+   "name": "Professional Development",
+   "kind": "per_event",
+   "counts": "weekdays",
+   "days": 0
+  },
+  {
+   "key": "bereavement",
+   "name": "Bereavement",
+   "kind": "per_event",
+   "counts": "weekdays",
+   "days": 0
+  }
  ]
 };

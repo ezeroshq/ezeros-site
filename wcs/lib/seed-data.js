@@ -17,12 +17,18 @@ export function seedSample(church, now) {
   church.cache.set('hublogo_wcs-logo', { v: JSON.stringify(WCS_LOGO), t: Date.now() + 365 * 864e5 });
 
   // Time off: approved and waiting requests
-  const reqs = [['emily.brooks', 'Personal', 3, 3], ['david.chen', 'Professional Development', 8, 9], ['amy.walker', 'Sick', 1, 1], ['tony.garcia', 'Field Trip or School Event', 6, 6],
-    ['sarah.kim', 'Personal', 11, 11], ['grace.lin', 'Professional Development', 15, 16], ['paul.james', 'Personal', 20, 20], ['beth.nolan', 'Sick', 2, 2]];
-  reqs.forEach(([who, why, a, b]) => as(who, hub => { try { hub.leaveRequest({ type: 'pto', start: wd(now, a), end: wd(now, b) < wd(now, a) ? wd(now, a) : wd(now, b), note: why }); } catch (e) { log.push('leave ' + who + ': ' + e.message); } }));
+  // [who, reason, from, to, sub: [preferred, plans] or null when no sub is needed]
+  const reqs = [['emily.brooks', 'Personal', 3, 3, ['Mrs. Lowe', 'Sub plans are in the red folder on my desk. Reading groups at 9, math at 10:15, lunch duty at 11:30 (swapped with Mr. Lee).']],
+    ['david.chen', 'Professional Development', 8, 9, ['', 'Labs are set up in room 214. Period 3 has a quiz (answer key in the top drawer).']], ['amy.walker', 'Sick', 0, 0, ['', 'Morning work is on the board. Specials at 1:00.']],
+    ['tony.garcia', 'Field Trip or School Event', 6, 6, null], ['sarah.kim', 'Personal', 11, 11, ['Mr. Hall', 'Lesson plans are in Google Classroom under “Sub Day.”']],
+    ['grace.lin', 'Professional Development', 15, 16, null], ['paul.james', 'Personal', 20, 20, null], ['beth.nolan', 'Sick', 2, 2, ['', 'Choir: run the Christmas program songs. Art: free draw.']]];
+  reqs.forEach(([who, why, a, b, sub]) => as(who, hub => { try { hub.leaveRequest({ type: 'pto', start: wd(now, a), end: wd(now, b) < wd(now, a) ? wd(now, a) : wd(now, b), note: why,
+    sub: sub ? { need: true, preferred: sub[0], plans: sub[1] } : { need: false } }); } catch (e) { log.push('leave ' + who + ': ' + e.message); } }));
   const approve = who => as(who, hub => { hub.leaveRequests_().filter(r => r.status === 'Pending' && r.email !== E(who)).forEach(r => { try { hub.leaveDecide(r.id, true, ''); } catch (e) {} }); });
   approve('laura.hill'); approve('mark.owens'); approve('rachel.carter');
   // Each person's reason for their time off (what outWhySet saves when the HUB asks them), so the calendar shows it like a real HUB
+  // The front office has confirmed two subs already; the rest still need one (they show on the office's My Board)
+  as('susan.wright', hub => { try { const d = hub.subsData(); [['Emily', 'Carol Lowe'], ['Amy', 'Dan Pierce · 919-555-0142']].forEach(([n, sub]) => { const r = d.rows.find(x => x.name.indexOf(n) === 0 && x.need); if (r) hub.subsAssign(r.id, sub); }); } catch (e) { log.push('subs: ' + e.message); } });
   const first = k => k.split('.')[0].replace(/^./, c => c.toUpperCase());
   reqs.forEach(([who, why]) => (church.calendar || []).forEach(e => { if (e.title === first(who) + ' - Vacation/Sick') e.title = first(who) + ' - ' + why; }));
   // School closed days: Christmas Break in December, a teacher workday otherwise
@@ -69,6 +75,23 @@ export function seedSample(church, now) {
     { id: 'soar', role: 'SOAR Support Center', name: 'Grace Lin', to: 'cao' }, { id: 'ath', role: 'Athletic Director', name: 'Tony Garcia', to: 'msp' },
     { id: 'fa', role: 'Fine Arts Director', name: 'Beth Nolan', to: 'msp' }, { id: 'gc', role: 'College & Career Counselor', name: 'Paul James', to: 'msp' },
     { id: 'off', role: 'Front Office Manager', name: 'Susan Wright', to: 'bus' }, { id: 'fac', role: 'Facilities Manager', name: 'Nick Foster', to: 'bus' }]); } catch (e) { log.push('org: ' + e.message); } });
+
+  // Certifications: a mix of expired, due soon and current, so the admin view and the reminders show
+  as('rachel.carter', hub => { const C = (who, type, days, detail) => { try { hub.certSave({ email: E(who), type: type, expires: ymd(now, days), detail: detail || '' }); } catch (e) { log.push('cert ' + who + ': ' + e.message); } };
+    C('tony.garcia', 'cpr', -8, 'Athletics'); C('emily.brooks', 'cpr', 21); C('hannah.reed', 'training', 38, '14 of 20 hours · Preschool'); C('david.chen', 'license', 45, 'NC Class A');
+    C('sarah.kim', 'background', 57); C('amy.walker', 'cpr', 210); C('laura.hill', 'license', 640, 'NC Class A'); C('mark.owens', 'license', 400); C('jenna.cole', 'background', 300);
+    C('beth.nolan', 'cpr', 150); C('grace.lin', 'license', 820); C('paul.james', 'background', 500); C('emily.brooks', 'license', 900, 'NC Class A'); C('rachel.carter', 'cpr', 320);
+    C('jenna.cole', 'training', 160, '18 of 20 hours · Extended Care'); C('nick.foster', 'background', 420); });
+
+  // Duty schedule: who has each duty every week, plus one swap waiting for approval and one already approved
+  as('rachel.carter', hub => { try {
+    const G = { carAM: ['emily.brooks', 'amy.walker', 'nick.foster', 'emily.brooks', 'sarah.kim'], lunch: ['david.chen', 'sarah.kim', 'amy.walker', 'emily.brooks', 'paul.james'],
+      recess: ['amy.walker', 'emily.brooks', 'ruth.adams', 'jenna.cole', 'amy.walker'], carPM: ['paul.james', 'david.chen', 'emily.brooks', 'sarah.kim', 'nick.foster'], after: ['jenna.cole', 'jenna.cole', 'jenna.cole', 'jenna.cole', 'ruth.adams'] };
+    Object.keys(G).forEach(k => G[k].forEach((who, i) => hub.dutySet(k, i + 1, E(who)))); } catch (e) { log.push('duty: ' + e.message); } });
+  const nextDay = dn => { const x = new Date(now); x.setDate(x.getDate() + 1); while (x.getDay() !== dn) x.setDate(x.getDate() + 1); return ymd(x, 0); };
+  as('david.chen', hub => { try { hub.dutySwapAsk(nextDay(1), 'lunch', E('paul.james'), 'Science fair judging that day'); } catch (e) { log.push('swap: ' + e.message); } });
+  as('sarah.kim', hub => { try { hub.dutySwapAsk(nextDay(5), 'carAM', E('nick.foster'), ''); } catch (e) { log.push('swap2: ' + e.message); } });
+  as('rachel.carter', hub => { try { const p = hub.dutyData(nextDay(5)).pending.find(x => /Sarah/.test(x.from)); if (p) hub.dutySwapDecide(p.id, true); } catch (e) { log.push('swap3: ' + e.message); } });
 
   // Staff prayer
   as('laura.hill', hub => { try { hub.prayerPost('Pray for our elementary students and families as Christmas break gets close.'); } catch (e) { log.push('prayer: ' + e.message); } });

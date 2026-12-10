@@ -128,6 +128,25 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stro
   <section class="card" id="lower"></section>
 
 <style>
+#proj{grid-column:1/-1}
+.pjt{display:flex;align-items:flex-start;transition:height .25s;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;margin:0 -4px;padding:2px 4px}.pjt::-webkit-scrollbar{display:none}
+.pjs{flex:0 0 100%;scroll-snap-align:start;border:1px solid var(--line);border-radius:16px;padding:14px}
+.pjs h3{font-size:17px;margin-bottom:2px}.pjs .lb{color:var(--mute);font-size:12.5px;margin-bottom:10px}
+.pj{display:block;width:100%;text-align:left;background:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.pj b{display:flex;justify-content:space-between;gap:8px;font-size:14.5px}.pj small{display:block;color:var(--mute);font-size:12.5px;margin-top:3px}
+.pbar{height:5px;border-radius:4px;background:var(--line);margin-top:8px}.pbar i{display:block;height:100%;border-radius:4px;background:var(--acc)}
+.st{font:600 11.5px Lexend,sans-serif;border-radius:12px;padding:2px 9px;white-space:nowrap;background:light-dark(#eef0ff,#262842);color:light-dark(#4b44b8,#b3adff)}
+.st.Stuck{background:light-dark(#fdeaea,#3a1f1f);color:var(--red)}.st.Done{background:light-dark(#e9f6ee,#1d3326);color:light-dark(#1e7b45,#7fd6a2)}.st.Next{background:light-dark(#f1f1ef,#2a2c2f);color:var(--mute)}
+.pjd{display:flex;gap:6px;justify-content:center;margin-top:12px}.pjd button{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:var(--line)}.pjd button.on{background:var(--acc);width:22px;border-radius:5px}
+.stp{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.stp input{width:20px;height:20px;accent-color:var(--acc)}.stp small{display:block;color:var(--mute);font-size:12px}
+.chl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}.chl button{flex:none;border:1px solid var(--line);background:none;color:var(--ink);border-radius:18px;padding:7px 12px;font-weight:600;font-size:13px}.chl button.on{background:var(--acc);border-color:var(--acc);color:#fff}.chl i{font-style:normal;background:#d93f2b;color:#fff;border-radius:9px;padding:0 6px;margin-left:5px;font-size:11px}
+.msgs{max-height:46vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px 8px}
+.msg{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px}.msg .av{width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:600 13px Lexend,sans-serif}
+.msg b{font-size:13.5px}.msg b span{color:var(--mute);font-weight:400;font-size:12px;margin-left:6px}.msg p{margin:2px 0 0;font-size:14.5px}.msg .rx{display:inline-block;margin-top:4px;border:1px solid var(--line);border-radius:12px;padding:0 7px;font-size:12.5px}
+</style>
+  <section class="card" id="proj"></section>
+
+<style>
 .mtg{margin-top:auto;display:grid;gap:10px}.mtg .nx{font-size:13.5px;opacity:.9}.mtg .nx b{display:block;font-size:14px;opacity:1}
 .stat.ghost{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.35);color:#fff;text-align:left}
 .bb .yr{display:flex;gap:6px}.bb .yr button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);font-weight:700}.bb .yr button.on{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -279,7 +298,7 @@ function actsHtml(){var open=ACTS.filter(function(a){return !a[3];}).length;retu
  '<button class="stat ghost" data-act="assign" style="width:100%;margin-top:8px"><b>+</b>Assign an action item</button></div>';}
 document.addEventListener('change',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-actk');if(k==null)return;ACTS[+k][3]=e.target.checked?1:0;drawMe();});
 function drawSide(){
- $('chips').innerHTML='<button class="chip th" data-act="temp">'+icon('th')+'Room Temps <span style="font-weight:400">'+S.temp+'°</span></button>'+(S.role==='staff'?'<button class="chip" data-act="packet">'+icon('doc')+'My Packet</button>':'')+(S.role==='admin'?'<button class="chip" data-act="settings">'+icon('doc')+'Settings</button><button class="chip" data-act="stafflist">'+icon('mail')+'Staff</button><button class="chip" data-act="arrange">'+icon('cal')+'Arrange</button><button class="chip" data-act="viewas">'+icon('mail')+'View as</button><button class="chip" data-act="changelog">'+icon('doc')+'Change log</button>':'');
+ $('chips').innerHTML=(S.role!=='board'?'<button class="chip" data-act="chat">'+icon('mail')+'Chat'+(chatUnread()?' <span style="background:#d93f2b;color:#fff;border-radius:9px;padding:0 7px;font-size:12px">'+chatUnread()+'</span>':'')+'</button>':'')+'<button class="chip th" data-act="temp">'+icon('th')+'Room Temps <span style="font-weight:400">'+S.temp+'°</span></button>'+(S.role==='staff'?'<button class="chip" data-act="packet">'+icon('doc')+'My Packet</button>':'')+(S.role==='admin'?'<button class="chip" data-act="settings">'+icon('doc')+'Settings</button><button class="chip" data-act="stafflist">'+icon('mail')+'Staff</button><button class="chip" data-act="arrange">'+icon('cal')+'Arrange</button><button class="chip" data-act="viewas">'+icon('mail')+'View as</button><button class="chip" data-act="changelog">'+icon('doc')+'Change log</button>':'');
  const out=[...new Set(S.events.filter(e=>e.d===key(now)&&!e.c).map(e=>e.t.split(' ')[0]))];
  const T={staff:[['emp','doc','My Employment','Time off, payday & more'],['comms','mega','Comms Request','Graphics, video, promo'],['fac','wr','Facilities Request','Repairs, setup, cleaning'],['pol','doc','Policies & Handbook','Staff guidelines'],['reimb','rc','Reimbursements','Purchases & receipts'],['trip','car','Log a Trip','Mileage at the IRS rate']],
   leader:[['ask','mail','Questions?','Email the office'],['comms','mega','Comms Request','Graphics, video, promo'],['fac','wr','Facilities Request','Repairs, setup, cleaning'],['reimb','rc','Reimbursements','Purchases & receipts']],
@@ -315,7 +334,63 @@ function drawMeBtn(){const w=WAIT[S.role],n={admin:'Gage Haveri',staff:'Gage Hav
  $('meb').firstChild.innerHTML=(S.role==='staff'||S.role==='admin')?'<img src="gage.jpg" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block">':esc(ini);$('mect').textContent=w.length||'';$('meb').setAttribute('aria-label','Signed in as '+n+(w.length?'. '+w.length+' waiting on you':''));
  $('mepn').innerHTML='<div class="who">Signed in as<b>'+esc(n)+'</b>'+esc(n.split(' ')[0].toLowerCase())+'@cedarhill.example</div><div class="h">Waiting on you</div>'+(w.length?w.map(x=>'<div class="it2">'+esc(x[0])+'<small>'+esc(x[1])+'</small></div>').join(''):'<div class="none">You’re all caught up.</div>');}
 document.addEventListener('click',e=>{const z=$('ezme');if(e.target.closest('#meb')){z.classList.toggle('open');$('meb').setAttribute('aria-expanded',z.classList.contains('open'));return;}if(!z.contains(e.target))z.classList.remove('open');});
-function all(){theme();drawMeBtn();$('heroT').textContent={staff:'Home | Staff HUB',leader:'Home | Leaders HUB',board:'Board of Directors',admin:'Home | Staff HUB'}[S.role];drawPlanNag();drawPray();drawMe();drawCare();drawVA();drawSide();drawLower();drawBud();drawCal();}
+
+// ── Projects (boards you slide through) and Chat: sample data shaped like the real HUB ──
+const PB=[
+ {id:'me',n:'My Board',lb:'Everything that’s yours, from every board'},
+ {id:'all',n:'All Staff',lb:'Tasks for the whole team'},
+ {id:'ops',n:'Administration & Operations',lb:'Led by Tom Walsh'},
+ {id:'comms',n:'Communications & Marketing',lb:'Led by Priya Shah'},
+ {id:'fam',n:'Family Ministry',lb:'Led by Dana Price'},
+ {id:'next',n:'Young Adults, Youth & Kids',lb:'Led by Marcus Lee'}];
+const PJ=[
+ {b:'all',n:'Christmas Eve Services',steps:[['Order candles & holders','Tom Walsh','Dec 12',1],['Volunteer schedule','Dana Price','Dec 14',1],['Print programs','Priya Shah','Dec 18',0],['Run-through with the band','Marcus Lee','Dec 22',0],['Childcare check-in','You','Dec 20',0]]},
+ {b:'all',n:'Year-End Giving Statements',steps:[['Pull giving records','You','Jan 8',0],['Review with the accountants','You','Jan 15',0],['Email statements','Priya Shah','Jan 22',0]]},
+ {b:'ops',n:'Fellowship Hall Chairs',steps:[['Get three quotes','Tom Walsh','Dec 5',1],['Budget approval','You','Dec 15',0,'Stuck'],['Order and deliver','Tom Walsh','Jan 10',0]]},
+ {b:'ops',n:'Facilities Requests',steps:[['Leak in kids wing bathroom','Tom Walsh','Dec 11',0],['Set up for women’s brunch','Luis Ortega','Dec 13',0],['Replace lobby bulbs','Luis Ortega','Dec 9',1]]},
+ {b:'comms',n:'Christmas Eve Promo',steps:[['Invite cards','Priya Shah','Dec 1',1],['Social posts','Priya Shah','Dec 10',1],['Lobby slides','Erin Cole','Dec 15',0],['Email blast','You','Dec 19',0]]},
+ {b:'comms',n:'Comms Requests',steps:[['Men’s breakfast graphic','Priya Shah','Dec 16',0],['Winter retreat flyer','Erin Cole','Dec 12',0,'Stuck']]},
+ {b:'fam',n:'Men’s Breakfast',steps:[['Book the speaker','Dana Price','Dec 4',1],['Order food','Dana Price','Jan 5',0],['Sign-up link','Priya Shah','Dec 16',0]]},
+ {b:'fam',n:'Seniors Christmas Lunch',steps:[['Reserve the hall','Dana Price','Nov 20',1],['Gift bags','Erin Cole','Dec 15',0],['Rides for members','Luis Ortega','Dec 17',0]]},
+ {b:'next',n:'Youth Winter Retreat',steps:[['Deposit for the camp','Marcus Lee','Nov 30',1],['Permission forms','Marcus Lee','Dec 20',0],['Bus driver','Tom Walsh','Jan 2',0,'Stuck'],['Snacks reimbursement','You','Jan 9',0]]},
+ {b:'next',n:'Kids Check-In iPads',steps:[['Pick the stands','Marcus Lee','Dec 8',1],['Set up the iPads','You','Dec 21',0]]}];
+const CH={'# All Staff':{u:3,m:[['Dana Price','8:02 AM','Morning! Christmas Eve volunteer schedule is posted on Projects.','🙏 4'],['Tom Walsh','8:15 AM','Heads up: the parking lot gets restriped Thursday after lunch.',''],['Priya Shah','8:31 AM','Lobby slides are ready for review. Link in Comms Requests.','']]},
+ '# Worship Team':{u:1,m:[['Marcus Lee','Yesterday','Set list for Sunday is in. Rehearsal moved to 6:30.','👍 3'],['Erin Cole','Yesterday','I’ll bring the extra in-ears.','']]},
+ '# Facilities':{u:0,m:[['Luis Ortega','Mon','Kids wing bathroom has a slow leak. Plumber Thursday.',''],['Tom Walsh','Mon','Thanks Luis. Put it on the Facilities board so we can track it.','✅ 1']]},
+ 'Dana Price':{u:1,m:[['Dana Price','7:45 AM','Can you look at the seniors lunch budget when you get a sec?','']]}};
+S.ch='# All Staff';
+function stepState(st){const d=st.filter(x=>x[3]).length;return {d:d,t:st.length,stuck:st.some(x=>!x[3]&&x[4]==='Stuck')};}
+function pjRow(p,i){const k=stepState(p.steps),nx=p.steps.find(x=>!x[3]),sta=k.d===k.t?'Done':k.stuck?'Stuck':k.d?'Working':'Next';
+ return '<button class="pj" data-pj="'+i+'"><b><span>'+esc(p.n)+'</span><span class="st '+sta+'">'+(sta==='Next'?'Not started':sta)+'</span></b>'+
+  (nx?'<small>Next: '+esc(nx[0])+' · '+esc(nx[1])+' · '+esc(nx[2])+'</small>':'<small>Every step is done 🎉</small>')+'<div class="pbar"><i style="width:'+Math.round(k.d/k.t*100)+'%"></i></div></button>';}
+function drawProj(){const P=$('proj');if(S.role==='board'){P.style.display='none';return;}P.style.display='';
+ const mine=[];PJ.forEach((p,i)=>p.steps.forEach((x,j)=>{if(x[1]==='You'&&!x[3])mine.push([i,j]);}));
+ const slides=PB.map(b=>{let body;
+  if(b.id==='me')body=mine.length?mine.filter((x,n)=>S.pjAll||n<4).map(([i,j])=>{const x=PJ[i].steps[j];return '<div class="stp"><input type="checkbox" data-sx="'+i+'_'+j+'" aria-label="Mark done"><span>'+esc(x[0])+'<small>'+esc(PJ[i].n)+' · '+esc(PB.find(z=>z.id===PJ[i].b).n)+'</small></span><span class="st'+(x[4]==='Stuck'?' Stuck':'')+'">'+esc(x[2])+'</span></div>';}).join('')+(mine.length>4?'<button class="link" data-pjall="1">'+(S.pjAll?'Show less':'Show all '+mine.length)+'</button>':''):'<div class="empty">Nothing on your plate. 🎉</div>';
+  else body=PJ.map((p,i)=>p.b===b.id?pjRow(p,i):'').join('');
+  return '<div class="pjs"><h3>'+esc(b.n)+'</h3><div class="lb">'+esc(b.lb)+'</div>'+body+'</div>';});
+ P.innerHTML='<div class="hd"><h2>Projects</h2><span class="badge'+(mine.length?' warn':'')+'">'+(mine.length?mine.length+' on your plate':'All caught up')+'</span></div><p class="sub">Swipe through the boards. Tap a project to see its steps. No separate project app needed.</p>'+
+  '<div class="pjt" id="pjt">'+slides.join('')+'</div><div class="pjd">'+PB.map((b,i)=>'<button data-pd="'+i+'" aria-label="'+esc(b.n)+'" class="'+(i===(S.pb||0)?'on':'')+'"></button>').join('')+'</div>';
+ const t=$('pjt'),fit=i=>{const sl=t.children[i];if(sl)t.style.height=sl.offsetHeight+4+'px';};t.scrollLeft=(S.pb||0)*t.clientWidth;fit(S.pb||0);t.onscroll=()=>{const i=Math.round(t.scrollLeft/Math.max(1,t.clientWidth));if(i!==S.pb){S.pb=i;fit(i);document.querySelectorAll('[data-pd]').forEach((d,k)=>d.classList.toggle('on',k===i));}};}
+function openPj(i){const p=PJ[i];
+ dlg('<h2>'+esc(p.n)+'</h2><p class="sub">'+esc(PB.find(z=>z.id===p.b).n)+' · tick a step when it’s done</p>'+p.steps.map((x,j)=>'<label class="stp"><input type="checkbox" data-sx="'+i+'_'+j+'"'+(x[3]?' checked':'')+'><span>'+esc(x[0])+'<small>'+esc(x[1])+'</small></span><span class="st'+(x[3]?' Done':x[4]==='Stuck'?' Stuck':'')+'">'+(x[3]?'Done':esc(x[2]))+'</span></label>').join('')+
+  '<label style="display:block;margin-top:12px">Post an update<textarea id="pju" rows="2" placeholder="e.g. Quote came in, waiting on approval"></textarea></label>',()=>{const v=($('pju')||{}).value;toast(v?'Update posted. Everyone following '+p.n+' sees it.':'Saved.');drawProj();},'Save');}
+const chatUnread=()=>Object.values(CH).reduce((n,c)=>n+c.u,0);
+function openChat(){CH[S.ch].u=0;
+ const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2);
+ dlg('<h2>Chat</h2><div class="chl">'+Object.keys(CH).map(k=>'<button type="button" data-chn="'+esc(k)+'" class="'+(k===S.ch?'on':'')+'">'+esc(k)+(CH[k].u?'<i>'+CH[k].u+'</i>':'')+'</button>').join('')+'</div>'+
+  '<div class="msgs" id="msgs">'+CH[S.ch].m.map(m=>'<div class="msg"><span class="av"'+(m[0]==='You'?' style="background:#4a4c4e"':'')+'>'+esc(ini(m[0]))+'</span><div><b>'+esc(m[0])+'<span>'+esc(m[1])+'</span></b><p>'+esc(m[2])+'</p>'+(m[3]?'<span class="rx">'+esc(m[3])+'</span>':'')+'</div></div>').join('')+'</div>'+
+  '<input id="chx" maxlength="400" placeholder="Message '+esc(S.ch)+'" autocomplete="off">',()=>{const v=$('chx').value.trim();if(v){CH[S.ch].m.push(['You','Now',v,'']);openChat();}return false;},'Send');
+ const m=$('msgs');if(m)m.scrollTop=m.scrollHeight;const cx=F.querySelector('[data-close]');if(cx)cx.textContent='Close';drawSide();}
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-pjall]')){S.pjAll=!S.pjAll;drawProj();return;}
+ const pj=e.target.closest('[data-pj]');if(pj){openPj(+pj.dataset.pj);return;}
+ const pd=e.target.closest('[data-pd]');if(pd){S.pb=+pd.dataset.pd;const t=$('pjt');t.scrollTo({left:S.pb*t.clientWidth,behavior:'smooth'});return;}
+ const cn=e.target.closest('[data-chn]');if(cn){S.ch=cn.dataset.chn;openChat();return;}
+ if(e.target.closest('[data-act="chat"]')){openChat();return;}});
+document.addEventListener('change',e=>{const sx=e.target.getAttribute&&e.target.getAttribute('data-sx');if(!sx)return;const [i,j]=sx.split('_').map(Number);PJ[i].steps[j][3]=e.target.checked?1:0;
+ if(e.target.checked)toast('Nice! “'+PJ[i].steps[j][0]+'” is done.');if(!D.open)drawProj();});
+function all(){theme();drawMeBtn();$('heroT').textContent={staff:'Home | Staff HUB',leader:'Home | Leaders HUB',board:'Board of Directors',admin:'Home | Staff HUB'}[S.role];drawPlanNag();drawPray();drawMe();drawCare();drawVA();drawSide();drawLower();drawProj();drawBud();drawCal();}
 // Pastoral care (full-time staff and admins): the huddle list, with who follows up and quick updates.
 S.care=S.care||[{n:'The Rivera family',w:'Surgery Thursday. Meals for the week after.',f:'Pastor Sam',by:'Gage Haveri',d:6,up:'Dec 3 · Erin: home now, recovering.',mine:true},
  {n:'Dorothy Hale',w:'Moved to assisted living. Loves visitors.',f:'Gage Haveri',by:'Marcus Lee',d:12,up:'',mine:true},{n:'Jake & Lily Turner',w:'New baby! Needs a meal train.',f:'Erin Cole',by:'Erin Cole',d:2,up:'',mine:false}];

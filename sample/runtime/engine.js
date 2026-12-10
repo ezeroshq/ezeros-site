@@ -9,7 +9,7 @@ import { makeHub } from '../dist/hub.mjs';
  * job(hub, ctx) does the work with the HUB's functions (hub.doGet, hub.doPost, hub.chatPoll, ...).
  * Returns { ok, value, error, needs: [Google services it tried], outbox: [emails to send], ms }
  */
-export function runHub(church, viewer, job) {
+export function runHub(church, viewer, job, opts) {
   const t0 = Date.now(), before = JSON.stringify(church.props);
   const ctx = { workbook: church.workbook, props: church.props, cache: church.cache, tz: church.tz, hubUrl: church.hubUrl, owner: church.owner, viewer: viewer || '' };
   const S = makeServices(ctx); S.G = {};
@@ -20,6 +20,11 @@ export function runHub(church, viewer, job) {
     value = job(hub, ctx);
   } catch (e) { error = e; }
   const needs = ctx.needs.slice(), failed = !!error || (error instanceof NeedsGoogle);
+  if (opts && opts.dryRun) {   // a rehearsal: which tabs would this change? Nothing is kept.
+    const dirty = [...church.workbook.dirty]; church.workbook.rollback();
+    const old = JSON.parse(before); Object.keys(church.props).forEach(k => delete church.props[k]); Object.assign(church.props, old);
+    return { ok: !error, value, error: error ? String(error.message || error) : '', dirty, propsChanged: !!ctx.propsChanged, needs, ms: Date.now() - t0 };
+  }
   if (failed || (needs.length && church.strictGoogle)) {
     church.workbook.rollback();
     const old = JSON.parse(before); Object.keys(church.props).forEach(k => delete church.props[k]); Object.assign(church.props, old);

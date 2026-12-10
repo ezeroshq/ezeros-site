@@ -90,7 +90,11 @@ h1{font-size:22px;margin:0 0 6px}p{color:#6b6e71;line-height:1.5;margin:0 0 16px
 var CFG = {
   church: 'Bethel',
   domain: 'bethelchurch.online',
-  door: 'https://ezeros-bethel-test.gage-c0c.workers.dev/door', googleDoor: 'https://script.google.com/macros/s/AKfycbySJ2gl5QKru3lLQky4mpWS7htsNCLA23rm7AygKDBWNCS0ipDMyZM99uT-l1nMubS2/exec',
+  // EzerOS server (Cloudflare, Phase 1): '' = the app talks to Google directly. To switch everyone over, set it to
+  // 'https://ezeros-bethel-test.gage-c0c.workers.dev/door'; to switch back, set it to '' again (docs/operations.md).
+  server: 'https://ezeros-bethel-test.gage-c0c.workers.dev/door',
+  gdoor: 'https://script.google.com/macros/s/AKfycbySJ2gl5QKru3lLQky4mpWS7htsNCLA23rm7AygKDBWNCS0ipDMyZM99uT-l1nMubS2/exec',
+  door: '',
   doorId: 'AKfycbySJ2gl5QKru3lLQky4mpWS7htsNCLA23rm7AygKDBWNCS0ipDMyZM99uT-l1nMubS2',
   hub: 'https://script.google.com/a/macros/bethelchurch.online/s/AKfycbzVaRhSuwzNf49KEGyxI6xmXmMs4Mai1VdVmRTp5uwPr0K39rPLBhGtk0NyK4Zw9RCe/exec',
   hubId: 'AKfycbzVaRhSuwzNf49KEGyxI6xmXmMs4Mai1VdVmRTp5uwPr0K39rPLBhGtk0NyK4Zw9RCe',
@@ -98,6 +102,7 @@ var CFG = {
   key: 'ez_bethtest',
   app: location.origin + location.pathname
 };
+CFG.door = CFG.server || CFG.gdoor;
 
 /* Runs inside every page the app shows: google.script.run goes through the app door, and links to the Google HUB
    either stay in the app (pages it has) or open the Google version. */
@@ -136,7 +141,7 @@ function ezShim(c) {
         T.location.reload(); } else hide(); });
   })();
   // Any spelling of the door or HUB address (Google gives a few) becomes the one HUB address the app knows.
-  function fix(t) { return String(t).replace(/(^|["'(=\s])undefined\?/g, function (m, a) { return a + c.hub + '?'; }).split(c.door).join(c.hub).replace(new RegExp('https://script\\.google\\.com/[^"\'\\s]*(?:' + c.doorId + '|' + c.hubId + ')/exec', 'g'), c.hub); }
+  function fix(t) { return String(t).replace(/(^|["'(=\s])undefined\?/g, function (m, a) { return a + c.hub + '?'; }).split(c.gdoor || c.door).join(c.hub).replace(new RegExp('https://script\\.google\\.com/[^"\'\\s]*(?:' + c.doorId + '|' + c.hubId + ')/exec', 'g'), c.hub); }
   // Every HUB link on the page points at the app itself (EzerOS.com), not the Google address, except 'decide' and
   // 'packet', which live on Google. Then a tap that the click catcher below misses (iPhone link previews, long press,
   // a new tab) still opens the app: the Google address opened Google Drive's "Sorry, unable to open the file" on iPhone (Dec 10).
@@ -301,7 +306,7 @@ function signIn(msg) {
     '<a class="btn" href="' + u + '"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.2 5.6c4.2-3.9 7.1-9.6 7.1-17z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2 1.4-4.7 2.3-8.7 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Sign in with Google</a></div>';
 }
 function jwtPayload(t) { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) { return {}; } }
-function fixLinks(html) { return String(html).replace(/(^|["'(=\s])undefined\?/g, function (m, a) { return a + CFG.hub + '?'; }).split(CFG.door).join(CFG.hub).replace(new RegExp('https://script\\.google\\.com/[^"\'\\s]*(?:' + CFG.doorId + '|' + CFG.hubId + ')/exec', 'g'), CFG.hub); }
+function fixLinks(html) { return String(html).replace(/(^|["'(=\s])undefined\?/g, function (m, a) { return a + CFG.hub + '?'; }).split(CFG.gdoor).join(CFG.hub).replace(new RegExp('https://script\\.google\\.com/[^"\'\\s]*(?:' + CFG.doorId + '|' + CFG.hubId + ')/exec', 'g'), CFG.hub); }
 /** Show a HUB page: the shim goes in first so the page's own scripts find google.script.run. */
 // View as (HUB owner and people they choose): a bar on every page while looking as someone, and the picker.
 // This month's HUB color (same palette as THEME_PALETTE in Code.gs), for pages that don't set --acc.

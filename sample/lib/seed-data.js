@@ -1,0 +1,53 @@
+// Fills the sample church with believable activity, through the HUB's own functions, with dates around today.
+// Runs in the browser each time the sample loads (so dates are always current) and in Node for tests.
+import { runHub } from '../runtime/engine.js';
+const D = '@cedarhill.church', E = k => k + D;
+const ymd = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+const fri = (d, wk) => { const x = new Date(d); x.setDate(x.getDate() + ((5 - x.getDay() + 7) % 7) + 7 * (wk || 0)); return ymd(x, 0); };
+
+export function seedSample(church, now) {
+  now = now || new Date();
+  const log = [];
+  const as = (who, job) => { const r = runHub(church, E(who), (hub, ctx) => { if (hub.EZ_AS_) hub.EZ_AS_.email = E(who); return job(hub, ctx); }); if (!r.ok) log.push(who + ': ' + r.error); return r.value; };
+  delete church.props.SHEET_ID;
+  as('sam', hub => hub.ezSetupChurch());
+
+  // Time off: approved and waiting requests (approval puts them on the staff out calendar)
+  const reqs = [['erin', 'pto', 3, 4], ['ben', 'pto', 8, 9], ['dana', 'pto', 13, 14], ['tom', 'pto', 6, 6], ['luis', 'pto', 11, 12], ['marcus', 'pto', 15, 15], ['priya', 'pto', 20, 22], ['grace', 'sunday', 3, 4]];
+  reqs.forEach(([who, type, a, b]) => as(who, hub => { try { hub.leaveRequest({ type: type, start: ymd(now, a), end: ymd(now, b), note: '' }); } catch (e) { log.push('leave ' + who + ': ' + e.message); } }));
+  as('dana', hub => { try { const d = hub.leavePageData ? hub.leavePageData() : null; const pend = (d && (d.approve || d.pending || d.queue)) || []; pend.slice(0, 6).forEach(r => { try { hub.leaveDecide(r.id, true, ''); } catch (e) {} }); } catch (e) { log.push('approve: ' + e.message); } });
+
+  // Projects: boards come from setup; projects and items as the people who own them
+  as('sam', hub => {
+    const d = hub.projData(), b = n => (d.boards.find(x => new RegExp(n, 'i').test(x.name)) || {}).id;
+    const mk = (board, title, items) => { if (!board) return; hub.projAddProject(board, title, '', ''); const p = hub.projData().projects.filter(x => x.title === title || x.name === title).pop(); if (!p) return;
+      items.forEach(([t, who, due, done]) => { try { hub.projAddStep(p.id, t, E(who), due); } catch (e) {} }); };
+    mk(b('All Staff'), 'Christmas Eve Services', [['Order candles and holders', 'tom', ymd(now, 2)], ['Volunteer schedule', 'dana', ymd(now, 4)], ['Print programs', 'priya', ymd(now, 8)], ['Band run-through', 'erin', ymd(now, 12)], ['Childcare check-in', 'sam', ymd(now, 10)]]);
+    mk(b('Admin|Operations'), 'Fellowship Hall Chairs', [['Get three quotes', 'tom', ymd(now, -3)], ['Budget approval', 'sam', ymd(now, 5)], ['Order and deliver', 'tom', ymd(now, 30)]]);
+    mk(b('Admin|Operations'), 'Lobby Refresh', [['Fix lobby door closer', 'tom', fri(now)], ['New welcome table signs', 'sam', ymd(now, 20)]]);
+    mk(b('Comm'), 'Christmas Eve Promo', [['Invite cards', 'priya', ymd(now, -6)], ['Social posts', 'kayla', ymd(now, 3)], ['Lobby slides', 'kayla', ymd(now, 5)], ['Email blast', 'sam', ymd(now, 9)]]);
+    mk(b('Family'), 'Men’s Breakfast', [['Book the speaker', 'ben', ymd(now, -2)], ['Order food', 'ben', ymd(now, 26)], ['Sign-up link', 'priya', ymd(now, 6)]]);
+    mk(b('Young|Youth|Kids'), 'Youth Winter Retreat', [['Camp deposit', 'luis', ymd(now, -10)], ['Permission forms', 'luis', ymd(now, 10)], ['Book the bus', 'sam', ymd(now, 36)]]);
+  });
+
+  // Chat: a few channels and messages
+  as('sam', hub => { try { const h = hub.chatHome(); const ch = n => (h.channels.find(c => new RegExp(n, 'i').test(c.name)) || {}).id;
+    const all = ch('all-staff|all staff'); if (all) {
+      as('dana', x => x.chatSend(all, 'Morning, team! Christmas Eve volunteer schedule is posted in Projects.'));
+      as('tom', x => x.chatSend(all, 'Heads up: the parking lot gets restriped Thursday after lunch.'));
+      as('priya', x => x.chatSend(all, 'Lobby slides are ready for review. Link is in Comms Requests.'));
+      as('sam', x => x.chatSend(all, 'Thanks, Priya! They look great.')); } } catch (e) { log.push('chat: ' + e.message); } });
+
+  // Prayer and pastoral care
+  as('erin', hub => { try { hub.prayerPost('Pray for our worship team as we prepare for Christmas Eve.'); } catch (e) { log.push('prayer: ' + e.message); } });
+  as('luis', hub => { try { hub.prayerPost('Our students heading to the winter retreat, safe travel and open hearts.'); } catch (e) {} });
+
+  // Pastoral care (made-up people)
+  as('sam', hub => { try { hub.careAdd({ name: 'The Rivera family', note: 'New baby on the way. Meal train starting next week.', assigned: [E('ben')] }); hub.careAdd({ name: 'Dorothy Hale', note: 'Recovering from knee surgery. Would love a visit.', assigned: [E('dana')] }); } catch (e) { log.push('care: ' + e.message); } });
+
+  // Missing receipts on church cards
+  as('sam', hub => { try { const sh = hub.ss_().getSheetByName('Missing Receipts'); [[-2, 'Hobby Lobby', 63.12, 'sam'], [-5, 'Costco', 142.37, 'sam'], [-8, 'Planning Center', 49, 'sam'], [-4, 'Amazon', 86.4, 'tom'], [-9, 'Chick-fil-A', 54.2, 'luis']]
+    .forEach(([d, m, a, who], i) => sh.appendRow(['S' + i, ymd(now, d), m, a, '', '', E(who), new Date(), 'Missing'])); } catch (e) { log.push('receipts: ' + e.message); } });
+
+  return log;
+}

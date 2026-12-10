@@ -57,7 +57,28 @@ export function seedSample(church, now) {
     mk(b('SOAR'), 'Spring Testing Accommodations', [['Accommodation list for teachers', 'grace.lin', ymd(now, 18)], ['Book quiet testing rooms', 'grace.lin', ymd(now, 22)]]);
   });
 
-  // Chat: staff channels and messages
+  // Chat: the channels a school staff would use. The first channels come from the HUB's church boards (family-ministry...):
+  // close those and add the school's own, with the people who'd be in each.
+  as('rachel.carter', hub => { try {
+    const sh = hub.chatSheet_('Chat Channels', ['ID', 'Name', 'Kind', 'Members', 'Created', 'By', 'Topic', 'Archived']);
+    hub.chatChannels_().filter(c => c.kind === 'public').forEach(c => sh.getRange(c.row, 8).setValue('yes')); hub.chatBump_();
+    [['front-office', 'Visitors, early pickups, phone messages', ['susan.wright', 'kim.taylor', 'nick.foster', 'jenna.cole']],
+     ['elementary', 'Preschool through 5th grade teachers', ['laura.hill', 'hannah.reed', 'emily.brooks', 'amy.walker', 'jenna.cole', 'ruth.adams']],
+     ['middle-and-high-school', '6th through 12th grade teachers', ['mark.owens', 'david.chen', 'sarah.kim', 'paul.james', 'ruth.adams']],
+     ['car-line-and-duty', 'Car line, lunch and recess duty', ['susan.wright', 'nick.foster', 'emily.brooks', 'amy.walker', 'david.chen', 'sarah.kim']],
+     ['sub-coverage', 'Who’s out and who’s covering', ['susan.wright', 'laura.hill', 'mark.owens', 'james.porter']],
+     ['athletics', 'Games, buses and practice schedules', ['tony.garcia', 'nick.foster', 'mark.owens', 'david.chen']],
+     ['fine-arts', 'Choir, band, drama and art', ['beth.nolan', 'ruth.adams', 'emily.brooks']],
+     ['soar-support', 'Learning support and accommodations', ['grace.lin', 'laura.hill', 'mark.owens', 'emily.brooks', 'sarah.kim']],
+     ['facilities', 'Repairs, room setups and maintenance', ['nick.foster', 'susan.wright', 'kim.taylor']],
+     ['tech-help', 'Chromebooks, projectors and logins', ['ruth.adams', 'james.porter']],
+     ['prayer-requests', 'Needs and praises from our staff', ['laura.hill', 'beth.nolan', 'grace.lin', 'emily.brooks', 'susan.wright']]]
+      .forEach(([n, topic, who]) => { try { hub.chatNewChannel(n, false, who.map(E), topic); } catch (e) { log.push('channel ' + n + ': ' + e.message); } });
+    const h = hub.chatHome(), ch = n => (h.channels.find(c => c.name === n) || {}).id;
+    [['elementary', 'laura.hill', 'Reminder: report card comments are due in Gradebook by Friday at 3.'], ['car-line-and-duty', 'susan.wright', 'Need one more person for lunch duty Thursday. Any takers?'],
+     ['tech-help', 'ruth.adams', 'The projector in room 112 is fixed. Let me know if any others act up.']].forEach(([n, who, t]) => { const id = ch(n); if (id) as(who, x => x.chatSend(id, t)); });
+  } catch (e) { log.push('channels: ' + e.message); } });
+  // Chat: messages in #all-staff and a DM
   as('rachel.carter', hub => { try { const h = hub.chatHome(); const ch = n => (h.channels.find(c => new RegExp(n, 'i').test(c.name)) || {}).id;
     const all = ch('all-staff|all staff'); if (all) {
       as('susan.wright', x => x.chatSend(all, 'Good morning! Christmas Program booklets go to the printer Thursday. Send me any last changes.'));

@@ -4,7 +4,8 @@ import { runHub, settingsProps } from '../runtime/engine.js';
 import { sampleOverrides } from './fakes.js';
 import { seedSample } from './seed-data.js';
 import config from './config.js';
-const ME = 'sam@cedarhill.church', KEY = 'ez_sample';
+import sample from './sample.js';
+const ME = sample.me, KEY = sample.key;
 const church = { workbook: new Workbook(memoryStorage(), { mainId: 'MAIN' }), props: Object.assign(settingsProps(config), { PW_SHEET: 'PWBOOK' }), cache: new Map(),
   tz: 'America/New_York', hubUrl: 'https://hub.sample/exec', owner: ME, overrides: sampleOverrides, calendar: [] };
 const t0 = performance.now();

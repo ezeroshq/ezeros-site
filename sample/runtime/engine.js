@@ -23,7 +23,7 @@ export function runHub(church, viewer, job, opts) {
   if (opts && opts.dryRun) {   // a rehearsal: which tabs would this change? Nothing is kept.
     const dirty = [...church.workbook.dirty]; church.workbook.rollback();
     const old = JSON.parse(before); Object.keys(church.props).forEach(k => delete church.props[k]); Object.assign(church.props, old);
-    return { ok: !error, value, error: error ? String(error.message || error) : '', dirty, propsChanged: !!ctx.propsChanged, needs, ms: Date.now() - t0 };
+    return { ok: !error, value, error: error ? String(error.message || error) : '', dirty, propsChanged: !!ctx.propsChanged, outbox: ctx.outbox || [], needs, needsGoogle: needs.length > 0, ms: Date.now() - t0 };
   }
   if (failed || (needs.length && church.strictGoogle)) {
     church.workbook.rollback();

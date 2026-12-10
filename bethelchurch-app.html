@@ -406,7 +406,7 @@ function show() {
     if (d.pages) store('_pages', JSON.stringify(d.pages));
     if (d.tester === false && !PARAMS.as) { store('_t', '0'); toGoogle(); return; }   // not using the app yet: the Google HUB
     if (d.tester) store('_t', '1');
-    if (PARAMS.as && d.me) { VA_NAME = d.me.name; store('_van_' + PARAMS.as, VA_NAME); }
+    if (PARAMS.as && d.me && !VA_NAME) { VA_NAME = d.me.name; store('_van_' + PARAMS.as, VA_NAME); }
     var html = fixLinks(d.html);
     // the kept copy always asks for today's data when it opens (pages refresh themselves when they were a saved copy)
     var keep = html.replace('"cached":false', '"cached":true');

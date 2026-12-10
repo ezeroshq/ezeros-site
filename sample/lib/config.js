@@ -345,63 +345,43 @@ export default {
   [
    "Erin Cole",
    "12-12",
-   "erin@cedarhill.church",
-   ""
-  ],
+   1988, "", "erin@cedarhill.church", ""],
   [
    "Tom Walsh",
    "12-27",
-   "tom@cedarhill.church",
-   ""
-  ],
+   1979, "", "tom@cedarhill.church", ""],
   [
    "Kayla Brooks",
    "01-08",
-   "kayla@cedarhill.church",
-   ""
-  ],
+   1999, "", "kayla@cedarhill.church", ""],
   [
    "Luis Ortega",
    "02-19",
-   "luis@cedarhill.church",
-   ""
-  ],
+   1994, "", "luis@cedarhill.church", ""],
   [
    "Priya Shah",
    "03-03",
-   "priya@cedarhill.church",
-   ""
-  ],
+   1990, "", "priya@cedarhill.church", ""],
   [
    "Ben Walsh",
    "04-22",
-   "ben@cedarhill.church",
-   ""
-  ],
+   1985, "", "ben@cedarhill.church", ""],
   [
    "Grace Kim",
    "05-14",
-   "grace@cedarhill.church",
-   ""
-  ],
+   1997, "", "grace@cedarhill.church", ""],
   [
    "Marcus Lee",
    "06-30",
-   "marcus@cedarhill.church",
-   ""
-  ],
+   1983, "", "marcus@cedarhill.church", ""],
   [
    "Dana Price",
    "08-09",
-   "dana@cedarhill.church",
-   ""
-  ],
+   1972, "", "dana@cedarhill.church", ""],
   [
    "Sam Carter",
    "10-17",
-   "sam@cedarhill.church",
-   ""
-  ]
+   1981, "", "sam@cedarhill.church", ""]
  ],
  "birthday_checks": {
   "start_year": 2027,

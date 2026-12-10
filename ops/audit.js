@@ -97,7 +97,8 @@
     var out = {}, m, re;
     // "0 of 20 PTO days left" is 0 left, not 20
     re = /(\d+(?:\.\d+)?)(?:\s+of\s+\d+)?\s*\n?\s*(Sundays off left|Sundays off used|Wednesdays off left|days? left|hours? left|PTO days left|vacation days left)/gi;
-    while ((m = re.exec(text))) out[m[2].toLowerCase()] = m[1];
+    // the person's own card comes first; supervisors' cards then list their team, so keep the first figure (Dec 10)
+    while ((m = re.exec(text))) if (!(m[2].toLowerCase() in out)) out[m[2].toLowerCase()] = m[1];
     re = /(\d+)\s+(missing receipts?|receipts? missing|need(?:s)? a receipt)/gi;
     while ((m = re.exec(text))) out['missing receipts'] = m[1];
     re = /\$([\d,]+(?:\.\d\d)?)\s*\n?\s*(spent|left|remaining|of \$[\d,]+)/gi;

@@ -461,7 +461,7 @@ function start() {
       .catch(function (e) { signIn(e.message); });
     return;
   }
-  if (!store('_s')) { signIn(); return; }
+  if (!store('_s') && !window.EZSAMPLE) { signIn(); return; }
   // (Dec 10) A phone that signed in before the church moved everyone to the app kept '_t' = '0' and was sent to the Google
   // HUB for up to 30 days. Each page answer now says whether this person uses the app; only that sends them to Google.
   if (!store('_e')) { var p = (store('_s') || '').split('.')[0]; try { store('_e', atob(p.replace(/-/g, '+').replace(/_/g, '/')).split('|')[0]); } catch (e) {} }

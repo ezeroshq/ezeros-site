@@ -15,6 +15,7 @@ console.log('Sample HUB ready in ' + Math.round(performance.now() - t0) + ' ms')
 window.EZSAMPLE = church;
 window.EZDOOR = (url, opts) => new Promise(ok => setTimeout(() => {
   let body = {}; try { body = JSON.parse(opts.body || '{}'); } catch (e) {}
+  body.session = s.value;   // one made-up person: never depends on browser storage
   if (body.action === 'login') { ok(new Response(JSON.stringify({ ok: true, data: { session: s.value, email: ME, days: 30, tester: true } }))); return; }
   const r = runHub(church, '', hub => hub.doPost({ postData: { contents: JSON.stringify(body) } }).getContent());
   ok(new Response(r.ok ? r.value : JSON.stringify({ ok: false, error: r.needsGoogle ? 'That part of the HUB is turned off in the sample.' : r.error })));

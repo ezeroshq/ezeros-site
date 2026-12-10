@@ -15,7 +15,10 @@ export function seedSample(church, now) {
   // Time off: approved and waiting requests (approval puts them on the staff out calendar)
   const reqs = [['erin', 'pto', 3, 4], ['ben', 'pto', 8, 9], ['dana', 'pto', 13, 14], ['tom', 'pto', 6, 6], ['luis', 'pto', 11, 12], ['marcus', 'pto', 15, 15], ['priya', 'pto', 20, 22], ['grace', 'sunday', 3, 4]];
   reqs.forEach(([who, type, a, b]) => as(who, hub => { try { hub.leaveRequest({ type: type, start: ymd(now, a), end: ymd(now, b), note: '' }); } catch (e) { log.push('leave ' + who + ': ' + e.message); } }));
-  as('dana', hub => { try { const d = hub.leavePageData ? hub.leavePageData() : null; const pend = (d && (d.approve || d.pending || d.queue)) || []; pend.slice(0, 6).forEach(r => { try { hub.leaveDecide(r.id, true, ''); } catch (e) {} }); } catch (e) { log.push('approve: ' + e.message); } });
+  const approve = who => as(who, hub => { hub.leaveRequests_().filter(r => r.status === 'Pending' && r.email !== E(who)).forEach(r => { try { hub.leaveDecide(r.id, true, ''); } catch (e) {} }); });
+  approve('dana'); approve('sam');
+  // Office closed days (Settings → closed days) and birthdays come from the HUB's own settings tools
+  as('sam', hub => { const y = now.getFullYear(), m = now.getMonth(); try { if (m === 11) hub.settingsClosedAdd(y + '-12-24', y + '-12-31', 'Christmas Break'); else hub.settingsClosedAdd(ymd(now, 18), ymd(now, 18), 'Staff Retreat'); } catch (e) { log.push('closed: ' + e.message); } });
 
   // Projects: boards come from setup; projects and items as the people who own them
   as('sam', hub => {
@@ -37,6 +40,16 @@ export function seedSample(church, now) {
       as('tom', x => x.chatSend(all, 'Heads up: the parking lot gets restriped Thursday after lunch.'));
       as('priya', x => x.chatSend(all, 'Lobby slides are ready for review. Link is in Comms Requests.'));
       as('sam', x => x.chatSend(all, 'Thanks, Priya! They look great.')); } } catch (e) { log.push('chat: ' + e.message); } });
+
+  // Chat: Sam is in the ministry channels too, and has a direct message
+  as('sam', hub => { try { const h = hub.chatHome(); (h.browse || []).forEach(c => { try { hub.chatJoin(c.id); } catch (e) {} });
+    const dm = hub.chatDM([E('dana')]); const id = dm && (dm.id || (dm.channel && dm.channel.id)); if (id) as('dana', x => x.chatSend(id, 'Can you look at the seniors lunch budget when you get a sec?')); } catch (e) { log.push('chat2: ' + e.message); } });
+  // Org chart
+  as('sam', hub => { try { hub.orgSave([
+    { id: 'lead', role: 'Lead Pastor', name: 'Dana Price', to: '' }, { id: 'exec', role: 'Executive Pastor', name: 'Sam Carter', to: 'lead', exec: true },
+    { id: 'wor', role: 'Worship Pastor', name: 'Erin Cole', to: 'lead' }, { id: 'fam', role: 'Family Pastor', name: 'Ben Walsh', to: 'lead' }, { id: 'grp', role: 'Groups Pastor', name: 'Marcus Lee', to: 'lead' },
+    { id: 'ops', role: 'Facilities & Operations', name: 'Tom Walsh', to: 'exec' }, { id: 'com', role: 'Communications', name: 'Priya Shah', to: 'exec' },
+    { id: 'yth', role: 'Youth Pastor', name: 'Luis Ortega', to: 'grp' }, { id: 'crt', role: 'Creative Assistant', name: 'Kayla Brooks', to: 'com' }, { id: 'wl', role: 'Worship Leader', name: 'Grace Kim', to: 'wor' }]); } catch (e) { log.push('org: ' + e.message); } });
 
   // Prayer and pastoral care
   as('erin', hub => { try { hub.prayerPost('Pray for our worship team as we prepare for Christmas Eve.'); } catch (e) { log.push('prayer: ' + e.message); } });

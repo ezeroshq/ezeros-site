@@ -64,6 +64,17 @@ var CFG = {
 /* Runs inside every page the app shows: google.script.run goes through the app door, and links to the Google HUB
    either stay in the app (pages it has) or open the Google version. */
 function ezShim(c) {
+  // Saved page copies (Dec 10): at most 40, oldest dropped first, and a full browser drops old copies instead of failing,
+  // so the sign-in and settings always have room.
+  function ezKeep(L, pre, key, val) {
+    var o; try { o = JSON.parse(L.getItem(pre + '_copies') || '[]'); } catch (e) { o = []; }
+    o = o.filter(function (x) { return x !== key; }); o.push(key);
+    while (o.length > 40) L.removeItem(o.shift());
+    for (var i = 0; i < 80; i++) { try { L.setItem(key, val); break; } catch (e) {
+      var drop = o.length > 1 ? o.shift() : Object.keys(L).filter(function (k) { return k !== key && /_pg_|_fr_/.test(k); })[0];
+      if (!drop) break; L.removeItem(drop); o = o.filter(function (x) { return x !== drop; }); } }
+    try { L.setItem(pre + '_copies', JSON.stringify(o)); } catch (e) {}
+  }
   // Pull down at the top of the page to refresh, like other apps (works when the pull starts on a card too).
   (function () {
     var T; try { T = window.top; void T.document; } catch (e) { return; }
@@ -151,7 +162,7 @@ function ezShim(c) {
     post({ action: 'page', args: { page: params.page || 'home', params: params } }).then(function (j) {
       if (!j.ok) { if (j.auth) { localStorage.removeItem(c.key + '_s'); top_.location.href = c.app; } return; }
       var html = j.data.html;
-      try { localStorage.setItem(key, html); } catch (e) {}
+      ezKeep(localStorage, c.key, key, html);
       if (html !== kept) fill(f, html);
     }).catch(function () {});
   }
@@ -368,6 +379,19 @@ function render(html) {
 // Which HUB page this address shows: EzerOS.com/<church>-app.html?page=reimb&tab=trip (no page = home).
 var PARAMS = parseParams();
 var PAGE = PARAMS.page || 'home', VA_NAME = PARAMS.as ? (store('_van_' + PARAMS.as) || '') : '';
+function ezKeepTop(k, v) { try { (function () {
+  // Saved page copies (Dec 10): at most 40, oldest dropped first, and a full browser drops old copies instead of failing,
+  // so the sign-in and settings always have room.
+  var ezKeep = function(L, pre, key, val) {
+    var o; try { o = JSON.parse(L.getItem(pre + '_copies') || '[]'); } catch (e) { o = []; }
+    o = o.filter(function (x) { return x !== key; }); o.push(key);
+    while (o.length > 40) L.removeItem(o.shift());
+    for (var i = 0; i < 80; i++) { try { L.setItem(key, val); break; } catch (e) {
+      var drop = o.length > 1 ? o.shift() : Object.keys(L).filter(function (k) { return k !== key && /_pg_|_fr_/.test(k); })[0];
+      if (!drop) break; L.removeItem(drop); o = o.filter(function (x) { return x !== drop; }); } }
+    try { L.setItem(pre + '_copies', JSON.stringify(o)); } catch (e) {}
+  }
+  ezKeep(localStorage, CFG.key, k, v); })(); } catch (e) {} }
 function homeKey() { return '_pg_' + (store('_e') || '') + '_' + JSON.stringify(PARAMS); }
 function show() {
   // Pages not in the app yet open the Google version. Ask the HUB rather than trusting the saved list, so a page
@@ -386,7 +410,7 @@ function show() {
     var html = fixLinks(d.html);
     // the kept copy always asks for today's data when it opens (pages refresh themselves when they were a saved copy)
     var keep = html.replace('"cached":false', '"cached":true');
-    if (NOKEEP.indexOf(PAGE) < 0) store(homeKey(), keep);
+    if (NOKEEP.indexOf(PAGE) < 0) ezKeepTop(CFG.key + homeKey(), keep);
     // A kept copy made with another look (dark/light, font) or an older EzerOS is swapped for the fresh page right away.
     var sig = function (h) { return (String(h || '').match(/<!--ezsig:[^>]*-->/) || [''])[0]; };
     if (!saved || (SELF.indexOf(PAGE) < 0 && keep !== saved) || sig(keep) !== sig(saved)) render(html);

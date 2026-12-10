@@ -22,6 +22,9 @@ export function seedSample(church, now) {
   reqs.forEach(([who, why, a, b]) => as(who, hub => { try { hub.leaveRequest({ type: 'pto', start: wd(now, a), end: wd(now, b) < wd(now, a) ? wd(now, a) : wd(now, b), note: why }); } catch (e) { log.push('leave ' + who + ': ' + e.message); } }));
   const approve = who => as(who, hub => { hub.leaveRequests_().filter(r => r.status === 'Pending' && r.email !== E(who)).forEach(r => { try { hub.leaveDecide(r.id, true, ''); } catch (e) {} }); });
   approve('laura.hill'); approve('mark.owens'); approve('rachel.carter');
+  // Each person's reason for their time off (what outWhySet saves when the HUB asks them), so the calendar shows it like a real HUB
+  const first = k => k.split('.')[0].replace(/^./, c => c.toUpperCase());
+  reqs.forEach(([who, why]) => (church.calendar || []).forEach(e => { if (e.title === first(who) + ' - Vacation/Sick') e.title = first(who) + ' - ' + why; }));
   // School closed days: Christmas Break in December, a teacher workday otherwise
   as('rachel.carter', hub => { const y = now.getFullYear(), m = now.getMonth(); try { if (m === 11) hub.settingsClosedAdd(y + '-12-19', y + '-12-31', 'Christmas Break'); else hub.settingsClosedAdd(ymd(now, 18), ymd(now, 18), 'Teacher Workday'); } catch (e) { log.push('closed: ' + e.message); } });
 

@@ -140,6 +140,7 @@ function ezShim(c) {
   }
   // While the app is being tested: show any page error at the bottom so it can be reported.
   window.addEventListener('error', function (ev) {
+    if (/ResizeObserver loop/.test(ev.message || '')) return;   // harmless browser notice, not a HUB error
     var d = document.getElementById('ezerr') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'ezerr' }));
     d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#b3261e;color:#fff;font:12px monospace;padding:8px;border-radius:8px;white-space:pre-wrap';
     d.textContent += (ev.message || 'Error') + ' @' + (ev.lineno || '') + ':' + (ev.colno || '') + '\n';

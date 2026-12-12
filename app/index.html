@@ -53,6 +53,7 @@ h1{font-size:22px;margin:0 0 6px}p{color:#6b6e71;line-height:1.5;margin:0 0 16px
 // and would otherwise replace the app's.
 (function () {
 var W = 'https://ezeros-bethel-test.gage-c0c.workers.dev';   // the EzerOS server
+var PRESET = null;   // a church's own page sets this (tools/web-app-churches.json)
 var CHURCH = (function () { try { return localStorage.getItem('ez_app_church') || ''; } catch (e) { return ''; } })();
 var CFG = {
   church: (function () { try { return localStorage.getItem('ez_app_church_name') || 'EzerOS'; } catch (e) { return 'EzerOS'; } })(),
@@ -264,8 +265,9 @@ function call(action, extra) {
 function signIn(msg) {
   var nonce = Math.random().toString(36).slice(2) + Date.now().toString(36);
   store('_n', nonce);
+  try { localStorage.setItem('ez_app_ret', location.pathname); localStorage.setItem('ez_app_pick', PRESET ? PRESET.id : ''); } catch (e) {}
   var u = 'https://accounts.google.com/o/oauth2/v2/auth?' + ['client_id=' + encodeURIComponent(CFG.clientId),
-    'redirect_uri=' + encodeURIComponent(CFG.app), 'response_type=id_token', 'scope=' + encodeURIComponent('openid email profile'),
+    'redirect_uri=' + encodeURIComponent(location.origin + '/app/'), 'response_type=id_token', 'scope=' + encodeURIComponent('openid email profile'),
     'nonce=' + nonce, 'prompt=select_account'].join('&');
   appEl().innerHTML = '<div class="card"><img src="/logo.svg" alt="" style="height:44px;margin-bottom:8px"><h1>Staff HUB</h1><p style="margin:-4px 0 12px;font-size:13px;opacity:.65">by EzerOS</p>' + (msg ? '<p class="err">' + esc(msg) + '</p>' : '') +
     '<p>Sign in with Google, or get a code by email. You stay signed in for 30 days.</p>' +
@@ -287,6 +289,8 @@ function appLogin(tok, pick) {
     if (d.choose) { pickChurch(tok, d.choose, d.email); return; }
     setChurch(d.church); store('_s', d.session); store('_e', d.email); store('_t', '1');
     try { localStorage.setItem('ez_app_list', JSON.stringify(d.churches || [])); } catch (e) {}
+    var ret = ''; try { ret = localStorage.getItem('ez_app_ret') || ''; localStorage.removeItem('ez_app_ret'); localStorage.removeItem('ez_app_pick'); } catch (e) {}
+    if (ret && /^\/[a-z0-9-]+$/.test(ret) && ret !== location.pathname) { location.replace(ret); return; }   // back to the church's own link
     show();
   }).catch(function () { signIn('Couldn\u2019t reach EzerOS. Check your connection and try again.'); });
 }
@@ -319,7 +323,7 @@ function codeScreen(email, msg) {
 }
 function verifyCode(email, code, church) {
   appEl().innerHTML = '<div class="card"><div class="spin"></div><p>Signing you in…</p></div>';
-  codePost('/app/code/verify', { email: email, code: code, church: church || '' }).then(function (j) {
+  codePost('/app/code/verify', { email: email, code: code, church: church || (PRESET ? PRESET.id : '') }).then(function (j) {
     if (!j.ok) { codeScreen(email, j.error); return; }
     var d = j.data;
     if (d.choose) {
@@ -548,7 +552,7 @@ function start() {
   if (m) {
     var tok = decodeURIComponent(m[1]); history.replaceState(null, '', location.pathname);
     if (jwtPayload(tok).nonce !== store('_n')) { signIn(); return; }
-    appLogin(tok, store('_pick') || '');
+    appLogin(tok, (function () { try { return localStorage.getItem('ez_app_pick') || ''; } catch (e) { return ''; } })());
     return;
   }
   if (!CHURCH || !store('_s')) { signIn(); return; }

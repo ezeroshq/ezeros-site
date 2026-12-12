@@ -9,6 +9,9 @@ function hsl(c){var r=c.r/255,g=c.g/255,b=c.b/255,mx=Math.max(r,g,b),mn=Math.min
 function rgb(h,s,l){function k(p,q,t){if(t<0)t+=1;if(t>1)t-=1;return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p;}if(!s){var v=l*255;return{r:v,g:v,b:v,a:1};}var q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;return{r:k(p,q,h+1/3)*255,g:k(p,q,h)*255,b:k(p,q,h-1/3)*255,a:1};}
 function css(c){return'rgb('+Math.round(c.r)+','+Math.round(c.g)+','+Math.round(c.b)+')';}
 function put(el,p,v){if(!el.hasAttribute('data-ezfx')){var o={};['color','background-color','opacity'].forEach(function(k){o[k]=[el.style.getPropertyValue(k),el.style.getPropertyPriority(k)];});el.setAttribute('data-ezfx',JSON.stringify(o));}el.style.setProperty(p,v,'important');}
+function undo(el){var o={};try{o=JSON.parse(el.getAttribute('data-ezfx'));}catch(e){}['color','background-color','opacity'].forEach(function(k){var v=o[k];if(v&&v[0])el.style.setProperty(k,v[0],v[1]);else el.style.removeProperty(k);});el.removeAttribute('data-ezfx');}
+// A class change (a tab or year switched on or off) can change the colours, so that element's old fixes come off first (Dec 11: 2026 stayed lit after tapping 2027).
+function unfix(el){if(el.nodeType!==1)return;if(el.hasAttribute('data-ezfx'))undo(el);[].forEach.call(el.querySelectorAll('[data-ezfx]'),undo);if(el.parentElement&&el.parentElement.hasAttribute('data-ezfx'))undo(el.parentElement);}
 function reset(){[].forEach.call(D.querySelectorAll('[data-ezfx]'),function(el){var o={};try{o=JSON.parse(el.getAttribute('data-ezfx'));}catch(e){}['color','background-color','opacity'].forEach(function(k){var v=o[k];if(v&&v[0])el.style.setProperty(k,v[0],v[1]);else el.style.removeProperty(k);});el.removeAttribute('data-ezfx');});}
 function bgOf(el){var L=[],n=el,own=null;while(n&&n.nodeType===1){var cs=getComputedStyle(n);if(cs.backgroundImage&&cs.backgroundImage!=='none'&&!/^(HTML|BODY)$/.test(n.tagName))return null;var c=P(cs.backgroundColor);if(c&&c.a>0){if(!own)own=n;L.push(c);if(c.a>=1)break;}n=n.parentElement;}
   var base=W.__ezBase||{r:255,g:255,b:255,a:1},o=base;for(var i=L.length-1;i>=0;i--)o=O(L[i],o);return{c:o,own:own};}
@@ -37,7 +40,7 @@ function fix(el){
 }
 function scan(root){var a=(root.nodeType===1?[root]:[]).concat([].slice.call((root.querySelectorAll?root:D).querySelectorAll('*')));for(var i=0;i<a.length;i++){try{fix(a[i]);}catch(e){}}}
 function later(n){Q.push(n);if(busy)return;busy=1;setTimeout(function(){busy=0;var q=Q;Q=[];q.forEach(function(x){if(x.isConnected)scan(x);});},120);}
-function start(){scan(D.body);new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='childList')[].forEach.call(m.addedNodes,function(x){if(x.nodeType===1)later(x);else if(x.parentElement)later(x.parentElement);});else if(m.target.nodeType===1)later(m.target);else if(m.target.parentElement)later(m.target.parentElement);});}).observe(D.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','hidden','open']});}
+function start(){scan(D.body);new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='childList')[].forEach.call(m.addedNodes,function(x){if(x.nodeType===1)later(x);else if(x.parentElement)later(x.parentElement);});else if(m.target.nodeType===1){if(m.type==='attributes'&&m.attributeName==='class'){unfix(m.target);if(m.target.parentElement)later(m.target.parentElement);}later(m.target);}else if(m.target.parentElement)later(m.target.parentElement);});}).observe(D.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','hidden','open']});}
 W.__ezLegible=scan;W.__ezLegibleRedo=function(base){W.__ezBase=base||null;reset();scan(D.body);};
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();
 })();

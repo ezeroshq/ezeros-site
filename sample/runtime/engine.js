@@ -14,6 +14,7 @@ export function runHub(church, viewer, job, opts) {
   const ctx = { workbook: church.workbook, props: church.props, cache: church.cache, tz: church.tz, hubUrl: church.hubUrl, owner: church.owner, viewer: viewer || '' };
   const S = makeServices(ctx); S.G = {};
   if (church.overrides) Object.assign(S, church.overrides(ctx, church));
+  ctx.services = S;   // the services this run uses (tests and server jobs)
   let value, error;
   try {
     const hub = makeHub(S); ctx.templates = S.templates;

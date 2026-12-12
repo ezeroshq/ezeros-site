@@ -60,7 +60,7 @@ var CFG = {
   server: W + '/app/door?church=' + encodeURIComponent(CHURCH),
   gdoor: 'https://ezeros.invalid/no-google-door',   // web app churches have no Google HUB
   door: '',
-  doorId: 'no-google-door', hub: 'https://ezeros.invalid/no-google-hub', hubId: 'no-google-hub',
+  doorId: 'no-google-door', hub: location.origin + location.pathname, hubId: 'no-google-hub',   // HUB links and embedded cards point at this page
   clientId: '855217310153-ac7ul6ghe1nsqqfo3hrg5qd77h0qe1s6.apps.googleusercontent.com',
   key: 'ez_app_' + CHURCH,
   app: location.origin + location.pathname

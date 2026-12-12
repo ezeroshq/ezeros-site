@@ -176,7 +176,7 @@ const TYPES0 = [{name:'Vacation',kind:'yearly',days:10,counts:'weekdays',paid:tr
 const blank = () => ({ step: 0, church: { look_theme: 'dark', look_font: 'Lexend', timezone: 'America/New_York', first_year: String(new Date().getMonth() >= 9 ? new Date().getFullYear() + 1 : new Date().getFullYear()), handbook_version: '1' },
   features: Object.fromEntries(FEATURES.map(f => [f[0], f[3]])), staff: [], timeoff: TYPES0.map(t => Object.assign({}, t)), timeoff_people: [],
   board: [], budgetText: '', access: [], handbookName: '', logoName: '', tools: blankTools(), money: {}, key: {}, src: blankSrc() });
-const blankSrc = () => ({ timeoff_from_handbook: true, staff_from_workspace: true, workweek: 'Monday–Friday', closed_days: '', headshots_url: '' });
+const blankSrc = () => ({ timeoff_from_handbook: true, staff_from_workspace: false, workweek: 'Monday–Friday', closed_days: '', headshots_url: '' });
 const SPEND = { ramp: 'Ramp', brex: 'Brex', bill: 'BILL Spend & Expense', expensify: 'Expensify' };
 const RECEIPTS = [['', 'Choose…'], ['ramp', 'Ramp'], ['brex', 'Brex'], ['bill', 'BILL Spend & Expense (Divvy)'], ['expensify', 'Expensify'], ['spark', 'SparkReceipt'],
   ['quickbooks', 'They attach them in QuickBooks'], ['paper', 'Paper or email to the finance office'], ['none', 'We don’t have church cards']];
@@ -212,7 +212,7 @@ const adminOk = () => emails(S.key.admins).some(isEmail) || S.staff.some(p => p.
 const initials = n => String(n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() || '?';
 
 const STEPS = [
-  { id: 'church', t: 'Your church', draw: drawChurch, ok: () => ['church_name', 'church_short_name', 'church_domain', 'sender_name', 'contact_name', 'contact_email', 'workspace_admin'].every(k => String(S.church[k] || '').trim()) },
+  { id: 'church', t: 'Your church', draw: drawChurch, ok: () => ['church_name', 'church_short_name', 'sender_name', 'contact_name', 'contact_email'].every(k => String(S.church[k] || '').trim()) },
   { id: 'handbook', t: 'Handbook', draw: drawHandbook, ok: () => hasHB() || !!S.no_handbook },
   { id: 'features', t: 'Features', draw: drawFeatures, ok: () => Object.values(S.features).some(Boolean) },
   { id: 'money', t: 'Receipts & pay', draw: drawMoney, ok: () => !!S.money.receipts },
@@ -220,7 +220,6 @@ const STEPS = [
   { id: 'timeoff', t: 'Time off', draw: drawTimeoff, show: () => S.features.pto, ok: () => fromHB() || S.timeoff.some(t => t.name) },
   { id: 'tools', t: 'Tools & links', draw: drawTools, ok: () => ['comms_url', 'facilities_url', 'monday_url', 'calendar_feed'].every(k => !String(S.tools[k] || '').trim() || isUrl(S.tools[k])) },
   { id: 'board', t: 'Board & budget', draw: drawBoard, show: () => S.features.board || S.features.budget || S.features.cash_flow || S.features.big_purchases, ok: () => true },
-  { id: 'access', t: 'Build access', draw: drawAccess, ok: () => !!S.church.account_status && String(S.church.account_phone || '').replace(/\D/g, '').length >= 10 },
   { id: 'review', t: 'Review & send', draw: drawReview, ok: () => !!S.sentId }
 ];
 const visible = () => STEPS.filter(s => !s.show || s.show());
@@ -253,17 +252,17 @@ function set(path, v) { const ks = path.split('.'), last = ks.pop(); const o = k
 
 // ── 1. Church ──
 function drawChurch() {
-  return '<section class="card"><h1>Tell us about your church</h1><p class="lead">The basics we need to build your HUB inside your church’s Google Workspace. Fields marked * are required.</p>' +
-    '<div class="note" style="margin-bottom:18px"><b>You won’t do any technical work.</b> Before your build, whoever manages your Google Workspace creates one account for us, <b>ezeros@' + esc(domain() || 'yourchurch.org') + '</b>, and gives it administrator rights. We build, connect and maintain everything from there, and you can remove that access at any time. How we handle your church’s information: <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</div><div class="grid">' +
+  return '<section class="card"><h1>Tell us about your church</h1><p class="lead">The basics we need to set up your church’s Staff HUB. Fields marked * are required.</p>' +
+    '<div class="note" style="margin-bottom:18px"><b>You won’t do any technical work.</b> Your HUB lives on EzerOS in its own private space for your church. Staff and leaders sign in at <b>EzerOS.com/app</b> with Google or with a code we email them, using any email address: church, Gmail, iCloud or any other. There’s nothing to install and no accounts to create. How we handle your church’s information: <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</div><div class="grid">' +
     field('church.church_name', 'Church legal name', { req: 1, ph: 'Grace Community Church', hint: 'As it appears on your nonprofit paperwork.' }) +
     field('church.church_short_name', 'Short name', { req: 1, ph: 'Grace', hint: 'Used in emails: “Grace Staff Assistant”.' }) +
-    field('church.church_domain', 'Staff email domain', { req: 1, ph: 'gracechurch.org', hint: 'The part after @ in your church emails. Staff can also use a personal email (Gmail, iCloud and others).' }) +
+    field('church.church_domain', 'Church email domain (if you have one)', { ph: 'gracechurch.org', hint: 'The part after @ in church emails. No church emails? Leave it blank. Everyone can use a personal email.' }) +
     field('church.church_city', 'City', { ph: 'Raleigh', hint: 'Helps clean up merchant names on card statements.' }) +
     field('church.timezone', 'Time zone', { req: 1, options: TZ }) +
     field('church.sender_name', 'How staff emails are signed', { req: 1, ph: 'Pastor Sam', hint: 'Reminder and welcome emails use this.' }) +
     field('church.contact_name', 'Main contact name', { req: 1, auto: 'name', hint: 'Who we work with during setup.' }) +
     field('church.contact_email', 'Main contact email', { req: 1, type: 'email', check: 'email', auto: 'email' }) +
-    field('church.workspace_admin', 'Who manages your Google Workspace?', { req: 1, type: 'email', check: 'email', hint: 'Their email. They’ll create the EzerOS account below.' }) +
+    field('church.email_system', 'What your church uses for email (optional)', { options: [['', 'Not sure'], ['google', 'Google Workspace'], ['microsoft', 'Microsoft 365 / Outlook'], ['other', 'Something else'], ['none', 'No church email']], hint: 'Only so we know which calendars and files you may want linked. It doesn’t change how anyone signs in.' }) +
     field('church.look_theme', 'HUB look for everyone', { options: [['dark', 'Dark (recommended)'], ['light', 'Light']], hint: 'Everyone starts here, then can switch Light/Dark, the header style and their font from their photo menu.' }) +
     field('church.look_font', 'Starting font', { options: [['Lexend', 'Lexend (easy to read, recommended)'], ['Inter', 'Inter'], ['DM Sans', 'DM Sans'], ['Plus Jakarta Sans', 'Plus Jakarta Sans'], ['Open Sans', 'Open Sans'], ['Nunito', 'Nunito'], ['Poppins', 'Poppins']], hint: 'Any Google Font works. Staff can pick their own.' }) +
     '<div class="f full"><span class="l">Church logo (optional)</span><div class="drop" id="logodrop" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">' +
@@ -314,11 +313,11 @@ function drawStaff() {
   const sups = S.staff.filter(p => p.name && isEmail(p.email));
   const roleList = ROLES.filter(r => (r[0] !== 'budget_admins' || S.features.budget) && (!/^board/.test(r[0]) || S.features.board) && (r[0] !== 'hours_admins' || S.features.time_clock) && (r[0] !== 'handbook_admins' || S.features.handbook) && (r[0] !== 'corrections' || S.features.corrections) && (r[0] !== 'finance_approvers' || S.features.reimbursements || S.features.card_receipts));
   const typed = S.staff.some(p => p.name || p.email);
-  return '<section class="card"><h1>Your staff</h1><p class="lead">No need to type everyone in. Names and emails come from your Google Workspace once your EzerOS account is set up. For the rest, send a staff report from your payroll app.</p>' +
+  return '<section class="card"><h1>Your staff</h1><p class="lead">No need to type everyone in. Send a staff report from your payroll app and we add everyone for you, or type people in below. Any email works for each person: church, Gmail, iCloud or another.</p>' +
     '<div class="f full"><span class="l">Staff report from payroll (recommended)</span>' + fileBox('staff', FILES.staff && FILES.staff.name, S.staffFileName, 'An employee list or census report with job title, hire date, birthday and hourly or salaried. Excel, CSV or PDF, up to 15 MB.', '.csv,.xlsx,.xls,.pdf') + '</div>' +
-    '<div class="grid" style="margin-top:16px">' + field('src.headshots_url', 'Staff headshots folder (optional)', { full: 1, type: 'url', ph: 'https://drive.google.com/… or https://www.dropbox.com/…', hint: 'A shared Google Drive or Dropbox folder, one photo per person. Each person’s photo sits in the corner of every HUB page. Without one, we use their Google account photo.' }) + '</div></section>' +
+    '<div class="grid" style="margin-top:16px">' + field('src.headshots_url', 'Staff headshots folder (optional)', { full: 1, type: 'url', ph: 'https://drive.google.com/… or https://www.dropbox.com/…', hint: 'A shared Google Drive or Dropbox folder, one photo per person. Each person’s photo sits in the corner of every HUB page. Without one, we use their Google photo if they sign in with Google, or their initials.' }) + '</div></section>' +
     '<section class="card"><h1 style="font-size:clamp(24px,3vw,32px)">Key people</h1><p class="lead">Just the few people with extra jobs. Separate more than one email with commas.</p><div class="grid">' +
-    field('key.admins', 'HUB admin', { req: 1, full: 1, ph: 'pastor@' + (domain() || 'yourchurch.org'), hint: 'Runs the HUB and changes settings. The first one is the owner.' }) +
+    field('key.admins', 'HUB admin', { req: 1, full: 1, ph: 'pastor@' + (domain() || 'yourchurch.org'), hint: 'Runs the HUB and changes settings. The first one is the owner. Any email works.' }) +
     (S.features.reimbursements || S.features.card_receipts || S.features.big_purchases ? field('key.finance_approvers', 'Who approves money', { full: 1, hint: 'Approves reimbursements and big purchases. Leave blank and the HUB admin does it.' }) : '') +
     (S.features.budget || S.features.cash_flow ? field('key.budget_admins', 'Who sees every budget', { full: 1, hint: 'Usually your finance person. Each ministry leader sees only their own; we set that up with you.' }) : '') +
     (S.features.board ? field('key.board_admins', 'Who manages the board page', { full: 1 }) : '') +
@@ -428,23 +427,6 @@ function drawHandbook() {
     '</section>' + navBtns();
 }
 
-// ── Build access: the one account we build the HUB from ──
-function drawAccess() {
-  const d = esc(domain() || 'yourchurch.org');
-  return '<section class="card"><h1>Build access</h1><p class="lead">We build your HUB from one account in your church’s Google Workspace: <b>ezeros@' + d + '</b>. It belongs to your church, and you can turn it off any time. This is the only technical step, and it takes about 5 minutes for whoever manages your Google Workspace.</p>' +
-    '<ol style="line-height:1.7;margin:0 0 14px;padding-left:22px">' +
-    '<li>Go to <a href="https://admin.google.com" target="_blank" rel="noopener">admin.google.com</a> and sign in as your Workspace admin.</li>' +
-    '<li><b>Directory → Users → Add new user.</b> First name <b>EzerOS</b>, last name <b>Build</b>, email <b>ezeros@' + d + '</b>.</li>' +
-    '<li>Set a temporary password and leave “Ask for a new password when they sign in” on. <b>Don’t type the password on this page.</b></li>' +
-    '<li>Open the new user → <b>Admin roles and privileges → Assign role → Super Admin</b>. That lets us approve the HUB’s Google permissions and share its calendar.</li>' +
-    '<li>We’ll call or text the number below for the temporary password, then change it and turn on 2-step sign-in.</li></ol>' +
-    '<div class="grid">' +
-    field('church.account_status', 'Is the account ready?', { req: 1, options: [['', 'Choose…'], ['done', 'Yes, ezeros@' + (domain() || 'yourchurch.org') + ' is made and is a Super Admin'], ['later', 'Not yet. We’ll make it before our build call']] }) +
-    field('church.account_phone', 'Phone for the password hand-off', { req: 1, type: 'tel', ph: '(919) 555-0123', hint: 'Whoever made the account. A 2-minute call; we never ask for it by email or on this page.' }) +
-    field('church.workspace_plan', 'Your Google Workspace plan', { options: [['', 'Not sure'], ['nonprofits', 'Google for Nonprofits'], ['starter', 'Business Starter'], ['standard', 'Business Standard or higher'], ['none', 'We don’t have Google Workspace yet']], hint: 'Not sure? We’ll check on the call.' }) +
-    '</div></section>';
-}
-
 // ── 3b. Receipts & pay ──
 function drawMoney() {
   const M = S.money, r = M.receipts, app = SPEND[r];
@@ -478,13 +460,13 @@ function drawReview() {
   if (S.sentId) return '<section class="card done"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#2f8a5b"/><path d="M19 33l9 9 17-19" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
     '<h1>Thank you. Your setup is with us.</h1><p class="lead" style="margin:10px auto">Reference <b>' + esc(S.sentId) + '</b>. We’ll read everything and reach out within two business days to schedule your build.</p>' +
     ((S.unsent || []).length ? '<p class="lead" style="margin:10px auto"><b>Please email ' + S.unsent.map(esc).join(' and ') + ' to <a href="mailto:help@ezeros.com">help@ezeros.com</a></b> with your reference number.</p>' : '') +
-    '<p class="lead" style="margin:10px auto"><b>One thing to do before then:</b> have your Google Workspace admin create the account <b>ezeros@' + esc(domain() || 'yourchurch.org') + '</b> with administrator rights. We’ll set it up with you on a short call. You can close this page.</p>' +
+    '<p class="lead" style="margin:10px auto">There’s nothing else to set up on your end. When your HUB is ready, everyone signs in at <b>EzerOS.com/app</b>. You can close this page.</p>' +
     '<button class="b g" type="button" data-act="restart">Start a new setup</button></section>';
   const a = answers(), on = FEATURES.filter(f => a.features[f[0]]);
   const missing = visible().filter(s => s.id !== 'review' && !s.ok());
   return '<section class="card"><h1>Review and send</h1><p class="lead">Check the summary, then send it to EzerOS. Nothing goes live until we’ve reviewed it with you.</p>' +
     '<div class="sum"><div><b>' + on.length + '</b><span>features</span></div><div><b>' + on.filter(f => f[4]).length + '</b><span>add-ons</span></div><div><b>' + (hasHB() ? '✓' : '–') + '</b><span>handbook</span></div><div><b>' + (S.staffFileName ? '✓' : a.staff.filter(p => p.name).length || '–') + '</b><span>' + (S.staffFileName ? 'staff report' : 'staff typed in') + '</span></div></div>' +
-    '<p><b>' + esc(a.church.church_name || 'Your church') + '</b> · ' + esc(domain() || 'no domain yet') + ' · ' + esc((TZ.filter(t => t[0] === a.church.timezone)[0] || ['', ''])[1]) + ' time</p>' +
+    '<p><b>' + esc(a.church.church_name || 'Your church') + '</b> · ' + esc(domain() || 'personal emails') + ' · ' + esc((TZ.filter(t => t[0] === a.church.timezone)[0] || ['', ''])[1]) + ' time</p>' +
     '<p><b>Features:</b> ' + (on.map(f => esc(f[1])).join(', ') || 'none') + '</p>' +
     (fromHB() ? '<p><b>Time off:</b> from your handbook</p>' : '') + (a.money.receipts ? '<p><b>Receipts:</b> ' + esc((RECEIPTS.filter(x => x[0] === a.money.receipts)[0] || ['', ''])[1]) + (a.money.payroll_provider ? ' · <b>Payroll:</b> ' + esc(a.money.payroll_provider) : '') + '</p>' : '') +
     (!fromHB() && a.timeoff.length ? '<p><b>Time off:</b> ' + a.timeoff.map(t => esc(t.name) + ' (' + t.days + (t.kind === 'per_event' ? ' per event' : ' a year') + ')').join(', ') + '</p>' : '') +

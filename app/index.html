@@ -268,8 +268,14 @@ function signIn(msg) {
     'redirect_uri=' + encodeURIComponent(CFG.app), 'response_type=id_token', 'scope=' + encodeURIComponent('openid email profile'),
     'nonce=' + nonce, 'prompt=select_account'].join('&');
   appEl().innerHTML = '<div class="card"><img src="/logo.svg" alt="" style="height:44px;margin-bottom:8px"><h1>Staff HUB</h1><p style="margin:-4px 0 12px;font-size:13px;opacity:.65">by EzerOS</p>' + (msg ? '<p class="err">' + esc(msg) + '</p>' : '') +
-    '<p>Sign in with the Google account your church uses for the HUB. You stay signed in for 30 days.</p>' +
-    '<a class="btn" href="' + u + '"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.2 5.6c4.2-3.9 7.1-9.6 7.1-17z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2 1.4-4.7 2.3-8.7 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Sign in with Google</a></div>';
+    '<p>Sign in with Google, or get a code by email. You stay signed in for 30 days.</p>' +
+    '<a class="btn" href="' + u + '"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.2 5.6c4.2-3.9 7.1-9.6 7.1-17z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2 1.4-4.7 2.3-8.7 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Sign in with Google</a>' +
+    '<div style="display:flex;align-items:center;gap:8px;margin:16px 0 12px;font-size:12px;opacity:.6"><span style="flex:1;border-top:1px solid currentColor;opacity:.3"></span>or<span style="flex:1;border-top:1px solid currentColor;opacity:.3"></span></div>' +
+    '<input id="ezEmail" type="email" autocomplete="email" placeholder="you@email.com" style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid rgba(128,128,128,.4);font-size:16px;margin-bottom:8px;background:transparent;color:inherit">' +
+    '<button class="btn" id="ezSend" style="width:100%;justify-content:center;cursor:pointer">Email me a code</button>' +
+    '<p style="font-size:12px;opacity:.65;margin-top:10px">Works with any email your church added you with.</p></div>';
+  var se = document.getElementById('ezSend'), em = document.getElementById('ezEmail');
+  if (se) { se.onclick = function () { sendCode(em.value); }; em.onkeydown = function (e) { if (e.key === 'Enter') sendCode(em.value); }; }
 }
 // Sign-in on the web app: the server checks the Google sign-in, finds this person's churches, and (with one church, or
 // after they pick) signs them in to that church's HUB.
@@ -288,6 +294,43 @@ function pickChurch(tok, list, email) {
   appEl().innerHTML = '<div class="card"><h1>Pick Your Church</h1><p>' + esc(email) + ' is on more than one church\u2019s HUB.</p>' +
     list.map(function (c, i) { return '<button class="btn" data-i="' + i + '" style="width:100%;justify-content:center;margin-top:10px;cursor:pointer">' + esc(c.name) + (c.test ? ' <small style="opacity:.6">(test)</small>' : '') + '</button>'; }).join('') + '</div>';
   Array.prototype.forEach.call(appEl().querySelectorAll('button[data-i]'), function (b) { b.onclick = function () { appLogin(tok, list[+b.dataset.i].id); }; });
+}
+// Sign-in with an emailed code: the server emails a 6-digit code to people on a church's list, then signs them in.
+function codePost(path, body) { return fetch(W + path, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
+function sendCode(email) {
+  email = String(email || '').trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { signIn('Enter your email address.'); return; }
+  appEl().innerHTML = '<div class="card"><div class="spin"></div><p>Sending your code…</p></div>';
+  codePost('/app/code/send', { email: email }).then(function (j) { if (!j.ok) { signIn(j.error); return; } codeScreen(email); })
+    .catch(function () { signIn('Couldn’t reach EzerOS. Check your connection and try again.'); });
+}
+function codeScreen(email, msg) {
+  appEl().innerHTML = '<div class="card"><h1>Check Your Email</h1>' + (msg ? '<p class="err">' + esc(msg) + '</p>' : '') +
+    '<p>If ' + esc(email) + ' is on a church’s HUB, a 6-digit code is on its way. It works for 10 minutes.</p>' +
+    '<input id="ezCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid rgba(128,128,128,.4);font-size:24px;letter-spacing:8px;text-align:center;margin-bottom:10px;background:transparent;color:inherit">' +
+    '<button class="btn" id="ezGo" style="width:100%;justify-content:center;cursor:pointer">Sign In</button>' +
+    '<p style="font-size:13px;margin-top:12px"><a href="#" id="ezAgain">Send a new code</a> · <a href="#" id="ezBack">Use another way</a></p></div>';
+  var c = document.getElementById('ezCode'); c.focus();
+  var go = function () { verifyCode(email, c.value, ''); };
+  document.getElementById('ezGo').onclick = go; c.onkeydown = function (e) { if (e.key === 'Enter') go(); };
+  c.oninput = function () { c.value = c.value.replace(/\D/g, '').slice(0, 6); if (c.value.length === 6) go(); };
+  document.getElementById('ezAgain').onclick = function (e) { e.preventDefault(); sendCode(email); };
+  document.getElementById('ezBack').onclick = function (e) { e.preventDefault(); signIn(); };
+}
+function verifyCode(email, code, church) {
+  appEl().innerHTML = '<div class="card"><div class="spin"></div><p>Signing you in…</p></div>';
+  codePost('/app/code/verify', { email: email, code: code, church: church || '' }).then(function (j) {
+    if (!j.ok) { codeScreen(email, j.error); return; }
+    var d = j.data;
+    if (d.choose) {
+      appEl().innerHTML = '<div class="card"><h1>Pick Your Church</h1><p>' + esc(email) + ' is on more than one church’s HUB.</p>' + d.choose.map(function (x, i) { return '<button class="btn" data-i="' + i + '" style="width:100%;justify-content:center;margin-top:10px;cursor:pointer">' + esc(x.name) + '</button>'; }).join('') + '</div>';
+      Array.prototype.forEach.call(appEl().querySelectorAll('button[data-i]'), function (b) { b.onclick = function () { verifyCode(email, d.code, d.choose[+b.dataset.i].id); }; });
+      return;
+    }
+    setChurch(d.church); store('_s', d.session); store('_e', d.email); store('_t', '1');
+    try { localStorage.setItem('ez_app_list', JSON.stringify(d.churches || [])); } catch (e) {}
+    show();
+  }).catch(function () { codeScreen(email, 'Couldn’t reach EzerOS. Try again.'); });
 }
 function jwtPayload(t) { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) { return {}; } }
 function fixLinks(html) { return String(html).replace(/(^|["'(=\s])undefined\?/g, function (m, a) { return a + CFG.hub + '?'; }).split(CFG.gdoor).join(CFG.hub).replace(new RegExp('https://script\\.google\\.com/[^"\'\\s]*(?:' + CFG.doorId + '|' + CFG.hubId + ')/exec', 'g'), CFG.hub); }

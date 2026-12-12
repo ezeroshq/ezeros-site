@@ -257,7 +257,7 @@ function drawChurch() {
     '<div class="note" style="margin-bottom:18px"><b>You won’t do any technical work.</b> Before your build, whoever manages your Google Workspace creates one account for us, <b>ezeros@' + esc(domain() || 'yourchurch.org') + '</b>, and gives it administrator rights. We build, connect and maintain everything from there, and you can remove that access at any time. How we handle your church’s information: <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</div><div class="grid">' +
     field('church.church_name', 'Church legal name', { req: 1, ph: 'Grace Community Church', hint: 'As it appears on your nonprofit paperwork.' }) +
     field('church.church_short_name', 'Short name', { req: 1, ph: 'Grace', hint: 'Used in emails: “Grace Staff Assistant”.' }) +
-    field('church.church_domain', 'Staff email domain', { req: 1, ph: 'gracechurch.org', hint: 'The part after @ in staff Google Workspace emails.' }) +
+    field('church.church_domain', 'Staff email domain', { req: 1, ph: 'gracechurch.org', hint: 'The part after @ in your church emails. Staff can also use a personal email (Gmail, iCloud and others).' }) +
     field('church.church_city', 'City', { ph: 'Raleigh', hint: 'Helps clean up merchant names on card statements.' }) +
     field('church.timezone', 'Time zone', { req: 1, options: TZ }) +
     field('church.sender_name', 'How staff emails are signed', { req: 1, ph: 'Pastor Sam', hint: 'Reminder and welcome emails use this.' }) +
@@ -328,7 +328,7 @@ function drawStaff() {
     people.map(([i, p]) => {
       const pre = 'staff.' + i + '.';
       return '<div class="person"><div class="ph"><span class="av" aria-hidden="true">' + esc(initials(p.name)) + '</span><b>' + esc(p.name || 'New person') + '</b><button class="x" type="button" data-del="staff" data-i="' + i + '" aria-label="Remove ' + esc(p.name || 'this person') + '">×</button></div>' +
-        '<div class="p3">' + field(pre + 'name', 'Full name', { req: 1 }) + field(pre + 'email', 'Church email', { req: 1, type: 'email', check: 'staffemail' }) + field(pre + 'title', 'Job title') +
+        '<div class="p3">' + field(pre + 'name', 'Full name', { req: 1 }) + field(pre + 'email', 'Email', { req: 1, type: 'email', check: 'staffemail', hint: 'Their church email, or a personal one if they don’t have one.' }) + field(pre + 'title', 'Job title') +
         field(pre + 'pay', 'Pay type', { options: [['salaried', 'Salaried'], ['hourly', 'Hourly']] }) +
         field(pre + 'supervisor', 'Supervisor', { options: [['', '—']].concat(sups.filter(s => s !== p).map(s => [s.email.toLowerCase(), s.name])) }) +
         field(pre + 'birthday', 'Birthday (MM-DD)', { ph: '03-14' }) + field(pre + 'start_date', 'Started on staff', { type: 'date' }) +
@@ -530,7 +530,7 @@ function check(input) {
   let msg = '';
   if (v && (kind === 'email' || kind === 'staffemail') && !isEmail(v)) msg = 'That email doesn’t look right.';
   if (v && kind === 'url' && !isUrl(v)) msg = 'Paste the full link, starting with https://';
-  if (!msg && v && kind === 'staffemail' && domain() && v.toLowerCase().split('@')[1] !== domain()) msg = 'Not on ' + domain() + '. Staff sign in with church accounts.';
+  // Any email works (Dec 12): people sign in to the HUB with Google or with a code emailed to them.
   input.classList.toggle('bad', !!msg); if (e) e.textContent = msg;
 }
 function wire() {

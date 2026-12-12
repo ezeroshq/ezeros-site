@@ -107,6 +107,9 @@ CFG.door = CFG.server || CFG.gdoor;
 /* Runs inside every page the app shows: google.script.run goes through the app door, and links to the Google HUB
    either stay in the app (pages it has) or open the Google version. */
 function ezShim(c) {
+  // Each page the app draws gets its own copy of this shim. A copy left over from the page before (View as switched in
+  // place, Dec 12) must not load the new page's cards: it would load them as the signed-in person, not the one viewed.
+  var ezGen = window.__ezGen = (window.__ezGen || 0) + 1, ezLive = function () { return window.__ezGen === ezGen; };
   // Saved page copies (Dec 10): at most 40, oldest dropped first, and a full browser drops old copies instead of failing,
   // so the sign-in and settings always have room.
   function ezKeep(L, pre, key, val) {
@@ -196,6 +199,7 @@ function ezShim(c) {
     f.srcdoc = '<style>html,body{overscroll-behavior:contain}*{-webkit-overflow-scrolling:touch;touch-action:manipulation}</style><script>(' + ezShim.toString() + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ');<\/script>' + hold(html);
   }
   function loadFrame(f) {
+    if (!ezLive()) return;
     if (f.getAttribute('data-ezgo')) return; f.setAttribute('data-ezgo', '1');
     var u = f.getAttribute('data-ezsrc').replace(/&amp;/g, '&'), q = (u.split('?')[1] || '').split('#')[0], params = {};
     q.split('&').forEach(function (kv) { if (!kv) return; var i = kv.indexOf('='); params[decodeURIComponent(i < 0 ? kv : kv.slice(0, i))] = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); });
@@ -219,7 +223,7 @@ function ezShim(c) {
     // even a card that already loaded once: if something points it at Google again, load it through the door
     f.removeAttribute('src'); f.removeAttribute('data-ezgo'); f.removeAttribute('data-ezready'); f.setAttribute('data-ezsrc', u); loadFrame(f);
   }
-  try { new MutationObserver(function (ms) { ms.forEach(function (m) {
+  try { new MutationObserver(function (ms) { if (!ezLive()) return; ms.forEach(function (m) {
     if (m.type === 'attributes') { if (m.target.tagName === 'IFRAME') grab(m.target); else if (m.target.tagName === 'A') relink(m.target.parentNode || document); return; }
     [].forEach.call(m.addedNodes, function (n) { if (n.nodeType !== 1) return; if (n.tagName === 'IFRAME') grab(n); else if (n.querySelectorAll) [].forEach.call(n.querySelectorAll('iframe[src]'), grab);
       if (n.tagName === 'A') { var u = appHref(n.getAttribute('href')); if (u) n.setAttribute('href', u); } else if (n.querySelectorAll) relink(n); });

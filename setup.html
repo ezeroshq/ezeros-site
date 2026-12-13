@@ -482,7 +482,8 @@ function drawReview() {
     (missing.length ? '<div class="note" style="margin-top:12px"><b>Not finished yet:</b> ' + missing.map(s => '<a href="#" data-go="' + STEPS.indexOf(s) + '">' + esc(s.t) + '</a>').join(', ') + '</div>' : '') +
     '<label class="tog" style="margin-top:16px"><input type="checkbox" data-pathb="church.announce_ok"' + (a.church.announce_ok ? ' checked' : '') + '><div><b>OK to announce us as an EzerOS founder church</b><span>We’d love to welcome you on our website, Instagram and Facebook. We only use your church’s name and city, and we’ll show you the post first.</span></div></label>' +
     '<div id="check" style="margin-top:16px" aria-live="polite"></div>' +
-    '<p style="margin-top:14px;font-size:13px;opacity:.75">By sending, you agree we can use these answers to build your Staff HUB, as described in our <a href="/privacy.html" target="_blank" rel="noopener">privacy policy</a>.</p>' +
+    '<div class="note" style="margin-top:16px"><b>Privacy And Permission</b><label class="tog" style="margin-top:10px"><input type="checkbox" data-pathb="church.consent_ok"' + (a.church.consent_ok ? ' checked' : '') + '><div><b>I’ve read the <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a> and I’m authorized to share this information for ' + esc(a.church.name || 'our church') + '</b><span>We use these answers and files only to build and run your Staff HUB. Your data stays in your church’s own private space, and you can ask us to export or delete it at any time.</span></div></label>' +
+    '<div class="grid" style="margin-top:10px">' + field('church.consent_name', 'Your full name', { ph: 'Jane Smith', auto: 'name', req: true }) + field('church.consent_role', 'Your role', { ph: 'Executive Pastor', req: true }) + '</div></div>' +
     '<div class="nav" style="margin-top:18px"><button class="b g" type="button" data-act="prev">← Back</button><span style="display:flex;gap:10px;flex-wrap:wrap"><button class="b g" type="button" data-act="download">Download a copy</button><button class="b" type="button" data-act="send"' + (missing.length ? ' disabled' : '') + '>Send to EzerOS</button></span></div></section>';
 }
 async function post(body) {
@@ -492,14 +493,17 @@ async function post(body) {
   if (!j.ok) throw new Error(j.error || 'Something went wrong.'); return j;
 }
 async function send(btn) {
-  btn.disabled = true; const box = el('check'); box.innerHTML = '<p>Sending…</p>';
+  const box = el('check'), A = answers(), C = A.church || {};
+  if (!C.consent_ok || !String(C.consent_name || '').trim() || !String(C.consent_role || '').trim()) { box.innerHTML = '<div class="note err">Before sending, check the privacy box and add your name and role.</div>'; return; }
+  C.consent_at = new Date().toISOString(); C.consent_text = 'Read the EzerOS Privacy Policy and authorized to share this information for ' + (C.name || 'the church') + '.';
+  btn.disabled = true; box.innerHTML = '<p>Sending…</p>';
   try {
     const files = ['staff', 'budget'].filter(k => FILES[k]).map(k => Object.assign({ kind: k }, FILES[k]));
     // Google takes about 50 MB in one send; files grow by a third on the way, so keep the total well under that.
     const mb = [HB, LOGO].concat(files).filter(Boolean).reduce((t, f) => t + String(f.data || '').length, 0) / 1048576;
     if (mb > 36) throw new Error('Your files are too big to send together (' + Math.round(mb * 0.75) + ' MB). Share the handbook as a Google Doc link instead of a file, or leave the largest file out and send it to us after.');
-    const j = await post({ action: 'submit', answers: answers(), handbook: HB, logo: LOGO ? { name: LOGO.name, type: LOGO.type, data: LOGO.data } : null, files: files });
-    try { fetch(CONSOLE_URL, { method: 'POST', body: JSON.stringify({ answers: answers() }), headers: { 'Content-Type': 'text/plain;charset=utf-8' } }); } catch (e) {}   // a copy for the EzerOS Console (answers only)
+    const j = await post({ action: 'submit', answers: A, handbook: HB, logo: LOGO ? { name: LOGO.name, type: LOGO.type, data: LOGO.data } : null, files: files });
+    try { fetch(CONSOLE_URL, { method: 'POST', body: JSON.stringify({ answers: A }), headers: { 'Content-Type': 'text/plain;charset=utf-8' } }); } catch (e) {}   // a copy for the EzerOS Console (answers only)
     S.sentId = j.id; S.problems = j.problems || []; S.unsent = files.length && !j.files_saved ? files.map(f => f.name) : []; save(); render();
   } catch (e) { box.innerHTML = '<p class="err" style="font-size:15px">' + esc(e.message) + '</p>'; btn.disabled = false; }
 }

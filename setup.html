@@ -395,7 +395,7 @@ function drawBoard() {
     const rows = parseBudget(S.budgetText), cats = Array.from(new Set(rows.map(r => r.category))), staff = S.staff.filter(p => p.name && isEmail(p.email));
     h += '<section class="card"><h1 style="font-size:clamp(24px,3vw,32px)">Budget</h1><p class="lead">Send this year’s budget the way you already have it. A QuickBooks budget report or your budget spreadsheet is perfect. Ministry leaders each see their own part; we set up who sees what with you on the call.</p>' +
       fileBox('budget', FILES.budget && FILES.budget.name, S.budgetFileName, 'Excel, CSV or PDF, up to 15 MB.', '.csv,.xlsx,.xls,.pdf') +
-      '<p class="l" style="margin:16px 0 6px">Or paste it: account code, category, account name, annual amount</p><textarea id="budget" rows="7" placeholder="5001	Missions	Missions Giving	12000" aria-label="Budget lines">' + esc(S.budgetText) + '</textarea>' +
+      '<p class="l" style="margin:16px 0 6px">Or paste it: account code, category, account name, annual amount, and (optional) QuickBooks parent</p><p class="hint" style="margin:0 0 6px">Use the QuickBooks parent only when a line sits under a different parent in QuickBooks than the ministry that runs it, like a Kids outreach line under Local Outreach. The ministry still sees and plans it.</p><textarea id="budget" rows="7" placeholder="5001	Missions	Missions Giving	12000" aria-label="Budget lines">' + esc(S.budgetText) + '</textarea>' +
       '<p class="hint" id="bhint" style="margin:8px 0 0">' + (rows.length ? rows.length + ' lines in ' + cats.length + ' categories · $' + Math.round(rows.reduce((a, r) => a + r.amount, 0)).toLocaleString() + ' total' : 'Tabs or commas between columns both work.') + '</p>' +
       (cats.length && staff.length ? '<h2 style="font-size:20px;margin:22px 0 8px">Who sees which budget (optional)</h2><div class="scroll"><table class="t"><thead><tr><th>Leader</th><th>Categories (comma-separated)</th><th>Plans months</th><th></th></tr></thead><tbody>' +
         S.access.map((x, i) => '<tr><td style="min-width:170px"><select data-path="access.' + i + '.email" aria-label="Leader"><option value="">Choose…</option>' + staff.map(p => '<option value="' + esc(p.email.toLowerCase()) + '"' + (x.email === p.email.toLowerCase() ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('') + '</select></td>' +
@@ -407,7 +407,7 @@ function drawBoard() {
 }
 function parseBudget(t) {
   return String(t || '').split(/\r?\n/).map(l => l.split(/\t|,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(x => x.replace(/^"|"$/g, '').trim())).filter(c => c.length >= 4 && c[1] && c[2])
-    .map(c => ({ code: c[0], category: c[1], account: c[2], amount: Number(String(c[3]).replace(/[$,\s]/g, '')) || 0 })).filter(r => !/^(account )?code$/i.test(r.code));
+    .map(c => ({ code: c[0], category: c[1], account: c[2], amount: Number(String(c[3]).replace(/[$,\s]/g, '')) || 0, parent: c[4] || '' })).filter(r => !/^(account )?code$/i.test(r.code));
 }
 
 // ── 2. Handbook ──

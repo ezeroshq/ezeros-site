@@ -137,6 +137,7 @@ table.t input[type=number]{min-width:64px}
 <script>
 {
 // Where submissions go: the EzerOS Setup Intake web app (Apps Script). Set when it is deployed.
+const CONSOLE_URL = 'https://ezeros-bethel-test.gage-c0c.workers.dev/app/setup';
 const INTAKE_URL = 'https://script.google.com/macros/s/AKfycbzXgID99l1osM9812I4SDW-D-ZZmTtPa2uE8G-uSi1O6y95fMSFOkBBfpzvh4zizogy/exec';
 const KEY = 'ezeros_setup_v1';
 
@@ -498,6 +499,7 @@ async function send(btn) {
     const mb = [HB, LOGO].concat(files).filter(Boolean).reduce((t, f) => t + String(f.data || '').length, 0) / 1048576;
     if (mb > 36) throw new Error('Your files are too big to send together (' + Math.round(mb * 0.75) + ' MB). Share the handbook as a Google Doc link instead of a file, or leave the largest file out and send it to us after.');
     const j = await post({ action: 'submit', answers: answers(), handbook: HB, logo: LOGO ? { name: LOGO.name, type: LOGO.type, data: LOGO.data } : null, files: files });
+    try { fetch(CONSOLE_URL, { method: 'POST', body: JSON.stringify({ answers: answers() }), headers: { 'Content-Type': 'text/plain;charset=utf-8' } }); } catch (e) {}   // a copy for the EzerOS Console (answers only)
     S.sentId = j.id; S.problems = j.problems || []; S.unsent = files.length && !j.files_saved ? files.map(f => f.name) : []; save(); render();
   } catch (e) { box.innerHTML = '<p class="err" style="font-size:15px">' + esc(e.message) + '</p>'; btn.disabled = false; }
 }

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>EzerOS Console</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1f2022;--card:#2c2e30;--line:rgba(255,255,255,.12);--tx:#eceae6;--mut:#b4b7ba;--blue:#2574a7;--ok:#3f8f55;--warn:#c98a1b;--bad:#d0573f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Open Sans",Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:22px 16px 60px}h1{font:600 28px Oswald,sans-serif;letter-spacing:.5px;text-transform:uppercase;margin:0}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:16px}.mut{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:12px}.card.wait{border-color:var(--warn)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.nm{font:600 19px Oswald,sans-serif;letter-spacing:.3px;text-transform:uppercase}
+.pill{font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 10px;text-transform:uppercase;letter-spacing:.4px}.p-live{background:rgba(63,143,85,.22);color:#8fd3a2}.p-trial{background:rgba(37,116,167,.25);color:#9fd0ee}.p-test{background:rgba(201,138,27,.22);color:#f1c77a}.p-held{background:rgba(208,87,63,.25);color:#f3a593}
+.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}.st div{background:rgba(255,255,255,.05);border-radius:12px;padding:8px 10px;font-size:12.5px;color:var(--mut)}.st b{display:block;font-size:15px;color:var(--tx)}
+.st b.bad{color:#f3a593}.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button,.b{font:inherit;font-weight:700;font-size:14px;border-radius:12px;padding:9px 15px;border:1px solid var(--line);background:transparent;color:var(--tx);cursor:pointer;min-height:42px}
+button.go{background:var(--blue);border-color:var(--blue);color:#fff}button.red{border-color:var(--bad);color:#f3a593}button:disabled{opacity:.5}
+input{font:inherit;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--tx)}
+.prob{font-size:14px;line-height:1.6;margin:8px 0}.err{color:#f3a593;font-weight:700;margin-top:8px}.okm{color:#8fd3a2;font-weight:700;margin-top:8px}
+h2{font:600 15px Oswald,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:var(--mut);margin:22px 0 10px}
+.login{max-width:380px;margin:60px auto}
+</style></head>
+<body><div class="wrap" id="app"><p class="mut">Loading…</p></div>
+<script>
+var SRV='https://ezeros-bethel-test.gage-c0c.workers.dev', TOK='', D=null, OPEN={}, MSG={}, LOGIN={step:'email',email:''};
+try{TOK=localStorage.getItem('ez_console_t')||'';}catch(e){}
+function el(i){return document.getElementById(i);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function api(op,body){body=body||{};body.token=TOK;return fetch(SRV+'/app/console/'+op,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();}).then(function(j){if(j&&j.signin){TOK='';try{localStorage.removeItem('ez_console_t');}catch(e){}D=null;draw();}return j;});}
+function ago(iso){if(!iso)return 'never';var m=Math.round((Date.now()-Date.parse(iso))/60000);if(m<2)return 'just now';if(m<60)return m+' min ago';var h=Math.round(m/60);if(h<48)return h+' hr ago';return Math.round(h/24)+' days ago';}
+function day(iso){return iso?new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';}
+function loginHtml(){var h='<div class="login card"><h1>EzerOS Console</h1><p class="mut">For the EzerOS team. We’ll email you a sign-in code.</p>';
+  if(LOGIN.step==='email')h+='<input id="lem" type="email" placeholder="you@haverics.com" value="'+esc(LOGIN.email)+'"><div class="btns"><button class="go" id="lsend">Email me a code</button></div>';
+  else h+='<p class="mut">Code sent to '+esc(LOGIN.email)+'.</p><input id="lcode" inputmode="numeric" maxlength="6" placeholder="6-digit code"><div class="btns"><button class="go" id="lver">Sign in</button><button id="lback">Use another email</button></div>';
+  return h+(LOGIN.err?'<div class="err">'+esc(LOGIN.err)+'</div>':'')+'</div>';}
+function pill(c){if(c.held)return '<span class="pill p-held">Held</span>';if(c.trial)return '<span class="pill p-trial">Trial</span>';if(c.test)return '<span class="pill p-test">Test</span>';return '<span class="pill p-live">Live</span>';}
+function link(id){var M={betheltrial:'BethelTrial',cedarhill:'CedarHill'};return 'EzerOS.com/'+esc(M[id]||id);}
+function churchCard(c){
+  if(c.error)return '<div class="card"><div class="row"><span class="nm">'+esc(c.name||c.id)+'</span><span class="pill p-held">No answer</span></div></div>';
+  var h='<div class="card"><div class="row"><div><div class="nm">'+esc(c.name||c.id)+'</div><div class="mut">'+(c.copiedFrom?'Copy of the Google HUB · ':'')+(c.fromSetup?'From its setup form · ':'')+link(c.id)+'</div></div>'+pill(c)+'</div>';
+  h+='<div class="st"><div><b>'+esc(c.version||'–')+'</b>version</div><div><b'+(c.timerErrors?' class="bad"':'')+'>'+(c.trial?'Off on trial':c.timersLast?ago(c.timersLast):'Not yet')+'</b>'+(c.timerErrors?c.timerErrors+' timer errors today':'timers')+'</div>'+
+    '<div><b>'+c.people+' people</b>'+(c.trial&&c.testers.length?c.testers.length+' can sign in now':'on the HUB')+'</div><div><b>'+(c.mailQueued?c.mailQueued+' waiting':c.mailSent+' sent')+'</b>email this week</div><div><b>Not yet</b>last backup (phase 4)</div></div>';
+  h+='<div class="btns">';
+  if(c.copiedFrom)h+='<button data-copy="1">Copy again from Google</button>';
+  if(c.trial&&!c.copiedFrom)h+='<button class="go" data-live="'+esc(c.id)+'">Go live</button>';
+  if(c.id!=='cedarhill')h+=c.held?'<button class="go" data-hold="'+esc(c.id)+'" data-on="0">Resume</button>':'<button class="red" data-hold="'+esc(c.id)+'" data-on="1">Hold</button>';
+  h+='<a class="b" href="'+(c.id==='betheltrial'?'/BethelTrial':c.id==='cedarhill'?'/CedarHill':'/app/')+'" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Open ↗</a></div>';
+  if(MSG[c.id])h+='<div class="'+(MSG[c.id].ok?'okm':'err')+'">'+esc(MSG[c.id].t)+'</div>';
+  return h+'</div>';}
+function googleCard(g){if(!g)return '';var ls=g.lastSync||{};
+  return '<div class="card"><div class="row"><div><div class="nm">Bethel Church</div><div class="mut">Google HUB · EzerOS.com/BethelChurch</div></div><span class="pill p-live">Live</span></div>'+
+  '<div class="st"><div><b>'+esc(g.version||'–')+'</b>version on the server copy</div><div><b'+(ls.ok===false?' class="bad"':'')+'>'+(ls.at?ago(ls.at):'–')+'</b>last sync with Google</div><div><b'+(g.failed?' class="bad"':'')+'>'+(g.failed?g.failed+' failed':(g.waiting||0)+' waiting')+'</b>saves to Google</div><div><b>Google</b>backups</div></div></div>';}
+function slugOf(n){return String(n||'').replace(/\b(church|the)\b/gi,'').replace(/[^A-Za-z0-9]+/g,'').slice(0,30)||'church';}
+function setupCard(s){var a=s.answers||{},c=a.church||{},st=(a.staff||[]).filter(function(p){return p&&p.email;}),o=OPEN[s.id];
+  var probs=[];st.forEach(function(p){if(!p.supervisor&&(p.roles||[]).indexOf('admins')<0)probs.push(esc(p.name||p.email)+' has no supervisor');if(!p.birthday)probs.push('No birthday for '+esc(p.name||p.email));});
+  if(!st.some(function(p){return (p.roles||[]).indexOf('admins')>=0;}))probs.unshift('Nobody is a HUB admin');
+  var h='<div class="card wait"><div class="row"><div><div class="nm">'+esc(s.name)+'</div><div class="mut">Setup form sent '+day(s.at)+' · '+st.length+' people'+(probs.length?' · '+probs.length+' thing'+(probs.length===1?'':'s')+' to check':'')+'</div></div><button data-rv="'+esc(s.id)+'">'+(o?'Close':'Review')+'</button></div>';
+  if(o){h+='<div class="mut" style="margin-top:12px">Contact: '+esc(c.contact_name||'')+' · '+esc(c.contact_email||'')+'</div>';
+    h+=probs.length?'<div class="prob">'+probs.slice(0,12).map(function(x){return '· '+x;}).join('<br>')+(probs.length>12?'<br>· and '+(probs.length-12)+' more':'')+'</div>':'<div class="okm">Nothing obvious to fix.</div>';
+    h+='<div class="mut" style="margin:12px 0 4px">Web address</div><div style="display:flex;align-items:center;gap:6px"><span class="mut">EzerOS.com/</span><input id="sl_'+esc(s.id)+'" value="'+esc(slugOf(c.church_short_name||s.name))+'"></div>';
+    h+='<div class="btns"><button class="go" data-mk="'+esc(s.id)+'">Create as trial</button></div><div class="mut" style="margin-top:6px">Trial: only their HUB admins sign in, no timers run, and email goes only to them and the EzerOS team until you tap Go live.</div>';
+    if(MSG['s'+s.id])h+='<div class="'+(MSG['s'+s.id].ok?'okm':'err')+'">'+esc(MSG['s'+s.id].t)+'</div>';}
+  return h+'</div>';}
+function draw(){var a=el('app');if(!TOK){a.innerHTML=loginHtml();return;}if(!D){a.innerHTML='<p class="mut">Loading…</p>';return;}
+  var waiting=D.setups.filter(function(s){return !s.church;}),done=D.setups.filter(function(s){return s.church;});
+  var h='<div class="top"><h1>EzerOS Console</h1><span class="mut">'+esc(D.me)+' · <a href="#" id="out" style="color:var(--mut)">Sign out</a></span></div>';
+  if(waiting.length)h+='<h2>Setup forms waiting · '+waiting.length+'</h2>'+waiting.map(setupCard).join('');
+  h+='<h2>Churches</h2>'+googleCard(D.google)+D.churches.slice().sort(function(x,y){return (x.test?1:0)-(y.test?1:0)||String(x.name).localeCompare(y.name);}).map(churchCard).join('');
+  if(done.length)h+='<h2>Setup forms used</h2><div class="card">'+done.map(function(s){return '<div class="row" style="padding:4px 0"><span>'+esc(s.name)+'</span><span class="mut">'+link(s.church)+' · '+day(s.doneAt)+'</span></div>';}).join('')+'</div>';
+  a.innerHTML=h;}
+function load(){if(!TOK){draw();return;}api('data').then(function(j){if(j.ok){D=j.data;}draw();}).catch(function(){el('app').innerHTML='<p class="err">Couldn’t reach the EzerOS server.</p>';});}
+document.addEventListener('click',function(e){var t=e.target.closest('button,a');if(!t)return;
+  if(t.id==='lsend'){var em=el('lem').value.trim().toLowerCase();if(!em)return;LOGIN.email=em;t.disabled=true;api('code/send',{email:em}).then(function(j){LOGIN.err=j.ok?'':j.error;if(j.ok)LOGIN.step='code';draw();});return;}
+  if(t.id==='lback'){LOGIN={step:'email',email:''};draw();return;}
+  if(t.id==='lver'){t.disabled=true;api('code/verify',{email:LOGIN.email,code:el('lcode').value}).then(function(j){if(j.ok){TOK=j.data.token;try{localStorage.setItem('ez_console_t',TOK);}catch(x){}LOGIN={step:'email',email:''};load();}else{LOGIN.err=j.error;draw();}});return;}
+  if(t.id==='out'){e.preventDefault();TOK='';try{localStorage.removeItem('ez_console_t');}catch(x){}D=null;draw();return;}
+  if(t.dataset.rv){OPEN[t.dataset.rv]=!OPEN[t.dataset.rv];draw();return;}
+  if(t.dataset.mk){var sid=t.dataset.mk,slug=el('sl_'+sid).value;t.disabled=true;t.textContent='Creating…';api('create',{setupId:sid,slug:slug}).then(function(j){MSG['s'+sid]={ok:j.ok,t:j.ok?'Created EzerOS.com/'+j.id+' as a trial.'+(j.problems&&j.problems.length?' To fix: '+j.problems.join(' · '):''):j.error};if(j.ok)MSG[j.id]=MSG['s'+sid];load();});return;}
+  if(t.dataset.hold){var id=t.dataset.hold,on=t.dataset.on==='1';if(on&&!confirm('Hold '+id+'? Nobody can sign in and no timers run until you tap Resume.'))return;t.disabled=true;api('hold',{church:id,on:on}).then(function(j){MSG[id]={ok:j.ok,t:j.ok?(j.held?'Held.':'Running again.'):j.error};load();});return;}
+  if(t.dataset.live){var lid=t.dataset.live;if(!confirm('Go live with '+lid+'? Everyone on their staff list can sign in, timers start and staff get emails.'))return;t.disabled=true;api('golive',{church:lid}).then(function(j){MSG[lid]={ok:j.ok,t:j.ok?'Live.':j.error};load();});return;}
+  if(t.dataset.copy){if(!confirm('Copy Bethel from Google again? This replaces everything in the trial copy.'))return;t.disabled=true;t.textContent='Copying…';api('copy').then(function(j){MSG.betheltrial={ok:j.ok,t:j.ok?'Copied '+j.tabs+' tabs in '+Math.round(j.ms/1000)+' s.':j.error||'Copy failed.'};load();});return;}});
+load();
+</script></body></html>

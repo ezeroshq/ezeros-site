@@ -360,7 +360,7 @@ function lookSave(html) { try {
 // New-look loading screen (skin test): only for people whose last page had the new look on. Everyone else keeps the one below.
 function skinLoader(page, L) {
   var names = { home: 'Home', projects: 'Projects', chat: 'Chat', calendar: 'Calendar', budget: 'Budgets', employment: 'My Employment', reimb: 'Reimbursements', receipts: 'Receipts', prayer: 'Prayer', care: 'Pastoral Care', huddle: 'Huddle', staff: 'Staff', settings: 'Settings', org: 'Org Chart', thermo: 'Building', request: 'Requests', passwords: 'Passwords', help: 'Get Help', feedback: 'HUB Feedback', givers: 'New Givers', board: 'Board', week: 'This Week' };
-  var a = L.acc || '#5B9BD5', hr = new Date().getHours(), greet = hr < 12 ? 'Good Morning' : hr < 17 ? 'Good Afternoon' : 'Good Evening';
+  var a = (function () { try { return localStorage.getItem('ez_skin_acc'); } catch (e) { return ''; } })() || L.acc || '#5B9BD5', hr = new Date().getHours(), greet = hr < 12 ? 'Good Morning' : hr < 17 ? 'Good Afternoon' : 'Good Evening';
   var title = page === 'home' ? greet + (L.first ? ', ' + L.first : '') : (names[page] || 'Staff HUB');
   var desk = window.innerWidth > 760, cur = ['home', 'projects', 'chat'].indexOf(page) >= 0 ? page : page === 'cal' ? 'calendar' : 'more';
   var css = '<style>#ezsl{position:fixed;inset:0;z-index:5;background:radial-gradient(circle at 30% 15%,#22324b 0,#0b1320 62%);color:#F3F6FA;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}' +

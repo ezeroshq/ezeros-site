@@ -1,0 +1,102 @@
+{
+ "updated": "2026-12-14",
+ "note": "Loading screen cards for the EzerOS Staff HUB. Numbers carry their source and an until date; expired cards drop out. Refreshed weekly.",
+ "cards": [
+  {
+   "k": "Leadership",
+   "q": "Management is doing things right; leadership is doing the right things.",
+   "w": "Peter Drucker",
+   "a": "What is the one right thing your team needs from you this week?"
+  },
+  {
+   "k": "By The Numbers",
+   "n": "22%",
+   "t": "of managers worldwide say they’re engaged at work, down from 31% in 2022.",
+   "w": "Gallup, State of the Global Workplace 2026",
+   "a": "Who on your team needs a word of encouragement today?",
+   "until": "2027-06-30"
+  },
+  {
+   "k": "Scripture",
+   "q": "Whoever would be great among you must be your servant.",
+   "w": "Mark 10:43 (ESV)",
+   "a": "What can you take off someone else’s plate today?"
+  },
+  {
+   "k": "By The Numbers",
+   "n": "24%",
+   "t": "of senior pastors seriously considered leaving full-time ministry in the past year.",
+   "w": "Barna, December 2025",
+   "a": "Pastors with strong support around them are far less likely to leave. Who are you checking on this week?",
+   "until": "2027-06-30"
+  },
+  {
+   "k": "Leadership",
+   "q": "Leadership is influence, nothing more, nothing less.",
+   "w": "John C. Maxwell",
+   "a": "Who did your words and actions influence yesterday?"
+  },
+  {
+   "k": "By The Numbers",
+   "n": "70%",
+   "t": "of the difference in how engaged a team is comes down to its manager.",
+   "w": "Gallup, 2026",
+   "a": "What does your team see from you on a hard day?",
+   "until": "2027-06-30"
+  },
+  {
+   "k": "Scripture",
+   "q": "Iron sharpens iron, and one man sharpens another.",
+   "w": "Proverbs 27:17 (ESV)",
+   "a": "Who sharpens you, and who are you sharpening?"
+  },
+  {
+   "k": "By The Numbers",
+   "n": "11",
+   "t": "new commitments to Christ per 100 worship attendees in 2025, down from 16 in 2016.",
+   "w": "Lifeway Research, 2025",
+   "a": "Who is one person outside the church you can invite this month?",
+   "until": "2027-06-30"
+  },
+  {
+   "k": "Think About It",
+   "q": "Who are you developing to do what you do?",
+   "w": "",
+   "a": "Name them. Then give them one real piece of your work this week."
+  },
+  {
+   "k": "By The Numbers",
+   "n": "31%",
+   "t": "of U.S. employees are engaged at work. 17% are actively disengaged.",
+   "w": "Gallup, 2026",
+   "a": "What would make your team’s work feel like it matters this week?",
+   "until": "2027-06-30"
+  },
+  {
+   "k": "Scripture",
+   "q": "Let us not grow weary of doing good, for in due season we will reap.",
+   "w": "Galatians 6:9 (ESV)",
+   "a": "Where do you need to keep going even though it’s slow?"
+  },
+  {
+   "k": "By The Numbers",
+   "n": "1.2%",
+   "t": "of pastors actually leave the pastorate each year, even though many feel worn out.",
+   "w": "Lifeway Research, 2025",
+   "a": "Staying isn’t the same as thriving. How is your own soul today?",
+   "until": "2027-06-30"
+  },
+  {
+   "k": "Think About It",
+   "q": "Who haven’t you thanked this week?",
+   "w": "",
+   "a": "A two-line message counts. Send it before lunch."
+  },
+  {
+   "k": "Scripture",
+   "q": "Shepherd the flock of God that is among you.",
+   "w": "1 Peter 5:2 (ESV)",
+   "a": "Who in your care hasn’t heard from you in a while?"
+  }
+ ]
+}

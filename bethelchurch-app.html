@@ -312,11 +312,13 @@ function viewAsBar(name) {
 function vaInitials(n) { return String(n || '').replace(/^(Pastor|Pr\.?|Rev\.?|Dr\.?)\s+/i, '').split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(); }
 function viewAsPicker() {
   var old = document.getElementById('ezvap'); if (old) old.remove();
+  // The New Look photo menu (where View As is tapped) closes first, or it stays open over the picker (Gage, Dec 14)
+  var sk = document.getElementById('sksheet'); if (sk) sk.classList.remove('on'); document.documentElement.classList.remove('ezlock');
   var bg = getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [255, 255, 255], dark = (+bg[0] * 299 + +bg[1] * 587 + +bg[2] * 114) / 1000 < 128;
   var C = dark ? { sh: '#2a2c2f', ink: '#ecebe8', mute: '#a6a8aa', line: '#3d4044', row: '#34373b', inp: '#1f2123', av: '#44474b' }
                : { sh: '#ffffff', ink: '#2f3133', mute: '#6b6e71', line: '#e6e3df', row: '#f4f2ef', inp: '#f7f6f4', av: '#d9d6d2' };
   var d = document.createElement('div'); d.id = 'ezvap';
-  d.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,0);transition:background .2s;display:flex;align-items:flex-end;justify-content:center;font-family:-apple-system,\'Open Sans\',sans-serif';
+  d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,0);transition:background .2s;display:flex;align-items:flex-end;justify-content:center;font-family:-apple-system,\'Open Sans\',sans-serif';
   d.innerHTML = '<div id="vaS" style="background:' + C.sh + ';color:' + C.ink + ';border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:82vh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .22s cubic-bezier(.2,.8,.2,1)">' +
     '<div style="padding:16px 18px 8px"><div style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:19px">View The HUB As</b><button type="button" id="vaX" aria-label="Close" style="font:inherit;font-size:22px;line-height:1;border:0;background:none;color:' + C.mute + ';padding:6px;cursor:pointer">&times;</button></div>' +
     '<input id="vaQ" type="search" placeholder="Search names" autocomplete="off" style="box-sizing:border-box;width:100%;margin-top:10px;font:inherit;font-size:16px;border:1px solid ' + C.line + ';background:' + C.inp + ';color:' + C.ink + ';border-radius:12px;padding:10px 12px"></div>' +
@@ -546,7 +548,7 @@ function show() {
     var keep = html.replace('"cached":false', '"cached":true');
     if (NOKEEP.indexOf(PAGE) < 0) ezKeepTop(CFG.key + homeKey(), keep);
     // A kept copy made with another look (dark/light, font) or an older EzerOS is swapped for the fresh page right away.
-    var sig = function (h) { return (String(h || '').match(/<!--ezsig:[^>]*-->/) || [''])[0]; };
+    var sig = function (h) { h = String(h || ''); return (h.match(/<!--ezsig:[^>]*-->/) || [''])[0] + (h.indexOf('id="ezskincss"') >= 0 ? ':new' : ':classic'); };   // a switch between the New Look and Classic redraws too (Dec 14)
     if (!saved || (SELF.indexOf(PAGE) < 0 && keep !== saved) || sig(keep) !== sig(saved)) render(html);
     if (PAGE === 'home' && !PARAMS.as) setTimeout(pushSetup, 2500);
     if (PARAMS.viewas && !PARAMS.as) setTimeout(viewAsPicker, 300);

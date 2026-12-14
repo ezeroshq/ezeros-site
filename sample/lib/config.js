@@ -161,7 +161,7 @@ export default {
  "policy_links": [],
  "handbook_url": "https://docs.google.com/document/d/HANDBOOK_DOC_ID/view",
  "handbook_version": "1",
- "handbook_label": "Version 1 \u00b7 January 2027",
+ "handbook_label": "Version 1 · January 2027",
  "handbook_changes": [],
  "reimbursements_drive_id": "",
  "receipts_start": "2027-01-01",
@@ -243,13 +243,13 @@ export default {
   [
    "5400",
    "Family",
-   "Men\u2019s Ministry",
+   "Men’s Ministry",
    2500
   ],
   [
    "5410",
    "Family",
-   "Women\u2019s Ministry",
+   "Women’s Ministry",
    2600
   ],
   [
@@ -345,43 +345,83 @@ export default {
   [
    "Erin Cole",
    "12-12",
-   1988, "", "erin@cedarhill.church", ""],
+   1988,
+   "",
+   "erin@cedarhill.church",
+   ""
+  ],
   [
    "Tom Walsh",
    "12-27",
-   1979, "", "tom@cedarhill.church", ""],
+   1979,
+   "",
+   "tom@cedarhill.church",
+   ""
+  ],
   [
    "Kayla Brooks",
    "01-08",
-   1999, "", "kayla@cedarhill.church", ""],
+   1999,
+   "",
+   "kayla@cedarhill.church",
+   ""
+  ],
   [
    "Luis Ortega",
    "02-19",
-   1994, "", "luis@cedarhill.church", ""],
+   1994,
+   "",
+   "luis@cedarhill.church",
+   ""
+  ],
   [
    "Priya Shah",
    "03-03",
-   1990, "", "priya@cedarhill.church", ""],
+   1990,
+   "",
+   "priya@cedarhill.church",
+   ""
+  ],
   [
    "Ben Walsh",
    "04-22",
-   1985, "", "ben@cedarhill.church", ""],
+   1985,
+   "",
+   "ben@cedarhill.church",
+   ""
+  ],
   [
    "Grace Kim",
    "05-14",
-   1997, "", "grace@cedarhill.church", ""],
+   1997,
+   "",
+   "grace@cedarhill.church",
+   ""
+  ],
   [
    "Marcus Lee",
    "06-30",
-   1983, "", "marcus@cedarhill.church", ""],
+   1983,
+   "",
+   "marcus@cedarhill.church",
+   ""
+  ],
   [
    "Dana Price",
    "08-09",
-   1972, "", "dana@cedarhill.church", ""],
+   1972,
+   "",
+   "dana@cedarhill.church",
+   ""
+  ],
   [
    "Sam Carter",
    "10-17",
-   1981, "", "sam@cedarhill.church", ""]
+   1981,
+   "",
+   "sam@cedarhill.church",
+   ""
+  ]
  ],
  "birthday_checks": {
   "start_year": 2027,
@@ -394,7 +434,7 @@ export default {
  "leader_accounts": {
   "joy.adams@gmail.com": {
    "name": "Joy Adams",
-   "ministry": "Women\u2019s Ministry"
+   "ministry": "Women’s Ministry"
   }
  },
  "leaders_hub_url": "",

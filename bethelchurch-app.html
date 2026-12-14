@@ -548,7 +548,7 @@ function show() {
     var keep = html.replace('"cached":false', '"cached":true');
     if (NOKEEP.indexOf(PAGE) < 0) ezKeepTop(CFG.key + homeKey(), keep);
     // A kept copy made with another look (dark/light, font) or an older EzerOS is swapped for the fresh page right away.
-    var sig = function (h) { h = String(h || ''); return (h.match(/<!--ezsig:[^>]*-->/) || [''])[0] + (h.indexOf('id="ezskincss"') >= 0 ? ':new' : ':classic'); };   // a switch between the New Look and Classic redraws too (Dec 14)
+    var sig = function (h) { h = String(h || ''); return (h.match(/<!--ezsig:[^>]*-->/) || [''])[0] + (h.indexOf('id="ezskincss"') >= 0 ? ':new' : ':classic') + ((h.match(/"home":(null|\{[^}]*\})/) || [''])[0]); };   // and a new Home order (Arrange Home) redraws too   // a switch between the New Look and Classic redraws too (Dec 14)
     if (!saved || (SELF.indexOf(PAGE) < 0 && keep !== saved) || sig(keep) !== sig(saved)) render(html);
     if (PAGE === 'home' && !PARAMS.as) setTimeout(pushSetup, 2500);
     if (PARAMS.viewas && !PARAMS.as) setTimeout(viewAsPicker, 300);

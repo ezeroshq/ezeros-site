@@ -356,9 +356,42 @@ var TIPS = ['Tap Arrange on your home page to make any tile Square, Slim or Larg
   'Tap the 🔔 on a project board to follow it.', 'Pull down at the top of any page to refresh it.', 'Hourly staff: My Hours is at the bottom of your time clock card.'];
 function lookSave(html) { try {
   var dark = /<!--ezsig:[^:>]*:dark:/.test(html), acc = (/<!--ezacc:(#[0-9a-f]{6})-->/i.exec(html) || [])[1], first = (/"first":"([^"\\]{1,30})"/.exec(html) || [])[1];
-  var L = JSON.parse(store('_look') || '{}'); if (/<!--ezsig:/.test(html)) L.dark = dark; if (acc) L.acc = acc; if (first) L.first = first; store('_look', JSON.stringify(L)); } catch (e) {} }
+  var L = JSON.parse(store('_look') || '{}'); if (/<!--ezsig:/.test(html)) { L.dark = dark; L.skin = /id="ezskincss"/.test(html); } if (acc) L.acc = acc; if (first) L.first = first; store('_look', JSON.stringify(L)); } catch (e) {} }
+// New-look loading screen (skin test): only for people whose last page had the new look on. Everyone else keeps the one below.
+function skinLoader(page, L) {
+  var names = { home: 'Home', projects: 'Projects', chat: 'Chat', calendar: 'Calendar', budget: 'Budgets', employment: 'My Employment', reimb: 'Reimbursements', receipts: 'Receipts', prayer: 'Prayer', care: 'Pastoral Care', huddle: 'Huddle', staff: 'Staff', settings: 'Settings', org: 'Org Chart', thermo: 'Building', request: 'Requests', passwords: 'Passwords', help: 'Get Help', feedback: 'HUB Feedback', givers: 'New Givers', board: 'Board', week: 'This Week' };
+  var a = L.acc || '#5B9BD5', hr = new Date().getHours(), greet = hr < 12 ? 'Good Morning' : hr < 17 ? 'Good Afternoon' : 'Good Evening';
+  var title = page === 'home' ? greet + (L.first ? ', ' + L.first : '') : (names[page] || 'Staff HUB');
+  var desk = window.innerWidth > 760, cur = ['home', 'projects', 'chat'].indexOf(page) >= 0 ? page : page === 'cal' ? 'calendar' : 'more';
+  var css = '<style>#ezsl{position:fixed;inset:0;z-index:5;background:radial-gradient(circle at 30% 15%,#22324b 0,#0b1320 62%);color:#F3F6FA;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}' +
+    '#ezsl .pr{position:absolute;top:0;left:0;right:0;height:3px;overflow:hidden}#ezsl .pr i{position:absolute;top:0;width:38%;height:3px;border-radius:3px;background:' + a + ';animation:ezslb 1.15s ease-in-out infinite}' +
+    '@keyframes ezslb{0%{left:-40%}100%{left:100%}}@keyframes ezslu{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}@keyframes ezsls{0%{background-position:-240px 0}100%{background-position:240px 0}}' +
+    '#ezsl .in{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 18px 90px}#ezsl.dk .in{margin-left:250px;max-width:900px;padding:22px 28px}' +
+    '#ezsl .top{display:flex;justify-content:flex-end;gap:8px;align-items:center}#ezsl .ez{background:' + a + ';color:#fff;font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px}#ezsl .me{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid ' + a + '}' +
+    '#ezsl .k{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;opacity:.7;margin-top:14px}#ezsl h1{font-size:28px;font-weight:700;margin:4px 0 0;letter-spacing:-.01em}' +
+    '#ezsl .g{background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:16px;margin-top:14px;animation:ezslu .45s cubic-bezier(.2,.9,.25,1) both}' +
+    '#ezsl .l{height:11px;border-radius:6px;margin-top:11px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.17),rgba(255,255,255,.06));background-size:480px 100%;animation:ezsls 1.3s linear infinite}#ezsl .l:first-child{margin-top:0;height:13px}' +
+    '#ezsl .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}#ezsl .two .g{height:84px}' +
+    '#ezsl .tip{text-align:center;font-size:13px;opacity:.55;margin-top:22px;cursor:pointer}' +
+    '#ezsl .nav{position:absolute;left:0;right:0;bottom:0;padding-bottom:env(safe-area-inset-bottom);height:64px;background:rgba(9,16,28,.9);border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-around;align-items:center}' +
+    '#ezsl .nav span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;opacity:.5}#ezsl .nav span.on{opacity:1;color:' + a + '}#ezsl .nav b{width:20px;height:20px;border-radius:6px;border:2px solid currentColor}' +
+    '#ezsl.dk .nav{top:0;bottom:0;right:auto;width:232px;height:auto;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:22px 12px;border-top:0;border-right:1px solid rgba(255,255,255,.08)}#ezsl.dk .nav span{flex-direction:row;gap:12px;font-size:15px;padding:10px 12px;border-radius:10px}#ezsl.dk .nav span.on{background:rgba(255,255,255,.07)}' +
+    '#ezsl.dk .two{grid-template-columns:1fr 1fr 1fr}@media(prefers-reduced-motion:reduce){#ezsl *{animation:none!important}}</style>';
+  var g = function (n, d) { var w = [45, 82, 64, 72, 58], h = ''; for (var x = 0; x < n; x++) h += '<div class="l" style="width:' + w[x % 5] + '%"></div>'; return '<div class="g" style="animation-delay:' + d + 's">' + h + '</div>'; };
+  var body = page === 'home' ? g(2, 0) + g(4, .06) + '<div class="two"><div class="g" style="animation-delay:.12s"></div><div class="g" style="animation-delay:.16s"></div>' + (desk ? '<div class="g" style="animation-delay:.2s"></div>' : '') + '</div>' + g(3, .22)
+    : page === 'chat' ? g(3, 0) + g(3, .06) + g(2, .12) : g(3, 0) + g(4, .06) + '<div class="two"><div class="g" style="animation-delay:.12s"></div><div class="g" style="animation-delay:.16s"></div></div>';
+  var tabs = [['home', 'Home'], ['projects', 'Projects'], ['chat', 'Chat'], ['calendar', 'Calendar'], ['more', 'More']];
+  var i = Math.floor(Math.random() * TIPS.length);
+  appEl().innerHTML = css + '<div id="ezsl" class="' + (desk ? 'dk' : '') + '" role="status" aria-label="Loading ' + esc(title) + '"><div class="pr"><i></i></div><div class="in"><div class="top"><span class="ez">Ask Ezer</span><span class="me"></span></div>' +
+    '<div class="k">' + esc(CFG.church) + ' · Staff HUB</div><h1>' + esc(title) + '</h1>' + body + '<div class="tip" id="ldtip">' + esc(TIPS[i]) + '</div>' +
+    '<div id="ldslow" style="display:none;text-align:center;margin-top:14px;font-size:13px;opacity:.8">Taking longer than usual · <a href="" onclick="location.reload();return false" style="color:' + a + '">Try again</a></div></div>' +
+    '<div class="nav">' + tabs.map(function (t) { return '<span class="' + (t[0] === cur ? 'on' : '') + '"><b></b>' + t[1] + '</span>'; }).join('') + '</div></div>';
+  var tip = document.getElementById('ldtip'); if (tip) tip.onclick = function () { i = (i + 1) % TIPS.length; tip.textContent = TIPS[i]; };
+  setTimeout(function () { var s = document.getElementById('ldslow'); if (s) s.style.display = 'block'; }, 8000);
+}
 function loader(page) {
   var L = {}; try { L = JSON.parse(store('_look') || '{}'); } catch (e) {}
+  if (L.skin) return skinLoader(page, L);
   var hr = new Date().getHours(), greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
   var day = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   var h = '<div class="ldw"><div class="ldh"><b>' + esc(CFG.church) + ' Staff HUB</b><span class="p">Ask Ezer</span><span class="d"></span></div><div class="ldbar"></div>';

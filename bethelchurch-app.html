@@ -537,6 +537,9 @@ function show() {
   // swapped for the fresh page when it arrives; pages where people edit settings always load fresh.
   var SELF = ['home', 'board', 'budget', 'reimb'], NOKEEP = ['settings', 'staff'];
   var saved = NOKEEP.indexOf(PAGE) < 0 ? store(homeKey()) : null;
+  // a copy kept from the Classic look isn't shown to someone on the New Look (View As used to flash the old page, Dec 14)
+  var LK0 = {}; try { LK0 = JSON.parse(store('_look') || '{}'); } catch (e) {}
+  if (saved && LK0.skin && saved.indexOf('id="ezskincss"') < 0) saved = null;
   if (saved) render(saved); else loader(PAGE);
   call('page', { args: { page: PAGE, params: PARAMS } }).then(function (d) {
     if (d.pages) store('_pages', JSON.stringify(d.pages));

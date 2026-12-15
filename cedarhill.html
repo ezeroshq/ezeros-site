@@ -9,9 +9,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Staff HUB">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="/app/app.webmanifest">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="manifest" href="/cedarhill.webmanifest">
+<link rel="apple-touch-icon" href="/cedarhill-icon-180.png">
+<link rel="icon" type="image/png" href="/cedarhill-icon-192.png">
 <title>Cedar Hill Staff HUB</title>
 <!-- The EzerOS web app (phase 1, Dec 2026): one address for every church. Sign in with Google; the EzerOS server finds
      your church (or asks which one, if you belong to more than one) and shows that church's HUB from its own database
@@ -570,7 +570,7 @@ function render(html) {
   html = fixLinks(html); lookSave(html);
   var c = Object.assign({}, CFG, { pages: JSON.parse(store('_pages') || '["home"]'), params: PARAMS });
   var tags = ['<meta name="apple-mobile-web-app-capable" content="yes">', '<meta name="mobile-web-app-capable" content="yes">', '<meta name="apple-mobile-web-app-title" content="Staff HUB">',
-    '<link rel="manifest" href="/app/app.webmanifest">', '<link rel="apple-touch-icon" href="/apple-touch-icon.png">', '<link rel="icon" type="image/png" href="/icon-192.png">'].join('');
+    '<link rel="manifest" href="/cedarhill.webmanifest">', '<link rel="apple-touch-icon" href="/cedarhill-icon-180.png">', '<link rel="icon" type="image/png" href="/cedarhill-icon-192.png">'].join('');
   var shim = tags + '<script>(' + ezShim.toString() + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ');<\/script>';
   html = html.replace(/(<iframe\b[^>]*?)\ssrc="([^"]*)"/g, function (m, a, u) { return u.replace(/&amp;/g, '&').indexOf(CFG.hub) === 0 ? a + ' data-ezsrc="' + u + '"' : m; });
   html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (m) { return m + shim; }) : shim + html;
@@ -664,7 +664,7 @@ function pushSetup() {
   return;   // phase 2 (notifications come with email and jobs)
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !window.Notification) return;
   var standalone = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-  kvPut('cfg', { door: CFG.door, session: store('_s') || '', app: CFG.app, icon: new URL('/icon-192.png', CFG.app).href });
+  kvPut('cfg', { door: CFG.door, session: store('_s') || '', app: CFG.app, icon: new URL('/cedarhill-icon-192.png', CFG.app).href });
   navigator.serviceWorker.register('/ezeros-sw.js').then(function (reg) {
     if (Notification.permission === 'granted') {
       if (/[?&]pushtest=1/.test(location.search)) call('pushTest').then(function () { alertBar('🔔 Test sent. It should show in a few seconds.'); }).catch(function (e) { alertBar(e.message); });

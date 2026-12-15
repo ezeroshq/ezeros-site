@@ -45,7 +45,7 @@ h1{font-size:22px;margin:0 0 6px}p{color:#6b6e71;line-height:1.5;margin:0 0 16px
 } catch (e) {} })();
 </script>
 <script>window.EZREADY = new Promise(function (ok) { window.EZREADY_OK = ok; });</script>
-<script type="module" src="lib/boot.js?v=2026.12.14.342"></script>
+<script type="module" src="lib/boot.js?v=2026.12.14.344"></script>
 <div id="app"></div>
 <script>window.EZBANNER = function () {   // the sample's bar, drawn again after every page: "See it as" uses the HUB's own View as
   if (document.getElementById('ezsample')) return;
@@ -400,7 +400,7 @@ var TIPS = ['Tap Arrange on your home page to make any tile Square, Slim or Larg
   'Pick your own HUB color: tap your photo, then Appearance.', 'Swipe the Projects card to see every board you follow.', 'Ask Ezer answers handbook questions, like how many Sundays off you get.',
   'Tap the 🔔 on a project board to follow it.', 'Pull down at the top of any page to refresh it.', 'Hourly staff: My Hours is at the bottom of your time clock card.'];
 function lookSave(html) { try {
-  var dark = /<!--ezsig:[^:>]*:dark:/.test(html), acc = (/<!--ezacc:(#[0-9a-f]{6})-->/i.exec(html) || [])[1], first = (/"first":"([^"\\]{1,30})"/.exec(html) || [])[1];
+  var dark = /<!--ezsig:[^:>]*:dark:/.test(html), acc = (/<!--ezacc:(#[0-9a-f]{6})-->/i.exec(html) || [])[1], first = (typeof PARAMS !== 'undefined' && PARAMS.as) ? '' : ((/"hub":"[^"\\]*","first":"([^"\\]{1,30})"/.exec(html) || /"years":\[[^\]]*\],"first":"([^"\\]{1,30})"/.exec(html) || [])[1]);   // your own name only (Gage, Dec 14: a team list's first name, or View As, showed someone else's)
   var L = JSON.parse(store('_look') || '{}'); if (/<!--ezsig:/.test(html)) { L.dark = dark; L.skin = /id="ezskincss"/.test(html); } if (acc) L.acc = acc; if (first) L.first = first; store('_look', JSON.stringify(L)); } catch (e) {} }
 // Learn while you wait (Gage, Dec 14): leadership quotes, current numbers with their source, Scripture and a question.
 // Shows only on slower loads (after 0.6 s), never repeats until all have been seen, tap for the next one.

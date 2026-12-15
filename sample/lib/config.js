@@ -314,6 +314,9 @@ export default {
   ]
  ],
  "budget_access": {
+  "joy.adams@gmail.com": [
+   "code:5410"
+  ],
   "luis@cedarhill.church": [
    "Youth",
    "Kids"

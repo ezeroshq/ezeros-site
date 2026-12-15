@@ -91,7 +91,7 @@ export class Workbook {
   app() {
     const wb = this;
     const book = id => ({
-      getId: () => id, getUrl: () => 'https://hub.ezeros.com/sheet/' + id, getName: () => 'Staff HUB', rename: () => book(id),
+      getId: () => id, getUrl: () => 'https://docs.google.com/spreadsheets/d/' + id + '/edit',   // the real sheet (hub.ezeros.com never existed: Dec 13 the huddle's attendance link went nowhere) getName: () => 'Staff HUB', rename: () => book(id),
       getSpreadsheetTimeZone: () => wb.tz,
       getSheetByName: name => wb.tab(wb.key(id, String(name))) ? wb.sheet(id, String(name)) : null,
       getSheets: () => wb.names(id).map(n => wb.sheet(id, n)),

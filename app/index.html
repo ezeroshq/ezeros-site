@@ -22,7 +22,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f6f4;font-family:"Open Sans",Arial,sans-serif;color:#2f3133}
 .w{max-width:460px;margin:0 auto;padding:60px 20px}.card{background:#fff;border:1px solid #e2e2e0;border-radius:20px;padding:24px;text-align:center}
-h1{font-size:22px;margin:0 0 6px}p{color:#6b6e71;line-height:1.5;margin:0 0 16px}.err{color:#b3261e}
+h1{font-size:22px;margin:0 0 6px}p{color:#6b6e71;line-height:1.5;margin:0 0 16px}.err{color:#b3261e}.ezor{display:flex;align-items:center;gap:10px;margin:18px 0 14px;color:#9a9da0;font-size:13px}.ezor:before,.ezor:after{content:'';flex:1;height:1px;background:#e2e2e0}#ezcode input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px 14px;border:1px solid #d9d9d6;border-radius:12px;margin:0 0 10px;background:#fff;color:#2f3133}.btn.ezbtn2{width:100%;justify-content:center;cursor:pointer;border:0;background:var(--ezacc,#3B82C4);color:#fff}.btn.ezbtn2:disabled{opacity:.6}#ezcd::placeholder{letter-spacing:0;font-size:16px}.ezlink{display:block;margin:12px auto 0;background:none;border:0;color:#6b6e71;font:inherit;font-size:13.5px;text-decoration:underline;cursor:pointer}
 .btn{display:inline-flex;align-items:center;gap:10px;background:#fff;border:1px solid #dadce0;border-radius:24px;padding:11px 20px;font:600 15px Arial,sans-serif;color:#3c4043;text-decoration:none}
 .ldw{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px 30px;color:var(--lt,#2f3133)}
 .ldh{display:flex;align-items:center;gap:8px;margin-bottom:12px}.ldh b{flex:1;font:700 18px Arial,sans-serif}.ldh .p{background:var(--la,#E97B5F);color:#fff;border-radius:999px;padding:6px 12px;font:700 12px Arial,sans-serif}.ldh .d{width:30px;height:30px;border-radius:50%;background:var(--lk,#e8e7e3)}
@@ -283,6 +283,26 @@ function signIn(msg) {
   var se = document.getElementById('ezSend'), em = document.getElementById('ezEmail');
   if (se) { se.onclick = function () { sendCode(em.value); }; em.onkeydown = function (e) { if (e.key === 'Enter') sendCode(em.value); }; }
 }
+function codeWire() {
+  var box = document.getElementById('ezcode'); if (!box) return;
+  try { var LK = JSON.parse(store('_look') || '{}'); if (LK.acc && /^#[0-9a-f]{6}$/i.test(LK.acc) && LK.acc.toLowerCase() !== '#e97b5f') document.documentElement.style.setProperty('--ezacc', LK.acc); } catch (e) {} var em = document.getElementById('ezem'), sb = document.getElementById('ezsend');
+  try { var last = store('_e'); if (last) em.value = last; } catch (e) {}
+  var err = function (t) { var x = box.querySelector('.err'); if (!x) { x = document.createElement('p'); x.className = 'err'; x.style.margin = '10px 0 0'; box.appendChild(x); } x.textContent = t; };
+  var send = function () { var e = em.value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { err('Check your email address.'); em.focus(); return; }
+    sb.disabled = true; sb.textContent = 'Sending…';
+    call('codeSend', { email: e }).then(function () {
+      box.innerHTML = '<p style="margin:4px 0 10px">If <b>' + esc(e) + '</b> is on the HUB, a 6-digit code is on its way. Check your email (and spam).</p>' +
+        '<input id="ezcd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" style="text-align:center;letter-spacing:6px;font-size:22px">' +
+        '<button type="button" class="btn ezbtn2" id="ezgo">Sign In</button><button type="button" class="ezlink" id="ezback">Use a different email</button>';
+      var cd = document.getElementById('ezcd'), go = document.getElementById('ezgo'); cd.focus();
+      var verify = function () { var c = cd.value.replace(/\D/g, ''); if (c.length !== 6) { err('Type the 6-digit code from the email.'); return; } go.disabled = true; go.textContent = 'Signing in…';
+        call('codeVerify', { email: e, code: c }).then(function (d) { store('_s', d.session); store('_e', d.email); store('_t', d.tester ? '1' : '0'); if (!d.tester) { location.replace(CFG.hub); return; } show(); })
+          .catch(function (x) { go.disabled = false; go.textContent = 'Sign In'; err(x.message); }); };
+      go.onclick = verify; cd.oninput = function () { if (cd.value.replace(/\D/g, '').length === 6) verify(); }; cd.onkeydown = function (k) { if (k.key === 'Enter') verify(); };
+      document.getElementById('ezback').onclick = function () { signIn(); };
+    }).catch(function (x) { sb.disabled = false; sb.textContent = 'Email Me A Code'; err(x.message); }); };
+  sb.onclick = send; em.onkeydown = function (k) { if (k.key === 'Enter') send(); };
+}
 // Sign-in on the web app: the server checks the Google sign-in, finds this person's churches, and (with one church, or
 // after they pick) signs them in to that church's HUB.
 function appLogin(tok, pick) {
@@ -348,7 +368,7 @@ function fixLinks(html) { return String(html).replace(/(^|["'(=\s])undefined\?/g
 function monthColor() { return ['#3B82C4','#D9547A','#3E9E7E','#7A6FF0','#2BA58C','#2F95D6','#E5534B','#D9822B','#B5654A','#D96A2B','#8E5BA8','#E97B5F'][new Date().getMonth()]; }
 function viewAsBar(name) {
   // Pinned to the bottom so it never sits under Ask Ezer and the photo in the top corner. Switch and Exit never reload.
-  return '<style>@media print{#ezvab{display:none!important}body{padding-bottom:0!important}}body{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}.arrbar{bottom:calc(122px + env(safe-area-inset-bottom))!important}</style><div id="ezvab" style="position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483600;background:var(--acc,' + monthColor() + ');color:#fff;font:14px -apple-system,\'Open Sans\',sans-serif;padding:8px 8px 8px 14px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:640px;margin:0 auto">' +
+  return '<style>@media print{#ezvab{display:none!important}body{padding-bottom:0!important}}body{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}.arrbar{bottom:calc(122px + env(safe-area-inset-bottom))!important}html.ezm.ezskin #ezvab{bottom:calc(86px + env(safe-area-inset-bottom))!important}html.ezm.ezskin body{padding-bottom:calc(210px + env(safe-area-inset-bottom))!important}html.ezm.ezskin.skconv #ezvab{bottom:calc(10px + env(safe-area-inset-bottom))!important}</style><div id="ezvab" style="position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483600;background:var(--acc,' + monthColor() + ');color:#fff;font:14px -apple-system,\'Open Sans\',sans-serif;padding:8px 8px 8px 14px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:640px;margin:0 auto">' +
     '<span style="min-width:0;line-height:1.25"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Viewing as ' + esc(name || PARAMS.as) + '</b><span style="font-size:12px;opacity:.9">Look only</span></span><span style="display:flex;gap:6px;flex:none">' +
     '<button type="button" onclick="ezVA.open()" style="font:inherit;color:#fff;font-weight:700;background:rgba(255,255,255,.2);border:0;border-radius:999px;padding:9px 14px;cursor:pointer">Switch</button>' +
     '<button type="button" onclick="ezVA.go(\'\')" style="font:inherit;color:#2f3133;font-weight:700;background:#fff;border:0;border-radius:999px;padding:9px 14px;cursor:pointer">Exit</button></span></div>';
@@ -357,11 +377,13 @@ function viewAsBar(name) {
 function vaInitials(n) { return String(n || '').replace(/^(Pastor|Pr\.?|Rev\.?|Dr\.?)\s+/i, '').split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(); }
 function viewAsPicker() {
   var old = document.getElementById('ezvap'); if (old) old.remove();
+  // The New Look photo menu (where View As is tapped) closes first, or it stays open over the picker (Gage, Dec 14)
+  var sk = document.getElementById('sksheet'); if (sk) sk.classList.remove('on'); document.documentElement.classList.remove('ezlock');
   var bg = getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [255, 255, 255], dark = (+bg[0] * 299 + +bg[1] * 587 + +bg[2] * 114) / 1000 < 128;
   var C = dark ? { sh: '#2a2c2f', ink: '#ecebe8', mute: '#a6a8aa', line: '#3d4044', row: '#34373b', inp: '#1f2123', av: '#44474b' }
                : { sh: '#ffffff', ink: '#2f3133', mute: '#6b6e71', line: '#e6e3df', row: '#f4f2ef', inp: '#f7f6f4', av: '#d9d6d2' };
   var d = document.createElement('div'); d.id = 'ezvap';
-  d.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,0);transition:background .2s;display:flex;align-items:flex-end;justify-content:center;font-family:-apple-system,\'Open Sans\',sans-serif';
+  d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,0);transition:background .2s;display:flex;align-items:flex-end;justify-content:center;font-family:-apple-system,\'Open Sans\',sans-serif';
   d.innerHTML = '<div id="vaS" style="background:' + C.sh + ';color:' + C.ink + ';border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:82vh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .22s cubic-bezier(.2,.8,.2,1)">' +
     '<div style="padding:16px 18px 8px"><div style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:19px">View The HUB As</b><button type="button" id="vaX" aria-label="Close" style="font:inherit;font-size:22px;line-height:1;border:0;background:none;color:' + C.mute + ';padding:6px;cursor:pointer">&times;</button></div>' +
     '<input id="vaQ" type="search" placeholder="Search names" autocomplete="off" style="box-sizing:border-box;width:100%;margin-top:10px;font:inherit;font-size:16px;border:1px solid ' + C.line + ';background:' + C.inp + ';color:' + C.ink + ';border-radius:12px;padding:10px 12px"></div>' +
@@ -423,10 +445,102 @@ var TIPS = ['Tap Arrange on your home page to make any tile Square, Slim or Larg
   'Pick your own HUB color: tap your photo, then Appearance.', 'Swipe the Projects card to see every board you follow.', 'Ask Ezer answers handbook questions, like how many Sundays off you get.',
   'Tap the 🔔 on a project board to follow it.', 'Pull down at the top of any page to refresh it.', 'Hourly staff: My Hours is at the bottom of your time clock card.'];
 function lookSave(html) { try {
-  var dark = /<!--ezsig:[^:>]*:dark:/.test(html), acc = (/<!--ezacc:(#[0-9a-f]{6})-->/i.exec(html) || [])[1], first = (typeof PARAMS !== 'undefined' && PARAMS.as) ? '' : ((/"hub":"[^"\\]*","first":"([^"\\]{1,30})"/.exec(html) || /"years":\[[^\]]*\],"first":"([^"\\]{1,30})"/.exec(html) || [])[1]);   // your own name only (Gage, Dec 14)
-  var L = JSON.parse(store('_look') || '{}'); if (/<!--ezsig:/.test(html)) L.dark = dark; if (acc) L.acc = acc; if (first) L.first = first; store('_look', JSON.stringify(L)); } catch (e) {} }
+  var dark = /<!--ezsig:[^:>]*:dark:/.test(html), acc = (/<!--ezacc:(#[0-9a-f]{6})-->/i.exec(html) || [])[1], first = (typeof PARAMS !== 'undefined' && PARAMS.as) ? '' : ((/"hub":"[^"\\]*","first":"([^"\\]{1,30})"/.exec(html) || /"years":\[[^\]]*\],"first":"([^"\\]{1,30})"/.exec(html) || [])[1]);   // your own name only (Gage, Dec 14: a team list's first name, or View As, showed someone else's)
+  var L = JSON.parse(store('_look') || '{}'); if (/<!--ezsig:/.test(html)) { L.dark = dark; L.skin = /id="ezskincss"/.test(html); } if (acc) L.acc = acc; if (first) L.first = first; store('_look', JSON.stringify(L)); } catch (e) {} }
+// Learn while you wait (Gage, Dec 14): leadership quotes, current numbers with their source, Scripture and a question.
+// Shows only on slower loads (after 0.6 s), never repeats until all have been seen, tap for the next one.
+// Numbers are checked yearly; each one carries its source and year.
+var LEARN = [
+  { k: 'Leadership', q: 'Management is doing things right; leadership is doing the right things.', w: 'Peter Drucker', a: 'What is the one right thing your team needs from you this week?' },
+  { k: 'By The Numbers', n: '22%', t: 'of managers worldwide say they’re engaged at work, down from 31% in 2022.', w: 'Gallup, State of the Global Workplace 2026', a: 'Who on your team needs a word of encouragement today?' },
+  { k: 'Scripture', q: 'Whoever would be great among you must be your servant.', w: 'Mark 10:43 (ESV)', a: 'What can you take off someone else’s plate today?' },
+  { k: 'By The Numbers', n: '24%', t: 'of senior pastors seriously considered leaving full-time ministry in the past year.', w: 'Barna, December 2025', a: 'Pastors with strong support around them are far less likely to leave. Who are you checking on this week?' },
+  { k: 'Leadership', q: 'Leadership is influence, nothing more, nothing less.', w: 'John C. Maxwell', a: 'Who did your words and actions influence yesterday?' },
+  { k: 'By The Numbers', n: '70%', t: 'of the difference in how engaged a team is comes down to its manager.', w: 'Gallup, 2026', a: 'What does your team see from you on a hard day?' },
+  { k: 'Scripture', q: 'Iron sharpens iron, and one man sharpens another.', w: 'Proverbs 27:17 (ESV)', a: 'Who sharpens you, and who are you sharpening?' },
+  { k: 'By The Numbers', n: '11', t: 'new commitments to Christ per 100 worship attendees in 2025, down from 16 in 2016.', w: 'Lifeway Research, 2025', a: 'Who is one person outside the church you can invite this month?' },
+  { k: 'Think About It', q: 'Who are you developing to do what you do?', w: '', a: 'Name them. Then give them one real piece of your work this week.' },
+  { k: 'By The Numbers', n: '31%', t: 'of U.S. employees are engaged at work. 17% are actively disengaged.', w: 'Gallup, 2026', a: 'What would make your team’s work feel like it matters this week?' },
+  { k: 'Scripture', q: 'Let us not grow weary of doing good, for in due season we will reap.', w: 'Galatians 6:9 (ESV)', a: 'Where do you need to keep going even though it’s slow?' },
+  { k: 'By The Numbers', n: '1.2%', t: 'of pastors actually leave the pastorate each year, even though many feel worn out.', w: 'Lifeway Research, 2025', a: 'Staying isn’t the same as thriving. How is your own soul today?' },
+  { k: 'Think About It', q: 'Who haven’t you thanked this week?', w: '', a: 'A two-line message counts. Send it before lunch.' },
+  { k: 'Scripture', q: 'Shepherd the flock of God that is among you.', w: '1 Peter 5:2 (ESV)', a: 'Who in your care hasn’t heard from you in a while?' }
+];
+// Fresh cards come from ezeros.com/learn.json (updated weekly, each card with an end date); the list above is the fallback.
+var LEARN_V = 'base';
+(function () { try { var c = JSON.parse(localStorage.getItem('ez_learn_cards') || 'null'), now = new Date().toISOString().slice(0, 10);
+  var ok = c && c.cards ? c.cards.filter(function (x) { return x && (x.q || x.n) && (!x.until || x.until >= now); }) : [];
+  if (ok.length >= 6) { LEARN = ok; LEARN_V = c.updated || 'web'; } } catch (e) {}
+  try { fetch('/learn.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.cards && j.cards.length) localStorage.setItem('ez_learn_cards', JSON.stringify(j)); }).catch(function () {}); } catch (e) {} })();
+function learnNext() {
+  var o = null, i = 0; try { o = JSON.parse(localStorage.getItem('ez_learn') || 'null'); } catch (e) {}
+  if (!o || !o.order || o.v !== LEARN_V || o.order.length !== LEARN.length || o.i >= LEARN.length) { var a = LEARN.map(function (x, n) { return n; }); for (var j = a.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = a[j]; a[j] = a[r]; a[r] = t; } o = { order: a, i: 0, v: LEARN_V }; }
+  i = o.order[o.i]; o.i++; try { localStorage.setItem('ez_learn', JSON.stringify(o)); } catch (e) {}
+  return LEARN[i];
+}
+function learnHtml(x, a) {
+  return '<div class="lc"><span class="lk">' + esc(x.k) + '</span>' + (x.n ? '<div class="ln2" style="color:' + a + '">' + esc(x.n) + '</div><p class="lt">' + esc(x.t) + '</p>' : '<p class="lq">' + (x.w ? '“' + esc(x.q) + '”' : esc(x.q)) + '</p>') +
+    (x.w ? '<div class="lw">' + esc(x.w) + '</div>' : '') + '<p class="la">' + (x.n ? '<b>Think about it:</b> ' : '') + esc(x.a) + '</p></div>';
+}
+// New-look loading screen (skin test): only for people whose last page had the new look on. Everyone else keeps the one below.
+function skinLoader(page, L) {
+  var names = { home: 'Home', projects: 'Projects', chat: 'Chat', calendar: 'Calendar', budget: 'Budgets', employment: 'My Employment', reimb: 'Reimbursements', receipts: 'Receipts', prayer: 'Prayer', care: 'Pastoral Care', huddle: 'Huddle', staff: 'Staff', settings: 'Settings', org: 'Org Chart', thermo: 'Building', request: 'Requests', passwords: 'Passwords', help: 'Get Help', feedback: 'HUB Feedback', givers: 'New Givers', board: 'Board', week: 'This Week' };
+  var a = (function () { try { return localStorage.getItem('ez_skin_acc'); } catch (e) { return ''; } })() || L.acc || '#5B9BD5', hr = new Date().getHours(), greet = hr < 12 ? 'Good Morning' : hr < 17 ? 'Good Afternoon' : 'Good Evening';
+  var title = page === 'home' ? greet + (L.first ? ', ' + L.first : '') : (names[page] || 'Staff HUB');
+  var desk = window.innerWidth > 760, cur = ['home', 'projects', 'chat'].indexOf(page) >= 0 ? page : page === 'cal' ? 'calendar' : 'more';
+  var css = '<style>#ezsl{position:fixed;inset:0;z-index:5;background:radial-gradient(circle at 30% 15%,#22324b 0,#0b1320 62%);color:#F3F6FA;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}' +
+    '#ezsl .pr{position:absolute;top:0;left:0;right:0;height:3px;overflow:hidden}#ezsl .pr i{position:absolute;top:0;width:38%;height:3px;border-radius:3px;background:' + a + ';animation:ezslb 1.15s ease-in-out infinite}' +
+    '@keyframes ezslb{0%{left:-40%}100%{left:100%}}@keyframes ezslu{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}@keyframes ezsls{0%{background-position:-240px 0}100%{background-position:240px 0}}' +
+    '#ezsl .in{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 18px 90px}#ezsl.dk .in{margin-left:250px;max-width:900px;padding:22px 28px}' +
+    '#ezsl .top{display:flex;justify-content:space-between;gap:8px;align-items:center}#ezsl .ez{background:' + a + ';color:#fff;width:42px;height:42px;border-radius:50%;display:grid;place-items:center}#ezsl .top{gap:10px}#ezsl .me{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid ' + a + '}' +
+    '#ezsl .k{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;opacity:.7;margin-top:14px}#ezsl h1{font-size:28px;font-weight:700;margin:4px 0 0;letter-spacing:-.01em}' +
+    '#ezsl .g{background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:16px;margin-top:14px;animation:ezslu .45s cubic-bezier(.2,.9,.25,1) both}' +
+    '#ezsl .l{height:11px;border-radius:6px;margin-top:11px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.17),rgba(255,255,255,.06));background-size:480px 100%;animation:ezsls 1.3s linear infinite}#ezsl .l:first-child{margin-top:0;height:13px}' +
+    '#ezsl .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}#ezsl .two .g{height:84px}' +
+    '#ezsl .tip{text-align:center;font-size:13px;opacity:.55;margin-top:22px;cursor:pointer}' +
+    '#ezsl .nav{position:absolute;left:0;right:0;bottom:0;padding-bottom:env(safe-area-inset-bottom);height:64px;background:rgba(9,16,28,.9);border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-around;align-items:center}' +
+    '#ezsl .nav span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;opacity:.5}#ezsl .nav span.on{opacity:1;color:' + a + '}#ezsl .nav b{width:20px;height:20px;border-radius:6px;border:2px solid currentColor}' +
+    '#ezsl.dk .nav{top:0;bottom:0;right:auto;width:232px;height:auto;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:22px 12px;border-top:0;border-right:1px solid rgba(255,255,255,.08)}#ezsl.dk .nav span{flex-direction:row;gap:12px;font-size:15px;padding:10px 12px;border-radius:10px}#ezsl.dk .nav span.on{background:rgba(255,255,255,.07)}' +
+    '#ezsl .lc{margin-top:26px;animation:ezslu .5s cubic-bezier(.2,.9,.25,1) both;cursor:pointer}#ezsl .lk{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08)}' +
+    '#ezsl .lc p{color:#F3F6FA}#ezsl .lq{font-size:27px;line-height:1.28;font-weight:800;margin:16px 0 0;letter-spacing:-.01em}#ezsl .ln2{font-size:68px;font-weight:800;line-height:1;margin-top:16px}#ezsl .lt{font-size:20px;line-height:1.38;font-weight:700;margin:12px 0 0}' +
+    'html.ezlpause #ezsl #ldready b,html.ezlpause #ezsl *{animation-play-state:paused!important}#ezsl{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#ezsl #ldready{margin-top:26px;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:14px;font-weight:700;cursor:pointer}#ezsl #ldready i{display:block;width:160px;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}#ezsl #ldready b{display:block;height:100%;width:100%;background:currentColor;transform-origin:left;animation:ezslr linear forwards}@keyframes ezslr{from{transform:scaleX(1)}to{transform:scaleX(0)}}' +
+    '#ezsl .lw{font-size:14px;font-weight:700;opacity:.6;margin-top:12px}#ezsl .la{font-size:15px;line-height:1.5;opacity:.85;margin:18px 0 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.1)}#ezsl.dk .lc{max-width:620px}' +
+    '#ezsl.dk .two{grid-template-columns:1fr 1fr 1fr}@media(prefers-reduced-motion:reduce){#ezsl *{animation:none!important}}</style>';
+  var g = function (n, d) { var w = [45, 82, 64, 72, 58], h = ''; for (var x = 0; x < n; x++) h += '<div class="l" style="width:' + w[x % 5] + '%"></div>'; return '<div class="g" style="animation-delay:' + d + 's">' + h + '</div>'; };
+  var body = page === 'home' ? g(2, 0) + g(4, .06) + '<div class="two"><div class="g" style="animation-delay:.12s"></div><div class="g" style="animation-delay:.16s"></div>' + (desk ? '<div class="g" style="animation-delay:.2s"></div>' : '') + '</div>' + g(3, .22)
+    : page === 'chat' ? g(3, 0) + g(3, .06) + g(2, .12) : g(3, 0) + g(4, .06) + '<div class="two"><div class="g" style="animation-delay:.12s"></div><div class="g" style="animation-delay:.16s"></div></div>';
+  var tabs = [['home', 'Home'], ['projects', 'Projects'], ['chat', 'Chat'], ['calendar', 'Calendar'], ['more', 'More']];
+  var i = Math.floor(Math.random() * TIPS.length);
+  appEl().innerHTML = css + '<div id="ezsl" class="' + (desk ? 'dk' : '') + '" role="status" aria-label="Loading ' + esc(title) + '"><div class="pr"><i></i></div><div class="in"><div class="top"><span class="ez" aria-label="Ask Ezer"><svg viewBox="78 70 176 132" width="26" height="20" aria-hidden="true"><path fill="currentColor" d="M233 158 L134 158 C118 158 110 144 104 122 C98 108 80 112 84 128 C88 162 110 194 160 196 C196 198 224 194 233 190 A16 16 0 0 0 233 158 Z"/><path fill="currentColor" d="M142.2890625 148.0H190.7109375V134.5H158.8359375V119.3125H188.2265625V106.09375H158.8359375V91.65625H190.7578125V78.15625H142.2890625Z"/></svg></span><span class="me"></span></div>' +
+    '<div class="k">' + esc(CFG.church) + ' · Staff HUB</div><h1>' + esc(title) + '</h1>' + body + '<div class="tip" id="ldtip">' + esc(TIPS[i]) + '</div>' +
+    '<div id="ldslow" style="display:none;text-align:center;margin-top:14px;font-size:13px;opacity:.8">Taking longer than usual · <a href="" onclick="location.reload();return false" style="color:' + a + '">Try again</a></div></div>' +
+    '<div class="nav">' + tabs.map(function (t) { return '<span class="' + (t[0] === cur ? 'on' : '') + '"><b></b>' + t[1] + '</span>'; }).join('') + '</div></div>';
+  var tip = document.getElementById('ldtip'); if (tip) tip.onclick = function () { i = (i + 1) % TIPS.length; tip.textContent = TIPS[i]; };
+  setTimeout(function () { var s = document.getElementById('ldslow'); if (s) s.style.display = 'block'; }, 8000);
+  setTimeout(function () { var box = document.querySelector('#ezsl .in'); if (!box) return;   // still loading: something worth reading
+    // At most one card every 10 minutes; once it shows, it stays up to 4 s (tap to skip) so it can be read (Gage, Dec 14)
+    var last = 0; try { last = Number(localStorage.getItem('ez_learn_last')) || 0; } catch (e) {}
+    if (Date.now() - last < 600000) return;
+    try { localStorage.setItem('ez_learn_last', String(Date.now())); } catch (e) {}
+    LEARN_HOLD = Date.now() + 4000;
+    [].forEach.call(box.querySelectorAll('.g,.two,.tip'), function (el) { el.style.display = 'none'; });
+    var w = document.createElement('div'); w.innerHTML = learnHtml(learnNext(), a); var c = w.firstChild; box.insertBefore(c, document.getElementById('ldslow'));
+    var nx = function () { if (LEARN_PEND) return learnGo(); var n = document.createElement('div'); n.innerHTML = learnHtml(learnNext(), a); c.parentNode.replaceChild(n.firstChild, c); c = box.querySelector('.lc'); c.onclick = nx; }; c.onclick = nx;
+    var sl = document.getElementById('ezsl'); if (sl) sl.addEventListener('click', function (e) { if (LEARN_SWALLOW) { LEARN_SWALLOW = false; e.stopPropagation(); e.preventDefault(); return; } if (LEARN_PEND && !e.target.closest('a')) learnGo(); }, true);
+    // Press and hold to pause, like Instagram stories (Gage, Dec 14): the card stays while held; letting go puts it away.
+    if (sl) { var down = 0, held = false;
+      var press = function (e) { if (e.target.closest && e.target.closest('a,button')) return; down = Date.now(); held = false;
+        LEARN_PRESS = setTimeout(function () { held = true; LEARN_PAUSED = true; clearTimeout(LEARN_T); document.documentElement.classList.add('ezlpause'); }, 250); };
+      var lift = function () { clearTimeout(LEARN_PRESS); if (!held) return; held = false; LEARN_PAUSED = false; LEARN_SWALLOW = true; document.documentElement.classList.remove('ezlpause');
+        if (LEARN_PEND != null) return learnGo();   // the page is ready: show it
+        LEARN_HOLD = 0; var cc = document.querySelector('#ezsl .lc'); if (cc) cc.style.display = 'none';   // still loading: the card goes, the page comes when ready
+        [].forEach.call(document.querySelectorAll('#ezsl .in .g,#ezsl .in .two'), function (el) { el.style.display = ''; }); };
+      sl.addEventListener('pointerdown', press); sl.addEventListener('pointerup', lift); sl.addEventListener('pointercancel', lift); sl.addEventListener('pointerleave', lift);
+      sl.addEventListener('contextmenu', function (e) { if (LEARN_PAUSED) e.preventDefault(); }); } }, 600);
+}
 function loader(page) {
   var L = {}; try { L = JSON.parse(store('_look') || '{}'); } catch (e) {}
+  if (L.skin) return skinLoader(page, L);
   var hr = new Date().getHours(), greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
   var day = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   var h = '<div class="ldw"><div class="ldh"><b>' + esc(CFG.church) + ' Staff HUB</b><span class="p">Ask Ezer</span><span class="d"></span></div><div class="ldbar"></div>';
@@ -442,7 +556,16 @@ function loader(page) {
   var tick = setInterval(function () { if (!next()) clearInterval(tick); }, 6000);
   setTimeout(function () { var s = document.getElementById('ldslow'); if (s) s.style.display = 'block'; }, 8000);
 }
+var LEARN_HOLD = 0, LEARN_PEND = null, LEARN_T = 0, LEARN_PAUSED = false, LEARN_PRESS = 0, LEARN_SWALLOW = false;
+function learnGo() { if (LEARN_PAUSED) return; var h = LEARN_PEND; LEARN_PEND = null; LEARN_HOLD = 0; clearTimeout(LEARN_T); if (h != null) render(h); }
 function render(html) {
+  if ((LEARN_HOLD > Date.now() || LEARN_PAUSED) && document.getElementById('ezsl')) {   // a card is up: let it be read, up to 4 s, tap to go now
+    var first = LEARN_PEND == null; LEARN_PEND = html; if (!first) return;
+    var left = LEARN_HOLD - Date.now(), sl = document.getElementById('ldslow'), r = document.createElement('div');
+    r.id = 'ldready'; r.innerHTML = '<span>Ready · tap to continue · hold to keep reading</span><i><b style="animation-duration:' + left + 'ms"></b></i>';
+    if (sl && sl.parentNode) sl.parentNode.insertBefore(r, sl); if (sl) sl.style.display = 'none';
+    LEARN_T = setTimeout(learnGo, Math.max(0, left)); return;
+  }
   html = fixLinks(html); lookSave(html);
   var c = Object.assign({}, CFG, { pages: JSON.parse(store('_pages') || '["home"]'), params: PARAMS });
   var tags = ['<meta name="apple-mobile-web-app-capable" content="yes">', '<meta name="mobile-web-app-capable" content="yes">', '<meta name="apple-mobile-web-app-title" content="Staff HUB">',
@@ -479,6 +602,9 @@ function show() {
   // swapped for the fresh page when it arrives; pages where people edit settings always load fresh.
   var SELF = ['home', 'board', 'budget', 'reimb'], NOKEEP = ['settings', 'staff'];
   var saved = NOKEEP.indexOf(PAGE) < 0 ? store(homeKey()) : null;
+  // a copy kept from the Classic look isn't shown to someone on the New Look (View As used to flash the old page, Dec 14)
+  var LK0 = {}; try { LK0 = JSON.parse(store('_look') || '{}'); } catch (e) {}
+  if (saved && LK0.skin && saved.indexOf('id="ezskincss"') < 0) saved = null;
   if (saved) render(saved); else loader(PAGE);
   call('page', { args: { page: PAGE, params: PARAMS } }).then(function (d) {
     if (d.pages) store('_pages', JSON.stringify(d.pages));
@@ -489,7 +615,7 @@ function show() {
     var keep = html.replace('"cached":false', '"cached":true');
     if (NOKEEP.indexOf(PAGE) < 0) ezKeepTop(CFG.key + homeKey(), keep);
     // A kept copy made with another look (dark/light, font) or an older EzerOS is swapped for the fresh page right away.
-    var sig = function (h) { return (String(h || '').match(/<!--ezsig:[^>]*-->/) || [''])[0]; };
+    var sig = function (h) { h = String(h || ''); return (h.match(/<!--ezsig:[^>]*-->/) || [''])[0] + (h.indexOf('id="ezskincss"') >= 0 ? ':new' : ':classic') + ((h.match(/"home":(null|\{[^}]*\})/) || [''])[0]); };   // and a new Home order (Arrange Home) redraws too   // a switch between the New Look and Classic redraws too (Dec 14)
     if (!saved || (SELF.indexOf(PAGE) < 0 && keep !== saved) || sig(keep) !== sig(saved)) render(html);
     if (PAGE === 'home' && !PARAMS.as) setTimeout(pushSetup, 2500);
     if (PARAMS.viewas && !PARAMS.as) setTimeout(viewAsPicker, 300);

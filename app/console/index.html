@@ -22,7 +22,7 @@ h2{font:600 15px Oswald,sans-serif;letter-spacing:.8px;text-transform:uppercase;
 </style></head>
 <body><div class="wrap" id="app"><p class="mut">Loading…</p></div>
 <script>
-var BK={},FT={};var SRV='https://ezeros-bethel-test.gage-c0c.workers.dev', TOK='', D=null, OPEN={}, MSG={}, LOGIN={step:'email',email:''};
+var BK={},FT={},SPARK={};var SRV='https://ezeros-bethel-test.gage-c0c.workers.dev', TOK='', D=null, OPEN={}, MSG={}, LOGIN={step:'email',email:''};
 try{TOK=localStorage.getItem('ez_console_t')||'';}catch(e){}
 function el(i){return document.getElementById(i);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -53,7 +53,15 @@ function churchCard(c){
   return h+'</div>';}
 function googleCard(g){if(!g)return '';var ls=g.lastSync||{};
   return '<div class="card"><div class="row"><div><div class="nm">Bethel Church</div><div class="mut">Google HUB · EzerOS.com/BethelChurch</div></div><span class="pill p-live">Live</span></div>'+
-  '<div class="st"><div><b>'+esc(g.version||'–')+'</b>version on the server copy</div><div><b'+(ls.ok===false?' class="bad"':'')+'>'+(ls.at?ago(ls.at):'–')+'</b>last sync with Google</div><div><b'+(g.failed?' class="bad"':'')+'>'+(g.failed?g.failed+' failed':(g.waiting||0)+' waiting')+'</b>saves to Google</div><div><b>Google</b>backups</div></div></div>';}
+  '<div class="st"><div><b>'+esc(g.version||'–')+'</b>version on the server copy</div><div><b'+(ls.ok===false?' class="bad"':'')+'>'+(ls.at?ago(ls.at):'–')+'</b>last sync with Google</div><div><b'+(g.failed?' class="bad"':'')+'>'+(g.failed?g.failed+' failed':(g.waiting||0)+' waiting')+'</b>saves to Google</div><div><b>Google</b>backups</div></div>'+sparkCard(g.sparkHook)+'</div>';}
+function sparkCard(sh){sh=sh||{};var last=sh.last||{},sent=sh.sent||{};
+  var h='<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><div class="row"><div class="nm" style="font-size:15px">SPARKRECEIPT WEBHOOK</div><span class="pill '+(sh.on?'p-live':'p-held')+'">'+(sh.on?'On':'Off')+'</span></div>'+
+  '<div class="mut">Receipts reach the HUB about 5 minutes after they\u2019re added in SparkReceipt (SparkReceipt waits that long). The 5:13 AM sync still checks everything.</div>'+
+  '<div class="st"><div><b'+(last.ok===false?' class="bad"':'')+'>'+(last.at?ago(last.at):'\u2013')+'</b>last call from SparkReceipt'+(last.ok===false?' ('+esc(last.error||'refused')+')':'')+'</div><div><b'+(sent.ok===false?' class="bad"':'')+'>'+(sent.at?ago(sent.at):'\u2013')+'</b>last sent to the HUB'+(sent.ok===false?' (failed)':'')+'</div><div><b'+(sh.waiting?' class="bad"':'')+'>'+(sh.waiting||0)+'</b>waiting for the HUB</div></div>';
+  if(SPARK.url)h+='<div style="margin-top:10px"><div class="mut">Paste this in SparkReceipt: Account settings \u203a Integrations \u203a Webhooks. It\u2019s shown only once. Anyone with it can send receipts to the HUB, so don\u2019t share it.</div><input id="spurl" readonly value="'+esc(SPARK.url)+'" style="margin-top:6px"><div class="btns"><button class="go" data-spcopy="1">Copy</button></div></div>';
+  h+='<div class="btns"><button data-spnew="1"'+(sh.account===false?' disabled':'')+'>'+(sh.on?'Make a new address':'Make webhook address')+'</button>'+(sh.on?'<button class="red" data-spoff="1">Turn off</button>':'')+'</div>';
+  if(MSG.spark)h+='<div class="'+(MSG.spark.ok?'okm':'err')+'">'+esc(MSG.spark.t)+'</div>';
+  return h+'</div>';}
 function slugOf(n){return String(n||'').replace(/\b(church|the)\b/gi,'').replace(/[^A-Za-z0-9]+/g,'').slice(0,30)||'church';}
 function setupCard(s){var a=s.answers||{},c=a.church||{},st=(a.staff||[]).filter(function(p){return p&&p.email;}),o=OPEN[s.id];
   var probs=[];st.forEach(function(p){if(!p.supervisor&&(p.roles||[]).indexOf('admins')<0)probs.push(esc(p.name||p.email)+' has no supervisor');if(!p.birthday)probs.push('No birthday for '+esc(p.name||p.email));});
@@ -93,6 +101,9 @@ document.addEventListener('click',function(e){var t=e.target.closest('button,a')
   if(t.dataset.bk){var bid=t.dataset.bk;t.disabled=true;t.textContent='Backing up…';api('backup',{church:bid}).then(function(j){MSG[bid]={ok:j.ok,t:j.ok?'Backed up.':j.error};if(BK[bid])delete BK[bid];load();});return;}
   if(t.dataset.bl){var lid2=t.dataset.bl;if(BK[lid2]){delete BK[lid2];draw();return;}api('backups',{church:lid2}).then(function(j){BK[lid2]=j.ok?j.data:[];draw();});return;}
   if(t.dataset.rs){var rid=t.dataset.ch,when=t.parentNode.firstChild.textContent;if(!confirm('Restore '+rid+' to '+when+'? Everything since then is replaced. A "before restore" backup is saved first, so you can undo this.'))return;t.disabled=true;t.textContent='Restoring…';api('restore',{church:rid,snap:t.dataset.rs}).then(function(j){MSG[rid]={ok:j.ok,t:j.ok?'Restored ('+j.rows+' records). A "before restore" backup was saved.':j.error};delete BK[rid];load();});return;}
+  if(t.dataset.spnew){if(D&&D.google&&D.google.sparkHook&&D.google.sparkHook.on&&!confirm('Make a new webhook address? The old one stops working right away, so paste the new one in SparkReceipt.'))return;t.disabled=true;api('sparkhook',{do:'new'}).then(function(j){SPARK.url=j.ok?j.url:'';MSG.spark={ok:j.ok,t:j.ok?'New address made. Copy it into SparkReceipt now.':j.error};load();});return;}
+  if(t.dataset.spoff){if(!confirm('Turn off the SparkReceipt webhook? Calls from SparkReceipt are refused until you make a new address. The 5:13 AM sync keeps running.'))return;t.disabled=true;api('sparkhook',{do:'off'}).then(function(j){SPARK.url='';MSG.spark={ok:j.ok,t:j.ok?'Turned off.':j.error};load();});return;}
+  if(t.dataset.spcopy){var inp=el('spurl');try{navigator.clipboard.writeText(inp.value).then(function(){t.textContent='Copied';});}catch(x){inp.select();document.execCommand('copy');t.textContent='Copied';}return;}
   if(t.dataset.copy){if(!confirm('Copy Bethel from Google again? This replaces everything in the trial copy.'))return;t.disabled=true;t.textContent='Copying…';api('copy').then(function(j){MSG.betheltrial={ok:j.ok,t:j.ok?'Copied '+j.tabs+' tabs in '+Math.round(j.ms/1000)+' s.':j.error||'Copy failed.'};load();});return;}});
 load();
 </script></body></html>

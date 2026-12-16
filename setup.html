@@ -144,7 +144,8 @@ const KEY = 'ezeros_setup_v1';
 const ROLES = [['admins','HUB admin','Runs the HUB. The first admin is the owner.'],['finance_approvers','Approves reimbursements','Approves and pays reimbursements, handles card receipts.'],
   ['pto_team_viewers','Sees team time off','Sees everyone’s time-off balances.'],['hours_admins','Sees hourly hours','Sees every hourly worker’s hours.'],
   ['corrections','Fixes time off & hours','Corrects time off and clock entries. Changes are logged.'],['handbook_admins','Handbook admin','Sees who signed the handbook, sends reminders.'],
-  ['budget_admins','Budget admin','Uploads statements and sees every budget.'],['board_admins','Board page admin','Manages the board page.'],['board_members','Board member','Can open the board page.']];
+  ['budget_admins','Budget admin','Uploads statements and sees every budget.'],['payroll_viewers','Sees payroll charges','Opens the payroll lines on the budget (names and amounts paid). Pay is private: nobody else sees them.'],
+  ['early_pay_handlers','Handles early pay','Gets staff requests to be paid back early, as a HUB Action Item.'],['care_team','Pastoral care list','Sees and adds to the pastoral care list besides full-time staff.'],['board_admins','Board page admin','Manages the board page.'],['board_members','Board member','Can open the board page.']];
 const FEATURES = [['pto','Time off','Balances by type, requests and approvals, a shared Staff Out calendar.',true],
   ['handbook','Handbook sign-off','Staff read and sign each new handbook version.',true],
   ['ask_handbook','Common questions & Ask the handbook','Your handbook’s common questions on the policies page, and answers to staff questions.',true],
@@ -158,18 +159,21 @@ const FEATURES = [['pto','Time off','Balances by type, requests and approvals, a
   ['chat','Chat','Slack-style channels, direct messages, threads and @mentions for your staff. Ministry leaders only see the channels staff add them to.',true],
   ['projects','Projects','Boards for each ministry with projects, steps, owners and due dates, plus Comms and Facilities request forms that land on the right board.',true],
   ['helper','Ask Ezer','A chat bubble on every page: staff ask about their time off, payday, policies and where things are.',true],
-  ['prayer','Staff prayer','A reminder 5 minutes before your staff prayer times, a daily verse on unity, and a weekly prayer board. We’ll ask your prayer times.',false],
+  ['passwords','Shared passwords','Shared staff logins (Wi-Fi, software, social media) in one place. HUB admins add and change them; every Show and Copy is logged.',true],
+  ['org_chart','Org chart','A tiered org chart everyone can see, built from who reports to who.',false],
+  ['dayoff','Day-off requests','Staff with set days off (like Sundays or Wednesdays) pick their days in the HUB.',false],
+  ['prayer','Team prayer','A reminder 5 minutes before your team prayer times, a daily verse, and a weekly prayer board everyone on staff can see. We’ll ask your prayer times.',false],
   ['pastoral_care','Pastoral care list','Who needs care, who’s following up and a log of care given. Only full-time staff and people you add can see it.',false],
   ['huddle','Staff huddle','A Start huddle button that alerts your care team and opens your meeting notes, then walks through care, prayer and tasks.',false],
   ['monthly_theme','Monthly colors','A new accent color each month.',false],
-  ['card_receipts','Missing receipts','Matches church card charges to receipts each week and reminds staff.',false,1],
+  ['card_receipts','Missing receipts','Matches church card charges to receipts each week and reminds staff. Lost a receipt? Staff fill out a statement and an approver signs off.',false,1],
   ['strikes','Receipt three-strike rule','Part of Missing receipts: late receipts can earn strikes; approvers decide each one.',false],
   ['budget','Ministry budgets','Each ministry sees spent vs. left, updated from QuickBooks.',false,1],
   ['ask_budget','Ask About My Budget','Leaders ask questions about their own budgets in plain words. Never pay, church finances, or other people’s budgets.',false,1],
   ['cash_flow','Cash flow planning','Leaders split their budget by month; see payroll, spending and giving month by month.',false,1],
   ['big_purchases','Big purchase approvals','Staff ask before an unusual purchase over your limit; approve in one tap.',false,1],
-  ['board','Board page & minutes','Finances and approvals for the board, private meetings with Gemini taking notes, action items for board members, and the staff calendar.',false,1],
-  ['time_clock','Hourly time clock','Clock in and out for hourly staff, weekly hours to supervisors.',false,1]];
+  ['board','Board page & minutes','A board Home with giving, spending, cash, approvals, who’s out and the next meeting; board documents; private meetings with Gemini taking notes; action items for board members.',false,1],
+  ['time_clock','Hourly time clock','Clock in and out for hourly staff, weekly time sheets to supervisors, and an Hourly Staff page.',false,1]];
 const TZ = [['America/New_York','Eastern'],['America/Chicago','Central'],['America/Denver','Mountain'],['America/Phoenix','Arizona'],['America/Los_Angeles','Pacific'],['America/Anchorage','Alaska'],['Pacific/Honolulu','Hawaii']];
 const TYPES0 = [{name:'Vacation',kind:'yearly',days:10,counts:'weekdays',paid:true,carryover:0,applies:'all'},{name:'Sick',kind:'yearly',days:5,counts:'weekdays',paid:true,carryover:0,applies:'all'},
   {name:'Sundays off',kind:'yearly',days:4,counts:'sundays',paid:true,carryover:0,applies:'all'},{name:'Professional leave',kind:'yearly',days:5,counts:'weekdays',paid:true,carryover:0,applies:'salaried'},
@@ -211,6 +215,7 @@ const hasHB = () => !!String(S.church.handbook_url || '').trim() || !!S.handbook
 const fromHB = () => S.src.timeoff_from_handbook && hasHB();
 const hasStaff = () => !!S.staffFileName || S.src.staff_from_workspace || S.staff.some(p => p.name && isEmail(p.email));
 const adminOk = () => emails(S.key.admins).some(isEmail) || S.staff.some(p => p.roles.includes('admins') && isEmail(p.email));
+const budgetOn = () => !!(S.features.budget || S.features.ask_budget || S.features.cash_flow || S.features.big_purchases);
 const initials = n => String(n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() || '?';
 
 const STEPS = [
@@ -221,7 +226,7 @@ const STEPS = [
   { id: 'staff', t: 'Staff', draw: drawStaff, ok: () => hasStaff() && adminOk() },
   { id: 'timeoff', t: 'Time off', draw: drawTimeoff, show: () => S.features.pto, ok: () => fromHB() || S.timeoff.some(t => t.name) },
   { id: 'tools', t: 'Tools & links', draw: drawTools, ok: () => ['comms_url', 'facilities_url', 'monday_url', 'calendar_feed'].every(k => !String(S.tools[k] || '').trim() || isUrl(S.tools[k])) },
-  { id: 'board', t: 'Board & budget', draw: drawBoard, show: () => S.features.board || S.features.budget || S.features.cash_flow || S.features.big_purchases, ok: () => true },
+  { id: 'board', t: 'Board & budget', draw: drawBoard, show: () => S.features.board || budgetOn(), ok: () => true },
   { id: 'review', t: 'Review & send', draw: drawReview, ok: () => !!S.sentId }
 ];
 const visible = () => STEPS.filter(s => !s.show || s.show());
@@ -313,7 +318,7 @@ function drawTools() {
 function drawStaff() {
   const card = S.features.card_receipts, people = S.staff.map((p, i) => [i, p]).filter(x => x[1].name || x[1].email || true);
   const sups = S.staff.filter(p => p.name && isEmail(p.email));
-  const roleList = ROLES.filter(r => (r[0] !== 'budget_admins' || S.features.budget) && (!/^board/.test(r[0]) || S.features.board) && (r[0] !== 'hours_admins' || S.features.time_clock) && (r[0] !== 'handbook_admins' || S.features.handbook) && (r[0] !== 'corrections' || S.features.corrections) && (r[0] !== 'finance_approvers' || S.features.reimbursements || S.features.card_receipts));
+  const roleList = ROLES.filter(r => (!/^(budget_admins|payroll_viewers)$/.test(r[0]) || budgetOn()) && (r[0] !== 'early_pay_handlers' || S.features.reimbursements) && (r[0] !== 'care_team' || S.features.pastoral_care) && (!/^board/.test(r[0]) || S.features.board) && (r[0] !== 'hours_admins' || S.features.time_clock) && (r[0] !== 'handbook_admins' || S.features.handbook) && (r[0] !== 'corrections' || S.features.corrections) && (r[0] !== 'finance_approvers' || S.features.reimbursements || S.features.card_receipts));
   const typed = S.staff.some(p => p.name || p.email);
   return '<section class="card"><h1>Your staff</h1><p class="lead">No need to type everyone in. Send a staff report from your payroll app and we add everyone for you, or type people in below. Any email works for each person: church, Gmail, iCloud or another.</p>' +
     '<div class="f full"><span class="l">Staff report from payroll (recommended)</span>' + fileBox('staff', FILES.staff && FILES.staff.name, S.staffFileName, 'An employee list or census report with job title, hire date, birthday and hourly or salaried. Excel, CSV or PDF, up to 15 MB.', '.csv,.xlsx,.xls,.pdf') + '</div>' +
@@ -321,7 +326,10 @@ function drawStaff() {
     '<section class="card"><h1 style="font-size:clamp(24px,3vw,32px)">Key people</h1><p class="lead">Just the few people with extra jobs. Separate more than one email with commas.</p><div class="grid">' +
     field('key.admins', 'HUB admin', { req: 1, full: 1, ph: 'pastor@' + (domain() || 'yourchurch.org'), hint: 'Runs the HUB and changes settings. The first one is the owner. Any email works.' }) +
     (S.features.reimbursements || S.features.card_receipts || S.features.big_purchases ? field('key.finance_approvers', 'Who approves money', { full: 1, hint: 'Approves reimbursements and big purchases. Leave blank and the HUB admin does it.' }) : '') +
-    (S.features.budget || S.features.cash_flow ? field('key.budget_admins', 'Who sees every budget', { full: 1, hint: 'Usually your finance person. Each ministry leader sees only their own; we set that up with you.' }) : '') +
+    (budgetOn() ? field('key.budget_admins', 'Who sees every budget', { full: 1, hint: 'Usually your finance person. Each ministry leader sees only their own; we set that up with you.' }) +
+      field('key.payroll_viewers', 'Who sees payroll charges', { full: 1, hint: 'The payroll lines on the budget show names and amounts paid, so keep this short. Leave blank and only the HUB owner (the first HUB admin) sees them.' }) : '') +
+    (S.features.reimbursements ? field('key.early_pay_handlers', 'Who handles early pay requests (optional)', { full: 1, hint: 'Staff can ask to be paid back early. Leave blank and whoever approves money gets these.' }) : '') +
+    (S.features.pastoral_care ? field('key.care_team', 'Who else sees the pastoral care list (optional)', { full: 1, hint: 'Full-time staff already see it. Add anyone else who should.' }) : '') +
     (S.features.board ? field('key.board_admins', 'Who manages the board page', { full: 1 }) : '') +
     '</div></section>' +
     '<details class="card"' + (typed ? ' open' : '') + '><summary style="cursor:pointer;font:800 20px \'Plus Jakarta Sans\',sans-serif">No payroll report? Type staff in here</summary><p class="lead" style="margin-top:10px">Add everyone on staff who will sign in, and choose what each person can do.</p>' +
@@ -392,7 +400,7 @@ function drawBoard() {
     '<div class="scroll"><table class="t"><thead><tr><th>Full name</th><th>Email</th><th>Role</th><th></th></tr></thead><tbody>' +
     S.board.map((b, i) => '<tr><td><input type="text" data-path="board.' + i + '.name" value="' + esc(b.name) + '" aria-label="Full name"></td><td><input type="email" data-path="board.' + i + '.email" value="' + esc(b.email) + '" aria-label="Email"></td><td><input type="text" data-path="board.' + i + '.role" value="' + esc(b.role) + '" placeholder="Chair" aria-label="Role"></td><td><button class="x" type="button" data-del="board" data-i="' + i + '" aria-label="Remove">×</button></td></tr>').join('') +
     '</tbody></table></div><button class="b g s" type="button" data-add="board" style="margin-top:8px">+ Add a board member</button></section>';
-  if (S.features.budget || S.features.cash_flow || S.features.big_purchases) {
+  if (budgetOn()) {
     const rows = parseBudget(S.budgetText), cats = Array.from(new Set(rows.map(r => r.category))), staff = S.staff.filter(p => p.name && isEmail(p.email));
     h += '<section class="card"><h1 style="font-size:clamp(24px,3vw,32px)">Budget</h1><p class="lead">Send this year’s budget the way you already have it. A QuickBooks budget report or your budget spreadsheet is perfect. Ministry leaders each see their own part; we set up who sees what with you on the call.</p>' +
       fileBox('budget', FILES.budget && FILES.budget.name, S.budgetFileName, 'Excel, CSV or PDF, up to 15 MB.', '.csv,.xlsx,.xls,.pdf') +
@@ -454,7 +462,7 @@ function drawMoney() {
 function answers() {
   const ppl = S.staff.filter(p => p.name || p.email).map(p => Object.assign({}, p, { email: String(p.email).trim().toLowerCase() }));
   return { church: S.church, features: S.features, staff: ppl, timeoff: S.features.pto ? S.timeoff.filter(t => t.name) : [], timeoff_people: S.timeoff_people.filter(o => o.email && o.type),
-    board: S.features.board ? S.board.filter(b => b.name || b.email) : [], budget: S.features.budget ? parseBudget(S.budgetText) : [], access: S.features.budget ? S.access.filter(x => x.email) : [], tools: S.tools,
+    board: S.features.board ? S.board.filter(b => b.name || b.email) : [], budget: budgetOn() ? parseBudget(S.budgetText) : [], access: budgetOn() ? S.access.filter(x => x.email) : [], tools: S.tools,
     money: S.money, key_people: Object.fromEntries(Object.entries(S.key).map(([k, v]) => [k, emails(v)]).filter(x => x[1].length)),
     sources: Object.assign({}, S.src, { handbook: hasHB() ? 1 : 0, timeoff_from_handbook: fromHB(), hb_build: !!(S.src.hb_build && !hasHB()), hb_audit: !!(S.src.hb_audit && hasHB()), staff_file: S.staffFileName || '', budget_file: S.budgetFileName || '' }) };
 }
@@ -483,7 +491,7 @@ function drawReview() {
     (missing.length ? '<div class="note" style="margin-top:12px"><b>Not finished yet:</b> ' + missing.map(s => '<a href="#" data-go="' + STEPS.indexOf(s) + '">' + esc(s.t) + '</a>').join(', ') + '</div>' : '') +
     '<label class="tog" style="margin-top:16px"><input type="checkbox" data-pathb="church.announce_ok"' + (a.church.announce_ok ? ' checked' : '') + '><div><b>OK to announce us as an EzerOS founder church</b><span>We’d love to welcome you on our website, Instagram and Facebook. We only use your church’s name and city, and we’ll show you the post first.</span></div></label>' +
     '<div id="check" style="margin-top:16px" aria-live="polite"></div>' +
-    '<div class="note" style="margin-top:16px"><b>Privacy And Permission</b><label class="tog" style="margin-top:10px"><input type="checkbox" data-pathb="church.consent_ok"' + (a.church.consent_ok ? ' checked' : '') + '><div><b>I’ve read the <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a> and I’m authorized to share this information for ' + esc(a.church.name || 'our church') + '</b><span>We use these answers and files only to build and run your Staff HUB. Your data stays in your church’s own private space, and you can ask us to export or delete it at any time.</span></div></label>' +
+    '<div class="note" style="margin-top:16px"><b>Privacy And Permission</b><label class="tog" style="margin-top:10px"><input type="checkbox" data-pathb="church.consent_ok"' + (a.church.consent_ok ? ' checked' : '') + '><div><b>I’ve read the <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a> and I’m authorized to share this information for ' + esc(a.church.church_name || a.church.church_short_name || 'our church') + '</b><span>We use these answers and files only to build and run your Staff HUB. Your data stays in your church’s own private space, and you can ask us to export or delete it at any time.</span></div></label>' +
     '<div class="grid" style="margin-top:10px">' + field('church.consent_name', 'Your full name', { ph: 'Jane Smith', auto: 'name', req: true }) + field('church.consent_role', 'Your role', { ph: 'Executive Pastor', req: true }) + '</div></div>' +
     '<div class="nav" style="margin-top:18px"><button class="b g" type="button" data-act="prev">← Back</button><span style="display:flex;gap:10px;flex-wrap:wrap"><button class="b g" type="button" data-act="download">Download a copy</button><button class="b" type="button" data-act="send"' + (missing.length ? ' disabled' : '') + '>Send to EzerOS</button></span></div></section>';
 }

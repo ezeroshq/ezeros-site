@@ -1,6 +1,6 @@
 {
-  "name": "EzerOS Staff HUB",
-  "short_name": "Staff HUB",
+  "name": "EzerOS Team HUB",
+  "short_name": "Team HUB",
   "start_url": "/app/",
   "scope": "/app/",
   "display": "standalone",

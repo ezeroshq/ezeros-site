@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Privacy Policy · Staff HUB by EzerOS</title>
+<title>Privacy Policy · Team HUB by EzerOS</title>
 <meta name="description" content="How EzerOS handles church and staff information.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -25,15 +25,20 @@ footer{color:var(--mid);font-size:14px;border-top:1px solid var(--line);margin-t
 <body>
 <header><div class="hd"><a class="brand" href="/"><img src="logo.svg" alt="EzerOS" width="94" height="48" style="display:block;height:48px;width:auto"></a></div></header>
 <main>
-<h1>Staff HUB and EzerOS Privacy Policy</h1>
-<p class="date">Effective December 9, 2026</p>
+<h1>Team HUB and EzerOS Privacy Policy</h1>
+<p class="date">Effective December 16, 2026</p>
 
 <h2>1. Who we are</h2>
-<p>EzerOS is made by <b>Haveri Creative Solutions, LLC</b> ("EzerOS", "we"), 336 Howell Road, Goldsboro, NC 27530. EzerOS makes apps for church staff. Its first app, <b>Staff HUB</b>, is a staff HUB for churches: time off, reimbursements, receipts, budgets, a board page, handbook sign-off and similar tools.</p>
-<p>This policy covers the EzerOS website (including the church setup page and the Staff HUB app pages) and the Staff HUBs we build for churches. It explains what information we can see, where it lives and what we do with it.</p>
+<p>EzerOS is made by <b>Haveri Creative Solutions, LLC</b> ("EzerOS", "we"), 336 Howell Road, Goldsboro, NC 27530. EzerOS makes apps for church staff. Its first app, <b>Team HUB</b> (formerly called Staff HUB), is one home page for a church's team: time off, reimbursements, receipts, budgets, a board page, handbook sign-off and similar tools.</p>
+<p>This policy covers the EzerOS website (including the church setup page and the Team HUB app pages) and the Team HUBs we build for churches. It explains what information we can see, where it lives and what we do with it. It applies the same way to every church, including our founder churches.</p>
 
 <h2>2. Where the data lives</h2>
-<p>Each church's HUB runs inside <b>that church's own Google Workspace</b>. The church owns its data, and the data stays in the church's Google accounts and Drive, not on our servers.</p>
+<p><b>Each church owns its data.</b> A church's HUB keeps it in two places:</p>
+<ul>
+<li><b>The EzerOS server.</b> To make the HUB fast, each church's HUB runs on the EzerOS server, hosted by Cloudflare. Every church has its own separate database, and no church can see another church's data.</li>
+<li><b>The church's own Google Workspace.</b> Signing in, the staff-out calendar, and files such as receipts, handbooks and board documents stay in the church's own Google accounts and Drive.</li>
+</ul>
+<p>We are moving churches to the EzerOS server in stages, starting in December 2026. Until a church's HUB moves, its data stays in its own Google Workspace. We tell each church before its HUB moves.</p>
 <p>Depending on the features a church turns on, its HUB can hold:</p>
 <ul>
 <li>staff names, work emails, job titles and supervisors</li>
@@ -65,20 +70,22 @@ footer{color:var(--mid);font-size:14px;border-top:1px solid var(--line);margin-t
 <li>share it with other churches or customers</li>
 <li>use it to train AI models</li>
 </ul>
-<p>Only our own team works on a church's HUB. Our accounts use strong passwords and two-step sign-in, and we keep a church's data inside its Google Workspace instead of copying it elsewhere. If we ever learn that church information was exposed, we tell the church promptly.</p>
+<p>Only our own team works on a church's HUB. Our accounts use strong passwords and two-step sign-in. Each church's data is kept in its own separate database, connection keys for outside services (such as QuickBooks) are stored encrypted, and we test the HUB's security every night. If we ever learn that church information was exposed, we tell the church promptly.</p>
 
 <h2>5. Other services</h2>
 <p>EzerOS works with services that have their own privacy policies:</p>
 <ul>
-<li><b>Google</b> (Workspace, Drive, Calendar, Apps Script) runs each HUB and stores setup submissions.</li>
-<li><b>GitHub Pages</b> hosts the EzerOS website, the setup page and the Staff HUB app pages. Signing in to the app uses <b>Google sign-in</b>, which shares only your name and email with the HUB.</li>
+<li><b>Cloudflare</b> hosts the EzerOS server, where each church's HUB runs and its database is kept.</li>
+<li><b>Google</b> (Workspace, Drive, Calendar, Apps Script) handles sign-in, calendars and files, runs HUBs that haven't moved to the EzerOS server yet, and stores setup submissions. <b>Google Gemini</b> answers Ask Ezer questions and reads receipt photos; it gets only what that question or receipt needs.</li>
+<li><b>GitHub Pages</b> hosts the EzerOS website, the setup page and the Team HUB app pages. Signing in to the app uses <b>Google sign-in</b>, which shares only your name and email with the HUB.</li>
 <li><b>Instagram (Meta)</b>, if a church connects it: we read only the church's own public posts to copy photos into its banner.</li>
 <li><b>Home Assistant and Nabu Casa</b>, if a church connects thermostats: the HUB reads temperatures and changes settings.</li>
-<li><b>QuickBooks (Intuit)</b> handles invoices and payments. It holds the church's billing contact and payment details, not staff data.</li>
+<li><b>SparkReceipt</b>, if a church uses it: the HUB receives the church's receipts so it can match them to card charges.</li>
+<li><b>QuickBooks (Intuit)</b> handles our invoices and payments. It holds the church's billing contact and payment details, not staff data. If a church connects its own QuickBooks to the HUB, the HUB can only attach receipts there; it never changes amounts or moves money.</li>
 </ul>
 
 <h2>6. Keeping and deleting data</h2>
-<p>A church's HUB data stays in its own Google Workspace for as long as the church keeps it. When an agreement ends, we help the church export its data on request, then remove our access and delete any copies we hold within 90 days. See <a href="data-deletion.html">how to ask us to delete data</a>.</p>
+<p>We keep a church's HUB data for as long as the church uses EzerOS, and a church can ask for a full export of its data at any time. When an agreement ends, we give the church its data, remove our access, and delete its database and any other copies we hold within 90 days. Files in the church's own Google Drive stay with the church. See <a href="data-deletion.html">how to ask us to delete data</a>.</p>
 
 <h2>7. For church staff</h2>
 <p>Your church controls its HUB and your information in it. To see, correct or remove your information, ask your church's HUB administrator. You can also write to us and we'll pass the request to your church.</p>

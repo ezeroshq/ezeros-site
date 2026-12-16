@@ -20,7 +20,7 @@ self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim(
 self.addEventListener('push', function (e) {
   e.waitUntil(idbGet('cfg').then(function (cfg) {
     cfg = cfg || {};
-    var d = { count: null, title: 'Staff HUB', body: 'Something needs you. Tap to open.' };
+    var d = { count: null, title: 'Team HUB', body: 'Something needs you. Tap to open.' };
     var ask = cfg.door && cfg.session
       ? fetch(cfg.door, { method: 'POST', body: JSON.stringify({ action: 'badge', session: cfg.session }) })
           .then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok && j.data) d = j.data; }).catch(function () {})

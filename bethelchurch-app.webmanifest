@@ -1,6 +1,6 @@
 {
-  "name": "Bethel Staff HUB",
-  "short_name": "Staff HUB",
+  "name": "Bethel Team HUB",
+  "short_name": "Team HUB",
   "start_url": "bethelchurch-app.html",
   "scope": "/bethelchurch-app",
   "display": "standalone",

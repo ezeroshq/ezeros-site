@@ -7,12 +7,12 @@
 <meta name="theme-color" content="#f6f6f4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Staff HUB">
+<meta name="apple-mobile-web-app-title" content="Team HUB">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="bethelchurch-app.webmanifest">
 <link rel="apple-touch-icon" href="bethelchurch-icon-180.png?v=2">
 <link rel="icon" type="image/png" href="bethelchurch-icon-192.png?v=2">
-<title>Bethel Staff HUB</title>
+<title>Bethel Team HUB</title>
 <!-- EzerOS website app (chunk 2): signs in with Google once, then shows the HUB's own pages from the church's "app door"
      (Api.gs). The last copy of the home page is kept on the phone and shown instantly; the page then refreshes its data.
      Pages the app doesn't show yet open the Google version. Not linked anywhere yet; the Google HUB stays the live one. -->
@@ -268,7 +268,7 @@ function signIn(msg) {
   var u = 'https://accounts.google.com/o/oauth2/v2/auth?' + ['client_id=' + encodeURIComponent(CFG.clientId),
     'redirect_uri=' + encodeURIComponent(CFG.app), 'response_type=id_token', 'scope=' + encodeURIComponent('openid email profile'),
     'nonce=' + nonce, 'hd=' + encodeURIComponent(CFG.domain), 'prompt=select_account'].join('&');
-  appEl().innerHTML = '<div class="card"><h1>' + esc(CFG.church) + ' Staff HUB</h1><p style="margin:-4px 0 12px;font-size:13px;opacity:.65">An EzerOS app</p>' + (msg ? '<p class="err">' + esc(msg) + '</p>' : '') +
+  appEl().innerHTML = '<div class="card"><h1>' + esc(CFG.church) + ' Team HUB</h1><p style="margin:-4px 0 12px;font-size:13px;opacity:.65">An EzerOS app</p>' + (msg ? '<p class="err">' + esc(msg) + '</p>' : '') +
     '<p>Staff: sign in with your ' + esc(CFG.domain) + ' Google account. Ministry leaders and anyone else: get a code by email. You stay signed in for 30 days.</p>' +
     '<a class="btn" href="' + u + '"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.2 5.6c4.2-3.9 7.1-9.6 7.1-17z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2 1.4-4.7 2.3-8.7 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Sign in with Google</a>' +
     // Sign in with an emailed code (Dec 14): for leaders and anyone whose email isn't the church's Google account
@@ -421,7 +421,7 @@ function learnHtml(x, a) {
 function skinLoader(page, L) {
   var names = { home: 'Home', projects: 'Projects', chat: 'Chat', calendar: 'Calendar', budget: 'Budgets', employment: 'My Employment', reimb: 'Reimbursements', receipts: 'Receipts', prayer: 'Prayer', care: 'Pastoral Care', huddle: 'Huddle', staff: 'Staff', settings: 'Settings', org: 'Org Chart', thermo: 'Building', request: 'Requests', passwords: 'Passwords', help: 'Get Help', feedback: 'HUB Feedback', givers: 'New Givers', board: 'Board', week: 'This Week' };
   var a = (function () { try { return localStorage.getItem('ez_skin_acc'); } catch (e) { return ''; } })() || L.acc || '#5B9BD5', hr = new Date().getHours(), greet = hr < 12 ? 'Good Morning' : hr < 17 ? 'Good Afternoon' : 'Good Evening';
-  var title = page === 'home' ? greet + (L.first ? ', ' + L.first : '') : (names[page] || 'Staff HUB');
+  var title = page === 'home' ? greet + (L.first ? ', ' + L.first : '') : (names[page] || 'Team HUB');
   var desk = window.innerWidth > 760, cur = ['home', 'projects', 'chat'].indexOf(page) >= 0 ? page : page === 'cal' ? 'calendar' : 'more';
   var css = '<style>#ezsl{position:fixed;inset:0;z-index:5;background:radial-gradient(circle at 30% 15%,#22324b 0,#0b1320 62%);color:#F3F6FA;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}' +
     '#ezsl .pr{position:absolute;top:0;left:0;right:0;height:3px;overflow:hidden}#ezsl .pr i{position:absolute;top:0;width:38%;height:3px;border-radius:3px;background:' + a + ';animation:ezslb 1.15s ease-in-out infinite}' +
@@ -447,7 +447,7 @@ function skinLoader(page, L) {
   var tabs = [['home', 'Home'], ['projects', 'Projects'], ['chat', 'Chat'], ['calendar', 'Calendar'], ['more', 'More']];
   var i = Math.floor(Math.random() * TIPS.length);
   appEl().innerHTML = css + '<div id="ezsl" class="' + (desk ? 'dk' : '') + '" role="status" aria-label="Loading ' + esc(title) + '"><div class="pr"><i></i></div><div class="in"><div class="top"><span class="ez" aria-label="Ask Ezer"><svg viewBox="78 70 176 132" width="26" height="20" aria-hidden="true"><path fill="currentColor" d="M233 158 L134 158 C118 158 110 144 104 122 C98 108 80 112 84 128 C88 162 110 194 160 196 C196 198 224 194 233 190 A16 16 0 0 0 233 158 Z"/><path fill="currentColor" d="M142.2890625 148.0H190.7109375V134.5H158.8359375V119.3125H188.2265625V106.09375H158.8359375V91.65625H190.7578125V78.15625H142.2890625Z"/></svg></span><span class="me"></span></div>' +
-    '<div class="k">' + esc(CFG.church) + ' · Staff HUB</div><h1>' + esc(title) + '</h1>' + body + '<div class="tip" id="ldtip">' + esc(TIPS[i]) + '</div>' +
+    '<div class="k">' + esc(CFG.church) + ' · Team HUB</div><h1>' + esc(title) + '</h1>' + body + '<div class="tip" id="ldtip">' + esc(TIPS[i]) + '</div>' +
     '<div id="ldslow" style="display:none;text-align:center;margin-top:14px;font-size:13px;opacity:.8">Taking longer than usual · <a href="" onclick="location.reload();return false" style="color:' + a + '">Try again</a></div></div>' +
     '<div class="nav">' + tabs.map(function (t) { return '<span class="' + (t[0] === cur ? 'on' : '') + '"><b></b>' + t[1] + '</span>'; }).join('') + '</div></div>';
   var tip = document.getElementById('ldtip'); if (tip) tip.onclick = function () { i = (i + 1) % TIPS.length; tip.textContent = TIPS[i]; };
@@ -478,13 +478,13 @@ function loader(page) {
   if (L.skin) return skinLoader(page, L);
   var hr = new Date().getHours(), greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
   var day = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  var h = '<div class="ldw"><div class="ldh"><b>' + esc(CFG.church) + ' Staff HUB</b><span class="p">Ask Ezer</span><span class="d"></span></div><div class="ldbar"></div>';
+  var h = '<div class="ldw"><div class="ldh"><b>' + esc(CFG.church) + ' Team HUB</b><span class="p">Ask Ezer</span><span class="d"></span></div><div class="ldbar"></div>';
   if (page === 'home') h += '<div class="sk ban"></div><div class="sk g"><div class="t">' + esc(greet + (L.first ? ', ' + L.first : '')) + '</div><div class="dt">' + esc(day) + ' · Getting your HUB…</div><div class="ln" style="width:70%"></div><div class="ln" style="width:45%"></div></div><div class="ldr"><div class="sk tl"></div><div class="sk tl"></div></div>';
   else if (page === 'chat') h += '<div class="sk g"><div class="t">Chat</div><div class="ln" style="width:55%"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:40%"></div><div class="ln" style="width:62%"></div></div><div class="sk g" style="height:64px"></div>';
   else h += '<div class="sk g"><div class="ln" style="width:45%;height:18px;margin:0"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:60%"></div></div><div class="sk g" style="height:110px"></div><div class="sk g" style="height:80px"></div>';
   var i = Math.floor(Math.random() * TIPS.length);
   h += '<div class="ldtip" id="ldtip" role="button" tabindex="0"><small>DID YOU KNOW?</small><p id="ldtt">' + esc(TIPS[i]) + '</p><div class="n"><span id="ldtc">' + (i + 1) + ' of ' + TIPS.length + '</span><span>Tap for another →</span></div></div>' +
-    '<div class="ldpg"><i></i></div><div class="ldslow" id="ldslow">Still working… <button onclick="location.reload()">Try again</button></div><div style="text-align:center;font-size:12px;opacity:.55;margin-top:18px">Staff HUB · an EzerOS app</div></div>';
+    '<div class="ldpg"><i></i></div><div class="ldslow" id="ldslow">Still working… <button onclick="location.reload()">Try again</button></div><div style="text-align:center;font-size:12px;opacity:.55;margin-top:18px">Team HUB · an EzerOS app</div></div>';
   appEl().innerHTML = h;
   var next = function () { var t = document.getElementById('ldtt'); if (!t) return false; i = (i + 1) % TIPS.length; t.textContent = TIPS[i]; document.getElementById('ldtc').textContent = (i + 1) + ' of ' + TIPS.length; return true; };
   var tipEl = document.getElementById('ldtip'); if (tipEl) tipEl.onclick = next;
@@ -503,7 +503,7 @@ function render(html) {
   }
   html = fixLinks(html); lookSave(html);
   var c = Object.assign({}, CFG, { pages: JSON.parse(store('_pages') || '["home"]'), params: PARAMS });
-  var tags = ['<meta name="apple-mobile-web-app-capable" content="yes">', '<meta name="mobile-web-app-capable" content="yes">', '<meta name="apple-mobile-web-app-title" content="Staff HUB">',
+  var tags = ['<meta name="apple-mobile-web-app-capable" content="yes">', '<meta name="mobile-web-app-capable" content="yes">', '<meta name="apple-mobile-web-app-title" content="Team HUB">',
     '<link rel="manifest" href="bethelchurch-app.webmanifest">', '<link rel="apple-touch-icon" href="bethelchurch-icon-180.png?v=2">', '<link rel="icon" type="image/png" href="bethelchurch-icon-192.png?v=2">'].join('');
   var shim = tags + '<script>(' + ezShim.toString() + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ');<\/script>';
   html = html.replace(/(<iframe\b[^>]*?)\ssrc="([^"]*)"/g, function (m, a, u) { return u.replace(/&amp;/g, '&').indexOf(CFG.hub) === 0 ? a + ' data-ezsrc="' + u + '"' : m; });

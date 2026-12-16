@@ -1,6 +1,6 @@
 {
-  "name": "Cedar Hill Staff HUB",
-  "short_name": "Staff HUB",
+  "name": "Cedar Hill Team HUB",
+  "short_name": "Team HUB",
   "start_url": "/cedarhill",
   "scope": "/",
   "display": "standalone",

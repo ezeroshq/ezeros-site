@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Staff HUB setup · EzerOS</title>
-<meta name="description" content="Tell us about your church so we can set up your EzerOS staff HUB.">
+<title>Team HUB setup · EzerOS</title>
+<meta name="description" content="Tell us about your church so we can set up your EzerOS Team HUB.">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -31,7 +31,7 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 .saved{margin-left:auto;font-size:13px;color:var(--mid)}
 </style>
 <header><div class="hd">
-<a class="brand" href="/"><img src="logo.svg" alt="EzerOS" width="94" height="48" style="display:block;height:48px;width:auto"></a><a href="/staffhub/" style="color:#1d2b36;text-decoration:none;font:800 17px 'Plus Jakarta Sans',sans-serif;border-left:1px solid #dce4eb;padding-left:14px;margin-left:14px">Staff HUB</a>
+<a class="brand" href="/"><img src="logo.svg" alt="EzerOS" width="94" height="48" style="display:block;height:48px;width:auto"></a><a href="/teamhub/" style="color:#1d2b36;text-decoration:none;font:800 17px 'Plus Jakarta Sans',sans-serif;border-left:1px solid #dce4eb;padding-left:14px;margin-left:14px">Team HUB</a>
 <span style="color:var(--mid);font-weight:600">Setup</span>
 <span class="saved" id="saved" aria-live="polite"></span><button type="button" id="later" style="margin-left:12px;border:1px solid #cfd9e2;background:#fff;color:#1d2b36;border-radius:10px;min-height:40px;padding:0 14px;font:700 14px inherit;cursor:pointer">Save And Finish Later</button>
 </div></header>
@@ -259,7 +259,7 @@ function set(path, v) { const ks = path.split('.'), last = ks.pop(); const o = k
 
 // ── 1. Church ──
 function drawChurch() {
-  return '<section class="card"><h1>Tell us about your church</h1><p class="lead">The basics we need to set up your church’s Staff HUB. Fields marked * are required.</p>' +
+  return '<section class="card"><h1>Tell us about your church</h1><p class="lead">The basics we need to set up your church’s Team HUB. Fields marked * are required.</p>' +
     '<div class="note" style="margin-bottom:18px"><b>You won’t do any technical work.</b> Your HUB lives on EzerOS in its own private space for your church. Staff and leaders sign in at <b>EzerOS.com/app</b> with Google or with a code we email them, using any email address: church, Gmail, iCloud or any other. There’s nothing to install and no accounts to create. How we handle your church’s information: <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</div><div class="grid">' +
     field('church.church_name', 'Church legal name', { req: 1, ph: 'Grace Community Church', hint: 'As it appears on your nonprofit paperwork.' }) +
     field('church.church_short_name', 'Short name', { req: 1, ph: 'Grace', hint: 'Used in emails: “Grace Staff Assistant”.' }) +
@@ -491,7 +491,7 @@ function drawReview() {
     (missing.length ? '<div class="note" style="margin-top:12px"><b>Not finished yet:</b> ' + missing.map(s => '<a href="#" data-go="' + STEPS.indexOf(s) + '">' + esc(s.t) + '</a>').join(', ') + '</div>' : '') +
     '<label class="tog" style="margin-top:16px"><input type="checkbox" data-pathb="church.announce_ok"' + (a.church.announce_ok ? ' checked' : '') + '><div><b>OK to announce us as an EzerOS founder church</b><span>We’d love to welcome you on our website, Instagram and Facebook. We only use your church’s name and city, and we’ll show you the post first.</span></div></label>' +
     '<div id="check" style="margin-top:16px" aria-live="polite"></div>' +
-    '<div class="note" style="margin-top:16px"><b>Privacy And Permission</b><label class="tog" style="margin-top:10px"><input type="checkbox" data-pathb="church.consent_ok"' + (a.church.consent_ok ? ' checked' : '') + '><div><b>I’ve read the <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a> and I’m authorized to share this information for ' + esc(a.church.church_name || a.church.church_short_name || 'our church') + '</b><span>We use these answers and files only to build and run your Staff HUB. Your data stays in your church’s own private space, and you can ask us to export or delete it at any time.</span></div></label>' +
+    '<div class="note" style="margin-top:16px"><b>Privacy And Permission</b><label class="tog" style="margin-top:10px"><input type="checkbox" data-pathb="church.consent_ok"' + (a.church.consent_ok ? ' checked' : '') + '><div><b>I’ve read the <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a> and I’m authorized to share this information for ' + esc(a.church.church_name || a.church.church_short_name || 'our church') + '</b><span>We use these answers and files only to build and run your Team HUB. Your data belongs to your church and is kept separate from every other church. You can ask us to export or delete it at any time.</span></div></label>' +
     '<div class="grid" style="margin-top:10px">' + field('church.consent_name', 'Your full name', { ph: 'Jane Smith', auto: 'name', req: true }) + field('church.consent_role', 'Your role', { ph: 'Executive Pastor', req: true }) + '</div></div>' +
     '<div class="nav" style="margin-top:18px"><button class="b g" type="button" data-act="prev">← Back</button><span style="display:flex;gap:10px;flex-wrap:wrap"><button class="b g" type="button" data-act="download">Download a copy</button><button class="b" type="button" data-act="send"' + (missing.length ? ' disabled' : '') + '>Send to EzerOS</button></span></div></section>';
 }

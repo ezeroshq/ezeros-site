@@ -140,6 +140,27 @@ table.t input[type=number]{min-width:64px}
 const CONSOLE_URL = 'https://ezeros-bethel-test.gage-c0c.workers.dev/app/setup';
 const INTAKE_URL = 'https://script.google.com/macros/s/AKfycbzXgID99l1osM9812I4SDW-D-ZZmTtPa2uE8G-uSi1O6y95fMSFOkBBfpzvh4zizogy/exec';
 const KEY = 'ezeros_setup_v1';
+// Cloudflare Turnstile bot check (Kyle, Dec 17). Site key below is the "EzerOS Setup Form" widget (made Dec 17). Off while empty. Widget for
+// ezeros.com in Cloudflare, put its site key here (it is public), and put its secret in the setup intake's script
+// property TURNSTILE_SECRET and the server's TURNSTILE_SECRET (Gage enters secrets; they never go in this file).
+const TURNSTILE_SITEKEY = '0x4AAAAAAG0TdpjgoA2e1iqS';
+let TS_W = null, TS_WAIT = [];
+function tsLoad() {
+  if (!TURNSTILE_SITEKEY || window.turnstile || document.getElementById('cfts')) return;
+  const sc = document.createElement('script'); sc.id = 'cfts'; sc.async = true; sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; document.head.appendChild(sc);
+}
+/** A fresh Turnstile token (each one works once), or '' when the check is off. Usually no one sees anything. */
+async function tsToken() {
+  if (!TURNSTILE_SITEKEY) return '';
+  tsLoad(); for (let i = 0; i < 150 && !window.turnstile; i++) await new Promise(r => setTimeout(r, 100));
+  if (!window.turnstile) throw new Error('The security check didn’t load. Check your connection and try again.');
+  let box = document.getElementById('tsbox');
+  if (!box) { box = document.createElement('div'); box.id = 'tsbox'; box.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999'; document.body.appendChild(box); }
+  const got = new Promise(res => { TS_WAIT.push(res); setTimeout(() => res(''), 60000); });
+  if (TS_W === null) TS_W = window.turnstile.render(box, { sitekey: TURNSTILE_SITEKEY, appearance: 'interaction-only', callback: t => { const w = TS_WAIT; TS_WAIT = []; w.forEach(f => f(t)); } });
+  else window.turnstile.reset(TS_W);
+  const t = await got; if (!t) throw new Error('Please finish the security check, then try again.'); return t;
+}
 
 const ROLES = [['admins','HUB admin','Runs the HUB. The first admin is the owner.'],['finance_approvers','Approves reimbursements','Approves and pays reimbursements, handles card receipts.'],
   ['pto_team_viewers','Sees team time off','Sees everyone’s time-off balances.'],['hours_admins','Sees hourly hours','Sees every hourly worker’s hours.'],
@@ -497,6 +518,7 @@ function drawReview() {
 }
 async function post(body) {
   if (!INTAKE_URL) throw new Error('Sending isn’t switched on yet. Use “Download a copy” and email it to help@ezeros.com.');
+  if (body.action === 'submit' || body.action === 'draft_save') body.ts = await tsToken();
   const r = await fetch(INTAKE_URL, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
   let j; try { j = await r.json(); } catch (e) { throw new Error('We couldn’t send that (' + r.status + '). Your answers are saved in this browser. Try again, or use “Download a copy” and email it to us.'); }
   if (!j.ok) throw new Error(j.error || 'Something went wrong.'); return j;
@@ -512,7 +534,7 @@ async function send(btn) {
     const mb = [HB, LOGO].concat(files).filter(Boolean).reduce((t, f) => t + String(f.data || '').length, 0) / 1048576;
     if (mb > 36) throw new Error('Your files are too big to send together (' + Math.round(mb * 0.75) + ' MB). Share the handbook as a Google Doc link instead of a file, or leave the largest file out and send it to us after.');
     const j = await post({ action: 'submit', answers: A, handbook: HB, logo: LOGO ? { name: LOGO.name, type: LOGO.type, data: LOGO.data } : null, files: files });
-    try { fetch(CONSOLE_URL, { method: 'POST', body: JSON.stringify({ answers: A }), headers: { 'Content-Type': 'text/plain;charset=utf-8' } }); } catch (e) {}   // a copy for the EzerOS Console (answers only)
+    tsToken().then(ts => fetch(CONSOLE_URL, { method: 'POST', body: JSON.stringify({ answers: A, ts: ts }), headers: { 'Content-Type': 'text/plain;charset=utf-8' } })).catch(() => {});   // a copy for the EzerOS Console (answers only)
     S.sentId = j.id; S.problems = j.problems || []; S.unsent = files.length && !j.files_saved ? files.map(f => f.name) : []; save(); render();
   } catch (e) { box.innerHTML = '<p class="err" style="font-size:15px">' + esc(e.message) + '</p>'; btn.disabled = false; }
 }

@@ -63,6 +63,9 @@ function sparkCard(sh){sh=sh||{};var last=sh.last||{},sent=sh.sent||{};
   h+='<div class="btns"><button data-spnew="1"'+(sh.account===false?' disabled':'')+'>'+(sh.on?'Make a new address':'Make webhook address')+'</button>'+(sh.on?'<button class="red" data-spoff="1">Turn off</button>':'')+'</div>';
   if(MSG.spark)h+='<div class="'+(MSG.spark.ok?'okm':'err')+'">'+esc(MSG.spark.t)+'</div>';
   return h+'</div>';}
+function chmsV2Card(){var m=MSG.cv2;
+  return '<div class="card"><div class="row"><div><div class="nm">PUSHPAY CHMS V2 (SANDBOX TEST)</div><div class="mut">Shows which permissions Pushpay gave the EzerOS app. Opens Pushpay, where a sandbox admin taps Allow. Nothing is saved.</div></div></div>'+
+  '<div class="btns"><button class="go" data-cv2="1">Connect to PushPay sandbox</button></div>'+(m?'<div class="'+(m.ok?'okm':'err')+'">'+esc(m.t)+'</div>':'')+'</div>';}
 function slugOf(n){return String(n||'').replace(/\b(church|the)\b/gi,'').replace(/[^A-Za-z0-9]+/g,'').slice(0,30)||'church';}
 function setupCard(s){var a=s.answers||{},c=a.church||{},st=(a.staff||[]).filter(function(p){return p&&p.email;}),o=OPEN[s.id];
   var probs=[];st.forEach(function(p){if(!p.supervisor&&(p.roles||[]).indexOf('admins')<0)probs.push(esc(p.name||p.email)+' has no supervisor');if(!p.birthday)probs.push('No birthday for '+esc(p.name||p.email));});
@@ -81,6 +84,7 @@ function draw(){var a=el('app');if(!TOK){a.innerHTML=loginHtml();return;}if(!D){
   if(waiting.length)h+='<h2>Setup forms waiting · '+waiting.length+'</h2>'+waiting.map(setupCard).join('');
   h+='<h2>Churches</h2>'+googleCard(D.google)+D.churches.slice().sort(function(x,y){return (x.test?1:0)-(y.test?1:0)||String(x.name).localeCompare(y.name);}).map(churchCard).join('');
   if(done.length)h+='<h2>Setup forms used</h2><div class="card">'+done.map(function(s){return '<div class="row" style="padding:4px 0"><span>'+esc(s.name)+'</span><span class="mut">'+link(s.church)+' · '+day(s.doneAt)+'</span></div>';}).join('')+'</div>';
+  h+='<h2>Tests</h2>'+chmsV2Card();
   a.innerHTML=h;}
 function load(){if(!TOK){draw();return;}api('data').then(function(j){if(j.ok){D=j.data;}draw();}).catch(function(){el('app').innerHTML='<p class="err">Couldn’t reach the EzerOS server.</p>';});}
 document.addEventListener('click',function(e){var t=e.target.closest('button,a');if(!t)return;
@@ -88,6 +92,7 @@ document.addEventListener('click',function(e){var t=e.target.closest('button,a')
   if(t.id==='lback'){LOGIN={step:'email',email:''};draw();return;}
   if(t.id==='lver'){t.disabled=true;api('code/verify',{email:LOGIN.email,code:el('lcode').value}).then(function(j){if(j.ok){TOK=j.data.token;try{localStorage.setItem('ez_console_t',TOK);}catch(x){}LOGIN={step:'email',email:''};load();}else{LOGIN.err=j.error;draw();}});return;}
   if(t.id==='out'){e.preventDefault();TOK='';try{localStorage.removeItem('ez_console_t');}catch(x){}D=null;draw();return;}
+  if(t.dataset.cv2){t.disabled=true;t.textContent='Opening Pushpay…';api('chmsv2',{}).then(function(j){if(j.ok){location.href=j.url;return;}MSG.cv2={ok:false,t:j.error};draw();});return;}
   if(t.dataset.rv){OPEN[t.dataset.rv]=!OPEN[t.dataset.rv];draw();return;}
   if(t.dataset.mk){var sid=t.dataset.mk,slug=el('sl_'+sid).value;t.disabled=true;t.textContent='Creating…';api('create',{setupId:sid,slug:slug}).then(function(j){MSG['s'+sid]={ok:j.ok,t:j.ok?'Created EzerOS.com/'+j.id+' as a trial.'+(j.problems&&j.problems.length?' To fix: '+j.problems.join(' · '):''):j.error};if(j.ok)MSG[j.id]=MSG['s'+sid];load();});return;}
   if(t.dataset.hold){var id=t.dataset.hold,on=t.dataset.on==='1';if(on&&!confirm('Hold '+id+'? Nobody can sign in and no timers run until you tap Resume.'))return;t.disabled=true;api('hold',{church:id,on:on}).then(function(j){MSG[id]={ok:j.ok,t:j.ok?(j.held?'Held.':'Running again.'):j.error};load();});return;}

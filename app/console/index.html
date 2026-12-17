@@ -22,16 +22,24 @@ h2{font:600 15px Oswald,sans-serif;letter-spacing:.8px;text-transform:uppercase;
 </style></head>
 <body><div class="wrap" id="app"><p class="mut">Loading…</p></div>
 <script>
-var BK={},FT={},SPARK={};var SRV='https://ezeros-bethel-test.gage-c0c.workers.dev', TOK='', D=null, OPEN={}, MSG={}, LOGIN={step:'email',email:''};
-try{TOK=localStorage.getItem('ez_console_t')||'';}catch(e){}
+var BK={},FT={},SPARK={};var SRV='https://ezeros-bethel-test.gage-c0c.workers.dev', TOK='', D=null, OPEN={}, MSG={}, LOGIN={step:'google'};
+// 2-step sign-in (Kyle's review, Dec 17): Google, then a code from an authenticator app. The session is kept for this
+// tab only (sessionStorage) and lasts 8 hours; Sign out ends it on the server. Old saved sessions are dropped.
+var GOOGLE_CLIENT='855217310153-ac7ul6ghe1nsqqfo3hrg5qd77h0qe1s6.apps.googleusercontent.com';
+try{localStorage.removeItem('ez_console_t');TOK=sessionStorage.getItem('ez_console_t')||'';}catch(e){}
+function setTok(t){TOK=t||'';try{if(TOK)sessionStorage.setItem('ez_console_t',TOK);else sessionStorage.removeItem('ez_console_t');}catch(e){}}
+// Google sends the sign-in back to /app/ (the one address on the Google client); /app/ sends it on here when the nonce is ours.
+function googleUrl(n){try{sessionStorage.setItem('ez_console_n',n);}catch(e){}
+  return 'https://accounts.google.com/o/oauth2/v2/auth?'+['client_id='+encodeURIComponent(GOOGLE_CLIENT),'redirect_uri='+encodeURIComponent(location.origin+'/app/'),'response_type=id_token','scope='+encodeURIComponent('openid email'),'nonce='+n,'prompt=select_account'].join('&');}
 function el(i){return document.getElementById(i);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function api(op,body){body=body||{};body.token=TOK;return fetch(SRV+'/app/console/'+op,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();}).then(function(j){if(j&&j.signin){TOK='';try{localStorage.removeItem('ez_console_t');}catch(e){}D=null;draw();}return j;});}
+function api(op,body){body=body||{};body.token=TOK;return fetch(SRV+'/app/console/'+op,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();}).then(function(j){if(j&&j.signin){setTok('');D=null;draw();}return j;});}
 function ago(iso){if(!iso)return 'never';var m=Math.round((Date.now()-Date.parse(iso))/60000);if(m<2)return 'just now';if(m<60)return m+' min ago';var h=Math.round(m/60);if(h<48)return h+' hr ago';return Math.round(h/24)+' days ago';}
 function day(iso){return iso?new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';}
-function loginHtml(){var h='<div class="login card"><h1>EzerOS Console</h1><p class="mut">For the EzerOS team. We’ll email you a sign-in code.</p>';
-  if(LOGIN.step==='email')h+='<input id="lem" type="email" placeholder="you@haverics.com" value="'+esc(LOGIN.email)+'"><div class="btns"><button class="go" id="lsend">Email me a code</button></div>';
-  else h+='<p class="mut">Code sent to '+esc(LOGIN.email)+'.</p><input id="lcode" inputmode="numeric" maxlength="6" placeholder="6-digit code"><div class="btns"><button class="go" id="lver">Sign in</button><button id="lback">Use another email</button></div>';
+function loginHtml(){var h='<div class="login card"><h1>EzerOS Console</h1><p class="mut">For the EzerOS team. Sign in with Google, then type the code from your authenticator app.</p>';
+  if(LOGIN.step==='wait')h+='<p class="mut">Checking your Google sign-in…</p>';
+  else if(LOGIN.step==='code')h+='<p class="mut">Signed in with Google as '+esc(LOGIN.email)+'. Now the 6-digit code from your authenticator app.</p><input id="lcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"><div class="btns"><button class="go" id="lver">Sign in</button><button id="lback">Start over</button></div>';
+  else h+='<div class="btns"><button class="go" id="lgo">Sign in with Google</button></div>';
   return h+(LOGIN.err?'<div class="err">'+esc(LOGIN.err)+'</div>':'')+'</div>';}
 function pill(c){if(c.held)return '<span class="pill p-held">Held</span>';if(c.trial)return '<span class="pill p-trial">Trial</span>';if(c.test)return '<span class="pill p-test">Test</span>';return '<span class="pill p-live">Live</span>';}
 function link(id){var M={betheltrial:'BethelTrial',cedarhill:'CedarHill'};return 'EzerOS.com/'+esc(M[id]||id);}
@@ -88,10 +96,10 @@ function draw(){var a=el('app');if(!TOK){a.innerHTML=loginHtml();return;}if(!D){
   a.innerHTML=h;}
 function load(){if(!TOK){draw();return;}api('data').then(function(j){if(j.ok){D=j.data;}draw();}).catch(function(){el('app').innerHTML='<p class="err">Couldn’t reach the EzerOS server.</p>';});}
 document.addEventListener('click',function(e){var t=e.target.closest('button,a');if(!t)return;
-  if(t.id==='lsend'){var em=el('lem').value.trim().toLowerCase();if(!em)return;LOGIN.email=em;t.disabled=true;api('code/send',{email:em}).then(function(j){LOGIN.err=j.ok?'':j.error;if(j.ok)LOGIN.step='code';draw();});return;}
-  if(t.id==='lback'){LOGIN={step:'email',email:''};draw();return;}
-  if(t.id==='lver'){t.disabled=true;api('code/verify',{email:LOGIN.email,code:el('lcode').value}).then(function(j){if(j.ok){TOK=j.data.token;try{localStorage.setItem('ez_console_t',TOK);}catch(x){}LOGIN={step:'email',email:''};load();}else{LOGIN.err=j.error;draw();}});return;}
-  if(t.id==='out'){e.preventDefault();TOK='';try{localStorage.removeItem('ez_console_t');}catch(x){}D=null;draw();return;}
+  if(t.id==='lgo'){t.disabled=true;api('nonce').then(function(j){if(j.ok)location.href=googleUrl(j.data.nonce);else{LOGIN={step:'google',err:j.error};draw();}});return;}
+  if(t.id==='lback'){LOGIN={step:'google'};draw();return;}
+  if(t.id==='lver'){t.disabled=true;api('login2',{ticket:LOGIN.ticket,code:el('lcode').value}).then(function(j){if(j.ok){setTok(j.data.token);LOGIN={step:'google'};load();}else{LOGIN=j.restart?{step:'google',err:j.error}:Object.assign(LOGIN,{err:j.error});draw();}});return;}
+  if(t.id==='out'){e.preventDefault();var o=TOK;setTok('');D=null;draw();if(o)fetch(SRV+'/app/console/logout',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:o})}).catch(function(){});return;}
   if(t.dataset.cv2){t.disabled=true;t.textContent='Opening Pushpay…';api('chmsv2',{}).then(function(j){if(j.ok){location.href=j.url;return;}MSG.cv2={ok:false,t:j.error};draw();});return;}
   if(t.dataset.rv){OPEN[t.dataset.rv]=!OPEN[t.dataset.rv];draw();return;}
   if(t.dataset.mk){var sid=t.dataset.mk,slug=el('sl_'+sid).value;t.disabled=true;t.textContent='Creating…';api('create',{setupId:sid,slug:slug}).then(function(j){MSG['s'+sid]={ok:j.ok,t:j.ok?'Created EzerOS.com/'+j.id+' as a trial.'+(j.problems&&j.problems.length?' To fix: '+j.problems.join(' · '):''):j.error};if(j.ok)MSG[j.id]=MSG['s'+sid];load();});return;}
@@ -112,5 +120,7 @@ document.addEventListener('click',function(e){var t=e.target.closest('button,a')
   if(t.dataset.spoff){if(!confirm('Turn off the SparkReceipt webhook? Calls from SparkReceipt are refused until you make a new address. The 5:13 AM sync keeps running.'))return;t.disabled=true;api('sparkhook',{do:'off'}).then(function(j){SPARK.url='';MSG.spark={ok:j.ok,t:j.ok?'Turned off.':j.error};load();});return;}
   if(t.dataset.spcopy){var inp=el('spurl');try{navigator.clipboard.writeText(inp.value).then(function(){t.textContent='Copied';});}catch(x){inp.select();document.execCommand('copy');t.textContent='Copied';}return;}
   if(t.dataset.copy){if(!confirm('Copy Bethel from Google again? This replaces everything in the trial copy.'))return;t.disabled=true;t.textContent='Copying…';api('copy').then(function(j){MSG.betheltrial={ok:j.ok,t:j.ok?'Copied '+j.tabs+' tabs in '+Math.round(j.ms/1000)+' s.':j.error||'Copy failed.'};load();});return;}});
-load();
+(function(){var m=/[#&]id_token=([^&]+)/.exec(location.hash);if(!m){load();return;}history.replaceState(null,'',location.pathname);
+  var n='';try{n=sessionStorage.getItem('ez_console_n')||'';sessionStorage.removeItem('ez_console_n');}catch(e){}
+  LOGIN={step:'wait'};draw();api('login',{idToken:decodeURIComponent(m[1]),nonce:n}).then(function(j){LOGIN=j.ok&&j.data.need2?{step:'code',ticket:j.data.ticket,email:j.data.email}:{step:'google',err:j.error||'Sign-in didn’t work. Try again.'};draw();});})();
 </script></body></html>

@@ -506,7 +506,7 @@ function drawReview() {
     (a.tools.instagram ? '<p><b>Instagram:</b> ' + esc(a.tools.instagram) + (a.tools.banner_from_instagram ? ' · weekly banner photos' : '') + '</p>' : '') +
     (HB || a.church.handbook_url ? '<p><b>Handbook:</b> ' + (HB ? esc(HB.name) : 'link provided') + '</p>' : '') +
     (FILES.staff ? '<p><b>Staff report:</b> ' + esc(FILES.staff.name) + '</p>' : '') + (FILES.budget ? '<p><b>Budget:</b> ' + esc(FILES.budget.name) + '</p>' : '') +
-    ((S.handbookName && !HB && !a.church.handbook_url) || (S.staffFileName && !FILES.staff) || (S.budgetFileName && !FILES.budget) ? '<div class="note" style="margin-top:12px">Files you chose last time need choosing again before you send: ' + [S.handbookName && !HB && !a.church.handbook_url ? '<a href="#" data-go="1">handbook</a>' : '', S.staffFileName && !FILES.staff ? '<a href="#" data-go="4">staff report</a>' : '', S.budgetFileName && !FILES.budget ? '<a href="#" data-go="7">budget</a>' : ''].filter(Boolean).join(', ') + '.</div>' : '') +
+    (staleFiles().length ? '<div class="note" style="margin-top:12px">Files you chose earlier need choosing again before you send (files don’t stay after the page reloads): ' + staleFiles().map(f => '<a href="#" data-go="' + f[1] + '">' + f[0] + '</a>').join(', ') + '.</div>' : '') +
     (S.src.hb_build && !hasHB() ? '<p><b>Handbook:</b> we’ll write you a starter handbook</p>' : S.src.hb_audit && hasHB() ? '<p><b>Handbook review:</b> yes, send suggested updates</p>' : '') +
     '<div class="note" style="margin-top:12px"><b>What happens next:</b> we read your handbook and reports and build a first draft of your HUB. Then we meet for about 30 minutes so you can check our work. Anything we couldn’t find, we ask you then.</div>' +
     (missing.length ? '<div class="note" style="margin-top:12px"><b>Not finished yet:</b> ' + missing.map(s => '<a href="#" data-go="' + STEPS.indexOf(s) + '">' + esc(s.t) + '</a>').join(', ') + '</div>' : '') +
@@ -523,10 +523,19 @@ async function post(body) {
   let j; try { j = await r.json(); } catch (e) { throw new Error('We couldn’t send that (' + r.status + '). Your answers are saved in this browser. Try again, or use “Download a copy” and email it to us.'); }
   if (!j.ok) throw new Error(j.error || 'Something went wrong.'); return j;
 }
+/** Files whose names are saved but whose contents are gone (the page reloaded or the draft was reopened). Faith Harvest,
+ *  Dec 17: the review still listed the logo and staff report, the form was sent, and neither file arrived. */
+function staleFiles() {
+  return [S.logoName && !LOGO ? ['logo', 0] : null, S.handbookName && !HB && !String(S.church.handbook_url || '').trim() ? ['handbook', 1] : null,
+    S.staffFileName && !FILES.staff ? ['staff report', 4] : null, S.budgetFileName && !FILES.budget ? ['budget', 7] : null].filter(Boolean);
+}
+let STALE_OK = false;
 async function send(btn) {
   const box = el('check'), A = answers(), C = A.church || {};
   if (!C.consent_ok || !String(C.consent_name || '').trim() || !String(C.consent_role || '').trim()) { box.innerHTML = '<div class="note err">Before sending, check the privacy box and add your name and role.</div>'; return; }
   C.consent_at = new Date().toISOString(); C.consent_text = 'Read the EzerOS Privacy Policy and authorized to share this information for ' + (C.name || 'the church') + '.';
+  const stale = staleFiles();
+  if (stale.length && !STALE_OK) { STALE_OK = true; box.innerHTML = '<div class="note err">These files won’t be sent: ' + stale.map(f => '<a href="#" data-go="' + f[1] + '">' + f[0] + '</a>').join(', ') + '. Files don’t stay after the page reloads. Tap a name to choose it again, or tap Send again to send without them.</div>'; box.querySelectorAll('[data-go]').forEach(x => x.addEventListener('click', ev => { ev.preventDefault(); go(Number(x.getAttribute('data-go'))); })); return; }
   btn.disabled = true; box.innerHTML = '<p>Sending…</p>';
   try {
     const files = ['staff', 'budget'].filter(k => FILES[k]).map(k => Object.assign({ kind: k }, FILES[k]));

@@ -1,0 +1,10 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>EzerOS</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:-apple-system,Arial,sans-serif;background:#111418;color:#e8eaed;text-align:center;padding:80px 16px}</style></head>
+<body><p>Finishing the PushPay ChMS connection…</p>
+<script>
+// PushPay ChMS v2 returns here (the redirect address registered with Pushpay). Hand the answer to the EzerOS server,
+// which checks it and keeps nothing (server/worker/chmsv2.js). replace() keeps this address out of the back button.
+location.replace('https://ezeros-bethel-test.gage-c0c.workers.dev/app/chmsv2/callback' + location.search);
+</script></body></html>

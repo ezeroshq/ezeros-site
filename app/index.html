@@ -683,13 +683,28 @@ function pushSetup() {
   }).catch(function () {});
 }
 function start() {
+  // Kyle, Dec 17: the EzerOS Console (its workers.dev address until ezeros.com's DNS is on Cloudflare, then console.ezeros.com) opens this tab with ?ezopen=1 and hands over an EzerOS admin
+  // session by postMessage (never in the address). Only that exact site, only the tab that opened us, only once.
+  if (/[?&]ezopen=1(&|$)/.test(location.search)) {
+    history.replaceState(null, '', location.pathname);
+    var CONS = ['https://console.ezeros.com', 'https://ezeros-console.gage-c0c.workers.dev'], op = window.opener, got = false;
+    if (op) {
+      window.addEventListener('message', function (ev) {
+        if (got || CONS.indexOf(ev.origin) < 0 || ev.source !== op || !ev.data || !ev.data.ezopen) return;
+        var h = ev.data.ezopen; if (!/^[a-z0-9-]{2,40}$/.test(String(h.c || '')) || !h.s) return; got = true;
+        try { localStorage.setItem('ez_app_church', h.c); localStorage.setItem('ez_app_church_name', String(h.n || h.c)); localStorage.setItem('ez_app_' + h.c + '_s', String(h.s)); localStorage.setItem('ez_app_' + h.c + '_e', String(h.e || '')); localStorage.setItem('ez_app_' + h.c + '_t', '1'); localStorage.setItem('ez_app_master', h.c); } catch (e) {}
+        location.replace(location.pathname);
+      });
+      CONS.forEach(function (o) { try { op.postMessage('ezopen-ready', o); } catch (e) {} });   // only the opener's own origin receives it
+      setTimeout(function () { if (!got) location.replace(location.pathname); }, 15000);
+      return;
+    }
+  }
   // Saved copies made during the 8:15–8:50 link slip on Dec 7 point their cards nowhere: drop them so they're fetched fresh.
   try { Object.keys(localStorage).forEach(function (k) { if (/_pg_|_fr_/.test(k) && String(localStorage.getItem(k) || '').indexOf('undefined?') >= 0) localStorage.removeItem(k); }); } catch (e) {}
   var m = /[#&]id_token=([^&]+)/.exec(location.hash);
   if (m) {
     var tok = decodeURIComponent(m[1]);
-    // An EzerOS Console sign-in comes back here too (one redirect address on the Google client): send it on to the Console.
-    try { var cn = sessionStorage.getItem('ez_console_n'); if (cn && jwtPayload(tok).nonce === cn) { location.replace('/app/console/' + location.hash); return; } } catch (e) {}
     history.replaceState(null, '', location.pathname);
     if (jwtPayload(tok).nonce !== store('_n')) { signIn(); return; }
     appLogin(tok, (function () { try { return localStorage.getItem('ez_app_pick') || ''; } catch (e) { return ''; } })());
@@ -715,7 +730,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 function put(){if(!document.body||document.getElementById('ezMasterBar'))return;var b=document.createElement('div');b.id='ezMasterBar';
 b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:2147483646;background:#c98a1b;color:#1d1300;font:700 12px/1.2 "Open Sans",Arial,sans-serif;padding:calc(5px + env(safe-area-inset-top)) 12px 5px;display:flex;justify-content:space-between;align-items:center;gap:10px';
 var t=document.createElement('span');t.textContent='EzerOS admin · '+(localStorage.getItem('ez_app_church_name')||c)+' · every visit is logged';var a=document.createElement('a');a.href='#';a.textContent='Exit';a.style.cssText='color:#1d1300;text-decoration:underline';
-a.onclick=function(e){e.preventDefault();try{['_s','_e','_t'].forEach(function(k){localStorage.removeItem('ez_app_'+c+k);});localStorage.removeItem('ez_app_master');localStorage.removeItem('ez_app_church');}catch(x){}location.href='/app/console/';};
+a.onclick=function(e){e.preventDefault();try{['_s','_e','_t'].forEach(function(k){localStorage.removeItem('ez_app_'+c+k);});localStorage.removeItem('ez_app_master');localStorage.removeItem('ez_app_church');}catch(x){}location.href='https://ezeros-console.gage-c0c.workers.dev/';};
 b.appendChild(t);b.appendChild(a);document.body.appendChild(b);}
 put();setInterval(put,1000);}catch(e){}})();</script>
 </body>

@@ -496,7 +496,7 @@ function drawReview() {
   const a = answers(), on = FEATURES.filter(f => a.features[f[0]]);
   const missing = visible().filter(s => s.id !== 'review' && !s.ok());
   return '<section class="card"><h1>Review and send</h1><p class="lead">Check the summary, then send it to EzerOS. Nothing goes live until we’ve reviewed it with you.</p>' +
-    '<div class="sum"><div><b>' + on.length + '</b><span>features</span></div><div><b>' + on.filter(f => f[4]).length + '</b><span>add-ons</span></div><div><b>' + (hasHB() ? '✓' : '–') + '</b><span>handbook</span></div><div><b>' + (S.staffFileName ? '✓' : a.staff.filter(p => p.name).length || '–') + '</b><span>' + (S.staffFileName ? 'staff report' : 'staff typed in') + '</span></div></div>' +
+    '<div class="sum"><div><b>' + on.length + '</b><span>features</span></div><div><b>' + on.filter(f => f[4]).length + '</b><span>add-ons</span></div><div><b>' + (staleFiles().some(f => f[0] === 'handbook') ? '!' : hasHB() ? '✓' : '–') + '</b><span>handbook</span></div><div><b>' + (S.staffFileName ? (FILES.staff ? '✓' : '!') : a.staff.filter(p => p.name).length || '–') + '</b><span>' + (S.staffFileName ? (FILES.staff ? 'staff report' : 'staff report to add again') : 'staff typed in') + '</span></div></div>' +
     '<p><b>' + esc(a.church.church_name || 'Your church') + '</b> · ' + esc(domain() || 'personal emails') + ' · ' + esc((TZ.filter(t => t[0] === a.church.timezone)[0] || ['', ''])[1]) + ' time</p>' +
     '<p><b>Features:</b> ' + (on.map(f => esc(f[1])).join(', ') || 'none') + '</p>' +
     (fromHB() ? '<p><b>Time off:</b> from your handbook</p>' : '') + (a.money.receipts ? '<p><b>Receipts:</b> ' + esc((RECEIPTS.filter(x => x[0] === a.money.receipts)[0] || ['', ''])[1]) + (a.money.payroll_provider ? ' · <b>Payroll:</b> ' + esc(a.money.payroll_provider) : '') + '</p>' : '') +
@@ -526,16 +526,17 @@ async function post(body) {
 /** Files whose names are saved but whose contents are gone (the page reloaded or the draft was reopened). Faith Harvest,
  *  Dec 17: the review still listed the logo and staff report, the form was sent, and neither file arrived. */
 function staleFiles() {
-  return [S.logoName && !LOGO ? ['logo', 0] : null, S.handbookName && !HB && !String(S.church.handbook_url || '').trim() ? ['handbook', 1] : null,
-    S.staffFileName && !FILES.staff ? ['staff report', 4] : null, S.budgetFileName && !FILES.budget ? ['budget', 7] : null].filter(Boolean);
+  return [S.logoName && !LOGO ? ['logo', 0, S.logoName] : null, S.handbookName && !HB && !String(S.church.handbook_url || '').trim() ? ['handbook', 1, S.handbookName] : null,
+    S.staffFileName && !FILES.staff ? ['staff report', 4, S.staffFileName] : null, S.budgetFileName && !FILES.budget ? ['budget', 7, S.budgetFileName] : null].filter(Boolean);
 }
-let STALE_OK = false;
+let STALE_OK = '';   // the missing-file list the person already agreed to send without (asks again if that list changes)
 async function send(btn) {
   const box = el('check'), A = answers(), C = A.church || {};
   if (!C.consent_ok || !String(C.consent_name || '').trim() || !String(C.consent_role || '').trim()) { box.innerHTML = '<div class="note err">Before sending, check the privacy box and add your name and role.</div>'; return; }
   C.consent_at = new Date().toISOString(); C.consent_text = 'Read the EzerOS Privacy Policy and authorized to share this information for ' + (C.name || 'the church') + '.';
   const stale = staleFiles();
-  if (stale.length && !STALE_OK) { STALE_OK = true; box.innerHTML = '<div class="note err">These files won’t be sent: ' + stale.map(f => '<a href="#" data-go="' + f[1] + '">' + f[0] + '</a>').join(', ') + '. Files don’t stay after the page reloads. Tap a name to choose it again, or tap Send again to send without them.</div>'; box.querySelectorAll('[data-go]').forEach(x => x.addEventListener('click', ev => { ev.preventDefault(); go(Number(x.getAttribute('data-go'))); })); return; }
+  const staleKey = stale.map(f => f[0]).join(',');
+  if (stale.length && STALE_OK !== staleKey) { STALE_OK = staleKey; box.innerHTML = '<div class="note err">These files won’t be sent: ' + stale.map(f => '<a href="#" data-go="' + f[1] + '">' + f[0] + '</a>').join(', ') + '. Files don’t stay after the page reloads. Tap a name to choose it again, or tap Send again to send without them.</div>'; box.querySelectorAll('[data-go]').forEach(x => x.addEventListener('click', ev => { ev.preventDefault(); go(Number(x.getAttribute('data-go'))); })); return; }
   btn.disabled = true; box.innerHTML = '<p>Sending…</p>';
   try {
     const files = ['staff', 'budget'].filter(k => FILES[k]).map(k => Object.assign({ kind: k }, FILES[k]));
@@ -544,7 +545,7 @@ async function send(btn) {
     if (mb > 36) throw new Error('Your files are too big to send together (' + Math.round(mb * 0.75) + ' MB). Share the handbook as a Google Doc link instead of a file, or leave the largest file out and send it to us after.');
     const j = await post({ action: 'submit', answers: A, handbook: HB, logo: LOGO ? { name: LOGO.name, type: LOGO.type, data: LOGO.data } : null, files: files });
     tsToken().then(ts => fetch(CONSOLE_URL, { method: 'POST', body: JSON.stringify({ answers: A, ts: ts }), headers: { 'Content-Type': 'text/plain;charset=utf-8' } })).catch(() => {});   // a copy for the EzerOS Console (answers only)
-    S.sentId = j.id; S.problems = j.problems || []; S.unsent = files.length && !j.files_saved ? files.map(f => f.name) : []; save(); render();
+    S.sentId = j.id; S.problems = j.problems || []; S.unsent = (files.length && !j.files_saved ? files.map(f => f.name) : []).concat(stale.map(f => f[2])); save(); render();
   } catch (e) { box.innerHTML = '<p class="err" style="font-size:15px">' + esc(e.message) + '</p>'; btn.disabled = false; }
 }
 function download() {

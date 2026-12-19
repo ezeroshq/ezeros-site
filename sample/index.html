@@ -45,7 +45,7 @@ h1{font-size:22px;margin:0 0 6px}p{color:#6b6e71;line-height:1.5;margin:0 0 16px
 } catch (e) {} })();
 </script>
 <script>window.EZREADY = new Promise(function (ok) { window.EZREADY_OK = ok; });</script>
-<script type="module" src="lib/boot.js?v=2026.12.18.434"></script>
+<script type="module" src="lib/boot.js?v=2026.12.19.445"></script>
 <div id="app"></div>
 <script>window.EZBANNER = function () {   // the sample's bar, drawn again after every page: "See it as" uses the HUB's own View as
   if (document.getElementById('ezsample')) return;
@@ -144,7 +144,7 @@ function ezShim(c) {
     function go(n) { return (window.EZDOOR || top.EZDOOR)(c.door, { method: 'POST', body: b }).then(function (r) { return r.text(); }).catch(function (e) {
       if (n >= 2) throw new Error('Couldn\u2019t reach the HUB. Check your connection and try again.');
       return new Promise(function (ok) { setTimeout(ok, 700 * (n + 1)); }).then(function () { return go(n + 1); }); }); }
-    return go(0).then(function (t) { return JSON.parse(fix(t)); });
+    return go(0).then(function (t) { var j = JSON.parse(fix(t)); if (j && j.moved && /^https:\/\/(www\.)?ezeros\.com\//.test(j.moved)) { top_.location.replace(j.moved); throw new Error('The HUB moved.'); } return j; });   // the HUB moved to the web app (Bethel move, Dec 19)
   }
   function runner(h) {
     return new Proxy({}, { get: function (_, name) {
@@ -269,7 +269,9 @@ function store(k, v) { try { if (v === undefined) return localStorage.getItem(CF
 // Phones on cell data sometimes drop a request ("Load failed"). Try up to 3 times before showing an error.
 function doorFetch(body, n) {
   n = n || 0;
-  return window.EZDOOR(CFG.door, { method: 'POST', body: body }).then(function (r) { return r.json(); }).catch(function (e) {
+  return window.EZDOOR(CFG.door, { method: 'POST', body: body }).then(function (r) { return r.json(); }).then(function (j) {
+    if (j && j.moved && /^https:\/\/(www\.)?ezeros\.com\//.test(j.moved)) { location.replace(j.moved); throw new Error('The HUB moved.'); }   // the HUB moved to the web app (Bethel move, Dec 19)
+    return j; }, function (e) {
     if (n >= 2) throw new Error('Couldn\u2019t reach the HUB. Check your connection and tap Try again.');
     return new Promise(function (ok) { setTimeout(ok, 700 * (n + 1)); }).then(function () { return doorFetch(body, n + 1); });
   });

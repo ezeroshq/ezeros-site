@@ -124,7 +124,7 @@ function ezShim(c) {
     function go(n) { return fetch(c.door, { method: 'POST', body: b }).then(function (r) { return r.text(); }).catch(function (e) {
       if (n >= 2) throw new Error('Couldn\u2019t reach the HUB. Check your connection and try again.');
       return new Promise(function (ok) { setTimeout(ok, 700 * (n + 1)); }).then(function () { return go(n + 1); }); }); }
-    return go(0).then(function (t) { return JSON.parse(fix(t)); });
+    return go(0).then(function (t) { var j = JSON.parse(fix(t)); if (j && j.moved && /^https:\/\/(www\.)?ezeros\.com\//.test(j.moved)) { top_.location.replace(j.moved); throw new Error('The HUB moved.'); } return j; });   // the HUB moved to the web app (Bethel move, Dec 19)
   }
   function runner(h) {
     return new Proxy({}, { get: function (_, name) {
@@ -249,7 +249,9 @@ function store(k, v) { try { if (v === undefined) return localStorage.getItem(CF
 // Phones on cell data sometimes drop a request ("Load failed"). Try up to 3 times before showing an error.
 function doorFetch(body, n) {
   n = n || 0;
-  return fetch(CFG.door, { method: 'POST', body: body }).then(function (r) { return r.json(); }).catch(function (e) {
+  return fetch(CFG.door, { method: 'POST', body: body }).then(function (r) { return r.json(); }).then(function (j) {
+    if (j && j.moved && /^https:\/\/(www\.)?ezeros\.com\//.test(j.moved)) { location.replace(j.moved); throw new Error('The HUB moved.'); }   // the HUB moved to the web app (Bethel move, Dec 19)
+    return j; }, function (e) {
     if (n >= 2) throw new Error('Couldn\u2019t reach the HUB. Check your connection and tap Try again.');
     return new Promise(function (ok) { setTimeout(ok, 700 * (n + 1)); }).then(function () { return doorFetch(body, n + 1); });
   });

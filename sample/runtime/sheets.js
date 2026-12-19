@@ -121,8 +121,13 @@ export class Workbook {
     const lastCol = () => { let c = 0; T().rows.forEach(r => { for (let j = (r || []).length - 1; j >= 0; j--) if (r[j] !== '' && r[j] !== undefined && r[j] !== null) { c = Math.max(c, j + 1); break; } }); return c; };
     const fmtOf = (r, c) => { const f = T().fmt; return f[r + ':' + c] || f['*:' + c] || ''; };
     const raw = (r, c) => { const row = T().rows[r - 1]; const v = row ? row[c - 1] : ''; return v === undefined || v === null ? '' : v; };
-    const val = (r, c, depth) => { const v = raw(r, c); return typeof v === 'string' && v[0] === '=' ? ((depth || 0) > 20 ? '#REF!' : evalFormula(v, (rr, cc) => val(rr, cc, (depth || 0) + 1))) : v; };
-    const put = (r, c, v) => { const rows = T().rows; while (rows.length < r) rows.push([]); const row = rows[r - 1] || (rows[r - 1] = []); while (row.length < c - 1) row.push(''); row[c - 1] = coerce(v, fmtOf(r, c), wb.tz); };
+    // A value typed with a leading ' is plain text in Google Sheets, even when it starts with =. Such cells are marked
+    // 't:<row>:<col>' in the tab's format map so reads give the text back instead of working out a formula (Kyle's PR 205 review).
+    const quoted = (r, c) => !!T().fmt['t:' + r + ':' + c];
+    const val = (r, c, depth) => { const v = raw(r, c); return typeof v === 'string' && v[0] === '=' && !quoted(r, c) ? ((depth || 0) > 20 ? '#REF!' : evalFormula(v, (rr, cc) => val(rr, cc, (depth || 0) + 1))) : v; };
+    const put = (r, c, v) => { const rows = T().rows; while (rows.length < r) rows.push([]); const row = rows[r - 1] || (rows[r - 1] = []); while (row.length < c - 1) row.push(''); const fm = fmtOf(r, c), tk = 't:' + r + ':' + c;
+      if (typeof v === 'string' && v[0] === "'" && v[1] === '=' && fm !== '@') T().fmt[tk] = 1; else if (T().fmt[tk]) delete T().fmt[tk];
+      row[c - 1] = coerce(v, fm, wb.tz); };
     const display = (v, r, c) => {
       if (v instanceof Date) { const f = fmtOf(r, c); return formatDate(v, wb.tz, f === 'yyyy-mm-dd' ? 'yyyy-MM-dd' : (v.getTime() % 86400000 === 0 || formatDate(v, wb.tz, 'HH:mm:ss') === '00:00:00') ? 'M/d/yyyy' : 'M/d/yyyy H:mm:ss'); }
       if (typeof v === 'boolean') return v ? 'TRUE' : 'FALSE';
@@ -141,8 +146,8 @@ export class Workbook {
         getValue: () => val(r, c),
         getDisplayValues: () => grid((i, j) => display(val(i, j), i, j)),
         getDisplayValue: () => display(val(r, c), r, c),
-        getFormulas: () => grid((i, j) => { const v = raw(i, j); return typeof v === 'string' && v[0] === '=' ? v : ''; }),
-        getFormula: () => { const v = raw(r, c); return typeof v === 'string' && v[0] === '=' ? v : ''; },
+        getFormulas: () => grid((i, j) => { const v = raw(i, j); return typeof v === 'string' && v[0] === '=' && !quoted(i, j) ? v : ''; }),
+        getFormula: () => { const v = raw(r, c); return typeof v === 'string' && v[0] === '=' && !quoted(r, c) ? v : ''; },
         setValues: vals => {
           if (!Array.isArray(vals) || vals.length !== nr) throw new Error('Exception: The number of rows in the data does not match the number of rows in the range. The data has ' + (vals || []).length + ' but the range has ' + nr + '.');
           vals.forEach(row => { if (!Array.isArray(row) || row.length !== nc) throw new Error('Exception: The number of columns in the data does not match the number of columns in the range. The data has ' + (row || []).length + ' but the range has ' + nc + '.'); });
@@ -190,7 +195,7 @@ export class Workbook {
     };
     function shiftFmt(at, by) {
       const f = T().fmt, next = {};
-      Object.keys(f).forEach(k => { const [rr, cc] = k.split(':'); if (rr === '*') { next[k] = f[k]; return; } const n = +rr; if (by < 0 && n >= at && n < at - by) return; next[(n >= at ? n + by : n) + ':' + cc] = f[k]; });
+      Object.keys(f).forEach(k => { if (k.indexOf('t:') === 0) { const [, tr, tc] = k.split(':'), n = +tr; if (by < 0 && n >= at && n < at - by) return; next['t:' + (n >= at ? n + by : n) + ':' + tc] = f[k]; return; } const [rr, cc] = k.split(':'); if (rr === '*') { next[k] = f[k]; return; } const n = +rr; if (by < 0 && n >= at && n < at - by) return; next[(n >= at ? n + by : n) + ':' + cc] = f[k]; });
       T().fmt = next;
     }
     const spx = new Proxy(sh, { get(t, k) { if (k in t) { const v = t[k]; return typeof v === 'function' ? (...a) => { const r = v(...a); return r === t ? spx : r; } : v; } if (typeof k === 'string' && NOOP.test(k)) return () => spx; if (typeof k === 'symbol' || k === 'then' || k === 'toJSON') return undefined; throw new Error('Sheet.' + k + ' is not available on the EzerOS server yet.'); } });

@@ -216,6 +216,16 @@ function ezShim(c) {
     if (t && t.tagName === 'IFRAME' && /^https:\/\/script\.google\.com\//.test(t.getAttribute('src') || '')) { grab(t); return; }
     if (t && t.tagName === 'IFRAME' && t.hasAttribute('data-ezsrc') && !t.hasAttribute('data-ezready')) e.stopImmediatePropagation(); }, true);
   document.addEventListener('DOMContentLoaded', function () { frames(document); heal(); relink(document); });
+  // Keep this person's own tab bar (icons and names) so the loading screen between pages shows the same bar, not blank
+  // boxes (Gage, Dec 20). Not in View As: that bar is the other person's.
+  (function () { if ((c.params || {}).as) return; var n = 0, grab = function () {
+    var as = document.querySelectorAll('#sknav > a[data-k]'); if (!as.length) { if (++n < 20) setTimeout(grab, 300); return; }
+    try { var p = c.params || {}, pk = (p.page || 'home') + (p.skin ? ':' + p.skin : ''), o = {}; try { o = JSON.parse(localStorage.getItem(c.key + '_nav') || '{}') || {}; } catch (e) { o = {}; }
+      o.tabs = [].map.call(as, function (a) { var s = a.querySelector('svg'), l = a.querySelector('span'); return { k: a.getAttribute('data-k'), t: l ? l.textContent : '', i: s ? s.outerHTML : '' }; });
+      o.cur = o.cur || {}; var on = document.querySelector('#sknav > a.on[data-k]'); if (on) o.cur[pk] = on.getAttribute('data-k');
+      var ks = Object.keys(o.cur); while (ks.length > 60) delete o.cur[ks.shift()];
+      localStorage.setItem(c.key + '_nav', JSON.stringify(o)); } catch (e) {} };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', grab); else setTimeout(grab, 0); })();
   window.google = { script: { run: runner({}), host: { close: function () {}, setHeight: function () {}, setWidth: function () {} },
     url: { getLocation: function (cb) { var p = c.params || {}, ps = {}; Object.keys(p).forEach(function (k) { ps[k] = [p[k]]; }); cb({ parameter: p, parameters: ps, hash: '' }); } } } };
   document.addEventListener('click', function (e) {
@@ -436,7 +446,7 @@ function skinLoader(page, L) {
     '#ezsl .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}#ezsl .two .g{height:84px}' +
     '#ezsl .tip{text-align:center;font-size:13px;opacity:.55;margin-top:22px;cursor:pointer}' +
     '#ezsl .nav{position:absolute;left:0;right:0;bottom:0;padding-bottom:env(safe-area-inset-bottom);height:64px;background:rgba(9,16,28,.9);border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-around;align-items:center}' +
-    '#ezsl .nav span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;opacity:.5}#ezsl .nav span.on{opacity:1;color:' + a + '}#ezsl .nav b{width:20px;height:20px;border-radius:6px;border:2px solid currentColor}' +
+    '#ezsl .nav span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;opacity:.5}#ezsl .nav span.on{opacity:1;color:' + a + '}#ezsl .nav b{width:20px;height:20px;border-radius:6px;border:2px solid currentColor}#ezsl .nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}' +
     '#ezsl.dk .nav{top:0;bottom:0;right:auto;width:232px;height:auto;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:22px 12px;border-top:0;border-right:1px solid rgba(255,255,255,.08)}#ezsl.dk .nav span{flex-direction:row;gap:12px;font-size:15px;padding:10px 12px;border-radius:10px}#ezsl.dk .nav span.on{background:rgba(255,255,255,.07)}' +
     '#ezsl .lc{margin-top:26px;animation:ezslu .5s cubic-bezier(.2,.9,.25,1) both;cursor:pointer}#ezsl .lk{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08)}' +
     '#ezsl .lc p{color:#F3F6FA}#ezsl .lq{font-size:27px;line-height:1.28;font-weight:800;margin:16px 0 0;letter-spacing:-.01em}#ezsl .ln2{font-size:68px;font-weight:800;line-height:1;margin-top:16px}#ezsl .lt{font-size:20px;line-height:1.38;font-weight:700;margin:12px 0 0}' +
@@ -446,12 +456,20 @@ function skinLoader(page, L) {
   var g = function (n, d) { var w = [45, 82, 64, 72, 58], h = ''; for (var x = 0; x < n; x++) h += '<div class="l" style="width:' + w[x % 5] + '%"></div>'; return '<div class="g" style="animation-delay:' + d + 's">' + h + '</div>'; };
   var body = page === 'home' ? g(2, 0) + g(4, .06) + '<div class="two"><div class="g" style="animation-delay:.12s"></div><div class="g" style="animation-delay:.16s"></div>' + (desk ? '<div class="g" style="animation-delay:.2s"></div>' : '') + '</div>' + g(3, .22)
     : page === 'chat' ? g(3, 0) + g(3, .06) + g(2, .12) : g(3, 0) + g(4, .06) + '<div class="two"><div class="g" style="animation-delay:.12s"></div><div class="g" style="animation-delay:.16s"></div></div>';
-  var tabs = [['home', 'Home'], ['projects', 'Projects'], ['chat', 'Chat'], ['calendar', 'Calendar'], ['more', 'More']];
+  // The person's own tab bar, kept from the last page (Dec 20); the plain bar only before any page has loaded.
+  var NV = {}; try { NV = JSON.parse(store('_nav') || '{}') || {}; } catch (e) { NV = {}; }
+  var sk = PARAMS.as ? '' : (PARAMS.skin || ''), pk = page + (sk ? ':' + sk : '');
+  var tabs = !PARAMS.as && NV.tabs && NV.tabs.length ? NV.tabs.filter(function (t) { return t && t.k && !(desk && t.k === 'more'); }).map(function (t) {
+    var ic = String(t.i || ''); if (!/^<svg[\s>]/.test(ic) || /<script|\son\w+\s*=|javascript:/i.test(ic)) ic = ''; return [t.k, String(t.t || ''), ic]; })
+    : [['home', 'Home'], ['projects', 'Projects'], ['chat', 'Chat'], ['calendar', 'Calendar'], ['more', 'More']];
+  if (!PARAMS.as && NV.tabs && NV.tabs.length) { var ks = tabs.map(function (t) { return t[0]; }), want = (NV.cur || {})[pk] || (sk === 'finances' ? 'budget' : sk) || page;
+    cur = ks.indexOf(want) >= 0 ? want : ks.indexOf('more') >= 0 ? 'more' : ''; }
+  if (sk === 'more') title = 'More'; else if (sk === 'calendar') title = 'Calendar'; else if (sk === 'finances') title = 'Finances';
   var i = Math.floor(Math.random() * TIPS.length);
   appEl().innerHTML = css + '<div id="ezsl" class="' + (desk ? 'dk' : '') + '" role="status" aria-label="Loading ' + esc(title) + '"><div class="pr"><i></i></div><div class="in"><div class="top"><span class="ez" aria-label="Ask Ezer"><svg viewBox="78 70 176 132" width="26" height="20" aria-hidden="true"><path fill="currentColor" d="M233 158 L134 158 C118 158 110 144 104 122 C98 108 80 112 84 128 C88 162 110 194 160 196 C196 198 224 194 233 190 A16 16 0 0 0 233 158 Z"/><path fill="currentColor" d="M142.2890625 148.0H190.7109375V134.5H158.8359375V119.3125H188.2265625V106.09375H158.8359375V91.65625H190.7578125V78.15625H142.2890625Z"/></svg></span><span class="me"></span></div>' +
     '<div class="k">' + esc(CFG.church) + ' · Team HUB</div><h1>' + esc(title) + '</h1>' + body + '<div class="tip" id="ldtip">' + esc(TIPS[i]) + '</div>' +
     '<div id="ldslow" style="display:none;text-align:center;margin-top:14px;font-size:13px;opacity:.8">Taking longer than usual · <a href="" onclick="location.reload();return false" style="color:' + a + '">Try again</a></div></div>' +
-    '<div class="nav">' + tabs.map(function (t) { return '<span class="' + (t[0] === cur ? 'on' : '') + '"><b></b>' + t[1] + '</span>'; }).join('') + '</div></div>';
+    '<div class="nav">' + tabs.map(function (t) { return '<span class="' + (t[0] === cur ? 'on' : '') + '">' + (t[2] || '<b></b>') + esc(t[1]) + '</span>'; }).join('') + '</div></div>';
   var tip = document.getElementById('ldtip'); if (tip) tip.onclick = function () { i = (i + 1) % TIPS.length; tip.textContent = TIPS[i]; };
   setTimeout(function () { var s = document.getElementById('ldslow'); if (s) s.style.display = 'block'; }, 8000);
   setTimeout(function () { var box = document.querySelector('#ezsl .in'); if (!box) return;   // still loading: something worth reading

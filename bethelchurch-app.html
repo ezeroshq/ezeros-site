@@ -555,7 +555,7 @@ function show() {
   function toGoogle() { var q = location.search.replace(/([?&])v=[^&]*&?/, '$1').replace(/[?&]$/, ''); location.replace(CFG.hub + q); }
   // Pages that refresh themselves (home, and the fast pages) open from the kept copy. Others open from it too but are
   // swapped for the fresh page when it arrives; pages where people edit settings always load fresh.
-  var SELF = ['home', 'board', 'budget', 'reimb'], NOKEEP = ['settings', 'staff'];
+  var SELF = ['home', 'board', 'budget', 'reimb'], NOKEEP = ['settings', 'staff', 'passwords'];   // Passwords always opens fresh: a kept copy was swapped mid-tap (Dec 20)
   var saved = NOKEEP.indexOf(PAGE) < 0 ? store(homeKey()) : null;
   // a copy kept from the Classic look isn't shown to someone on the New Look (View As used to flash the old page, Dec 14)
   var LK0 = {}; try { LK0 = JSON.parse(store('_look') || '{}'); } catch (e) {}

@@ -8,7 +8,10 @@ function R(a,b){var x=Lu(a),y=Lu(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05
 function hsl(c){var r=c.r/255,g=c.g/255,b=c.b/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),h=0,s=0,l=(mx+mn)/2;if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6;}return[h,s,l];}
 function rgb(h,s,l){function k(p,q,t){if(t<0)t+=1;if(t>1)t-=1;return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p;}if(!s){var v=l*255;return{r:v,g:v,b:v,a:1};}var q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;return{r:k(p,q,h+1/3)*255,g:k(p,q,h)*255,b:k(p,q,h-1/3)*255,a:1};}
 function css(c){return'rgb('+Math.round(c.r)+','+Math.round(c.g)+','+Math.round(c.b)+')';}
-function put(el,p,v){if(!el.hasAttribute('data-ezfx')){var o={};['color','background-color','opacity'].forEach(function(k){o[k]=[el.style.getPropertyValue(k),el.style.getPropertyPriority(k)];});el.setAttribute('data-ezfx',JSON.stringify(o));}el.style.setProperty(p,v,'important');}
+// A scan reads every colour first and changes them all at the end: a change in the middle made the next read redo the
+// whole page's styles, and a long list (People Care, 4,000+ items) froze the page for half a minute (Gage, Dec 20: tabs didn't tap).
+var PEND=null;
+function put(el,p,v){if(PEND){PEND.push([el,p,v]);return;}if(!el.hasAttribute('data-ezfx')){var o={};['color','background-color','opacity'].forEach(function(k){o[k]=[el.style.getPropertyValue(k),el.style.getPropertyPriority(k)];});el.setAttribute('data-ezfx',JSON.stringify(o));}el.style.setProperty(p,v,'important');}
 function undo(el){var o={};try{o=JSON.parse(el.getAttribute('data-ezfx'));}catch(e){}['color','background-color','opacity'].forEach(function(k){var v=o[k];if(v&&v[0])el.style.setProperty(k,v[0],v[1]);else el.style.removeProperty(k);});el.removeAttribute('data-ezfx');}
 // A class change (a tab or year switched on or off) can change the colours, so that element's old fixes come off first (Dec 11: 2026 stayed lit after tapping 2027).
 function unfix(el){if(el.nodeType!==1)return;if(el.hasAttribute('data-ezfx'))undo(el);[].forEach.call(el.querySelectorAll('[data-ezfx]'),undo);if(el.parentElement&&el.parentElement.hasAttribute('data-ezfx'))undo(el.parentElement);}
@@ -38,8 +41,11 @@ function fix(el){
     if(!ok(best)){var n2=el;for(var k=0;k<4&&n2&&n2!==D.body;k++,n2=n2.parentElement)if(parseFloat(getComputedStyle(n2).opacity)<1&&!fades(n2))put(n2,'opacity','1');}}
   put(el,'color',css(best));
 }
-function scan(root){var a=(root.nodeType===1?[root]:[]).concat([].slice.call((root.querySelectorAll?root:D).querySelectorAll('*')));for(var i=0;i<a.length;i++){try{fix(a[i]);}catch(e){}}}
-function later(n){Q.push(n);if(busy)return;busy=1;setTimeout(function(){busy=0;var q=Q;Q=[];q.forEach(function(x){if(x.isConnected)scan(x);});},120);}
+function scan(root){var a=(root.nodeType===1?[root]:[]).concat([].slice.call((root.querySelectorAll?root:D).querySelectorAll('*'))),w;PEND=[];try{for(var i=0;i<a.length;i++){try{fix(a[i]);}catch(e){}}}finally{w=PEND;PEND=null;}for(var j=0;j<w.length;j++){try{put(w[j][0],w[j][1],w[j][2]);}catch(e){}}}
+// Each waiting element is checked once: a part already inside another waiting part is skipped (a page that changed the class
+// on hundreds of cards queued their shared parent hundreds of times, and each time all 4,000 items were checked again).
+function later(n){Q.push(n);if(busy)return;busy=1;setTimeout(function(){busy=0;var q=Q;Q=[];var S=new Set();q.forEach(function(x){if(x&&x.isConnected)S.add(x);});
+  S.forEach(function(x){for(var p=x.parentElement;p;p=p.parentElement)if(S.has(p))return;scan(x);});},120);}
 function start(){scan(D.body);new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='childList')[].forEach.call(m.addedNodes,function(x){if(x.nodeType===1)later(x);else if(x.parentElement)later(x.parentElement);});else if(m.target.nodeType===1){if(m.type==='attributes'&&m.attributeName==='class'){unfix(m.target);if(m.target.parentElement)later(m.target.parentElement);}later(m.target);}else if(m.target.parentElement)later(m.target.parentElement);});}).observe(D.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','hidden','open']});}
 W.__ezLegible=scan;W.__ezLegibleRedo=function(base){W.__ezBase=base||null;reset();scan(D.body);};
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();

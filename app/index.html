@@ -111,13 +111,12 @@ function ezShim(c) {
   })();
   // Any spelling of the door or HUB address (Google gives a few) becomes the one HUB address the app knows.
   function fix(t) { return String(t).replace(/(^|["'(=\s])undefined\?/g, function (m, a) { return a + c.hub + '?'; }).split(c.gdoor || c.door).join(c.hub).replace(new RegExp('https://script\\.google\\.com/[^"\'\\s]*(?:' + c.doorId + '|' + c.hubId + ')/exec', 'g'), c.hub); }
-  // Every HUB link on the page points at the app itself (EzerOS.com), not the Google address, except 'decide' and
-  // 'packet', which live on Google. Then a tap that the click catcher below misses (iPhone link previews, long press,
+  // Every HUB link on the page points at the app itself (EzerOS.com), not the Google address ('decide' and 'packet'
+  // too since Dec 20: the app shows them). Then a tap that the click catcher below misses (iPhone link previews, long press,
   // a new tab) still opens the app: the Google address opened Google Drive's "Sorry, unable to open the file" on iPhone (Dec 10).
   function appHref(h) {
     var x = fix(String(h || '').replace(/&amp;/g, '&')); if (x.indexOf(c.hub) !== 0) return null;
     var q = x.slice(c.hub.length).replace(/^\?/, ''), page = (/(?:^|&)page=([^&#]+)/.exec(q.split('#')[0]) || [])[1] || 'home';
-    if (['decide', 'packet'].indexOf(page) >= 0) return null;
     return c.app + (q && q !== 'page=home' ? '?' + q : '');
   }
   function relink(root) { try { [].forEach.call((root || document).querySelectorAll('a[href]'), function (a) { var u = appHref(a.getAttribute('href')); if (u) a.setAttribute('href', u); }); } catch (e) {} }
@@ -241,8 +240,8 @@ function ezShim(c) {
     var q = h.slice(c.hub.length).replace(/^\?/, '').split('#')[0], page = (/(?:^|&)page=([^&#]+)/.exec(q) || [])[1] || 'home';
     if (c.params && c.params.as && !/(^|&)as=/.test(q)) q = (q ? q + '&' : '') + 'as=' + encodeURIComponent(c.params.as);   // stay in View as
     // Every HUB link stays in the app (it asks the HUB and only opens Google for pages that aren't in the app),
-    // except the two that always live on Google.
-    if (['decide', 'packet'].indexOf(page) < 0) { e.preventDefault(); top_.location.href = c.app + (q && q !== 'page=home' ? '?' + q : ''); }
+    // Approve links and the new-hire packet too (Dec 20).
+    e.preventDefault(); top_.location.href = c.app + (q && q !== 'page=home' ? '?' + q : '');
   }, true);
 }
 
@@ -625,7 +624,7 @@ function show() {
   function toGoogle() { appEl().innerHTML = '<div class="card"><p>This page isn\u2019t on the new EzerOS app yet.</p><p><a class="btn" href="' + CFG.app + '">Back to Home</a></p></div>'; return; var q = location.search.replace(/([?&])v=[^&]*&?/, '$1').replace(/[?&]$/, ''); location.replace(CFG.hub + q); }
   // Pages that refresh themselves (home, and the fast pages) open from the kept copy. Others open from it too but are
   // swapped for the fresh page when it arrives; pages where people edit settings always load fresh.
-  var SELF = ['home', 'board', 'budget', 'reimb'], NOKEEP = ['settings', 'staff', 'passwords'];   // Passwords always opens fresh: a kept copy was swapped mid-tap (Dec 20)
+  var SELF = ['home', 'board', 'budget', 'reimb'], NOKEEP = ['settings', 'staff', 'passwords', 'packet', 'decide'];   // Passwords always opens fresh: a kept copy was swapped mid-tap (Dec 20); packet: a private PDF is never kept on the phone; decide: always today's status
   var saved = NOKEEP.indexOf(PAGE) < 0 ? store(homeKey()) : null;
   // a copy kept from the Classic look isn't shown to someone on the New Look (View As used to flash the old page, Dec 14)
   var LK0 = {}; try { LK0 = JSON.parse(store('_look') || '{}'); } catch (e) {}

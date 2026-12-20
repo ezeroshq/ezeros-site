@@ -74,7 +74,7 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 .l{font-weight:700;font-size:14px}
 .req::after{content:" *";color:var(--warn)}
 .hint{font-size:13px;color:var(--mid)}
-input[type=text],input[type=email],input[type=number],input[type=url],input[type=date],select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid #c9d5df;border-radius:12px;background:var(--light);font-size:16px}
+input[type=text],input[type=email],input[type=tel],input[type=number],input[type=url],input[type=date],select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid #c9d5df;border-radius:12px;background:var(--light);font-size:16px}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #9cc7ee;outline-offset:1px;border-color:var(--sky);background:#fff}
 input.bad{border-color:var(--warn);background:#fff6f4}
 .err{color:var(--warn);font-size:13px;min-height:0}
@@ -230,6 +230,7 @@ const el = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const isUrl = v => /^(https?|webcal):\/\/\S+\.\S+/i.test(String(v || '').trim());
 const isEmail = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v || '').trim());
+const isPhone = v => { const d = String(v || '').replace(/\D/g, ''); return d.length >= 10 && d.length <= 15; };
 const domain = () => String(S.church.church_domain || '').trim().replace(/^@/, '').toLowerCase();
 const emails = v => String(v || '').split(/[,;\s]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
 const hasHB = () => !!String(S.church.handbook_url || '').trim() || !!S.handbookName;
@@ -240,7 +241,7 @@ const budgetOn = () => !!(S.features.budget || S.features.ask_budget || S.featur
 const initials = n => String(n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() || '?';
 
 const STEPS = [
-  { id: 'church', t: 'Your church', draw: drawChurch, ok: () => ['church_name', 'church_short_name', 'sender_name', 'contact_name', 'contact_email'].every(k => String(S.church[k] || '').trim()) },
+  { id: 'church', t: 'Your church', draw: drawChurch, ok: () => ['church_name', 'church_short_name', 'sender_name', 'contact_name', 'contact_email', 'contact_phone'].every(k => String(S.church[k] || '').trim()) },
   { id: 'handbook', t: 'Handbook', draw: drawHandbook, ok: () => hasHB() || !!S.no_handbook },
   { id: 'features', t: 'Features', draw: drawFeatures, ok: () => Object.values(S.features).some(Boolean) },
   { id: 'money', t: 'Receipts & pay', draw: drawMoney, ok: () => !!S.money.receipts },
@@ -290,6 +291,7 @@ function drawChurch() {
     field('church.sender_name', 'How staff emails are signed', { req: 1, ph: 'Pastor Sam', hint: 'Reminder and welcome emails use this.' }) +
     field('church.contact_name', 'Main contact name', { req: 1, auto: 'name', hint: 'Who we work with during setup.' }) +
     field('church.contact_email', 'Main contact email', { req: 1, type: 'email', check: 'email', auto: 'email' }) +
+    field('church.contact_phone', 'Main contact mobile number', { req: 1, type: 'tel', check: 'phone', auto: 'tel', ph: '(919) 555-0123', hint: 'So we can text or call during setup.' }) +
     field('church.email_system', 'What your church uses for email (optional)', { options: [['', 'Not sure'], ['google', 'Google Workspace'], ['microsoft', 'Microsoft 365 / Outlook'], ['other', 'Something else'], ['none', 'No church email']], hint: 'Only so we know which calendars and files you may want linked. It doesn’t change how anyone signs in.' }) +
     field('church.look_theme', 'HUB look for everyone', { options: [['dark', 'Dark (recommended)'], ['light', 'Light']], hint: 'Everyone starts here, then can switch Light/Dark, the header style and their font from their photo menu.' }) +
     field('church.look_font', 'Starting font', { options: [['Lexend', 'Lexend (easy to read, recommended)'], ['Inter', 'Inter'], ['DM Sans', 'DM Sans'], ['Plus Jakarta Sans', 'Plus Jakarta Sans'], ['Open Sans', 'Open Sans'], ['Nunito', 'Nunito'], ['Poppins', 'Poppins']], hint: 'Any Google Font works. Staff can pick their own.' }) +
@@ -498,6 +500,7 @@ function drawReview() {
   return '<section class="card"><h1>Review and send</h1><p class="lead">Check the summary, then send it to EzerOS. Nothing goes live until we’ve reviewed it with you.</p>' +
     '<div class="sum"><div><b>' + on.length + '</b><span>features</span></div><div><b>' + on.filter(f => f[4]).length + '</b><span>add-ons</span></div><div><b>' + (staleFiles().some(f => f[0] === 'handbook') ? '!' : hasHB() ? '✓' : '–') + '</b><span>handbook</span></div><div><b>' + (S.staffFileName ? (FILES.staff ? '✓' : '!') : a.staff.filter(p => p.name).length || '–') + '</b><span>' + (S.staffFileName ? (FILES.staff ? 'staff report' : 'staff report to add again') : 'staff typed in') + '</span></div></div>' +
     '<p><b>' + esc(a.church.church_name || 'Your church') + '</b> · ' + esc(domain() || 'personal emails') + ' · ' + esc((TZ.filter(t => t[0] === a.church.timezone)[0] || ['', ''])[1]) + ' time</p>' +
+    (a.church.contact_name || a.church.contact_phone ? '<p><b>Contact:</b> ' + esc([a.church.contact_name, a.church.contact_email, a.church.contact_phone].filter(Boolean).join(' · ')) + '</p>' : '') +
     '<p><b>Features:</b> ' + (on.map(f => esc(f[1])).join(', ') || 'none') + '</p>' +
     (fromHB() ? '<p><b>Time off:</b> from your handbook</p>' : '') + (a.money.receipts ? '<p><b>Receipts:</b> ' + esc((RECEIPTS.filter(x => x[0] === a.money.receipts)[0] || ['', ''])[1]) + (a.money.payroll_provider ? ' · <b>Payroll:</b> ' + esc(a.money.payroll_provider) : '') + '</p>' : '') +
     (!fromHB() && a.timeoff.length ? '<p><b>Time off:</b> ' + a.timeoff.map(t => esc(t.name) + ' (' + t.days + (t.kind === 'per_event' ? ' per event' : ' a year') + ')').join(', ') + '</p>' : '') +
@@ -558,6 +561,7 @@ function check(input) {
   const kind = input.getAttribute('data-check'), v = input.value.trim(), e = el('e_' + input.id);
   let msg = '';
   if (v && (kind === 'email' || kind === 'staffemail') && !isEmail(v)) msg = 'That email doesn’t look right.';
+  if (v && kind === 'phone' && !isPhone(v)) msg = 'Add the full number, with area code.';
   if (v && kind === 'url' && !isUrl(v)) msg = 'Paste the full link, starting with https://';
   // Any email works (Dec 12): people sign in to the HUB with Google or with a code emailed to them.
   input.classList.toggle('bad', !!msg); if (e) e.textContent = msg;

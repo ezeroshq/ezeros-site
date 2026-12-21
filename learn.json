@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14",
+ "updated": "2026-12-21",
  "note": "Loading screen cards for the EzerOS Team HUB. Numbers carry their source and an until date; expired cards drop out. Refreshed weekly.",
  "cards": [
   {
@@ -748,7 +748,7 @@
   },
   {
    "k": "Scripture",
-   "q": "You and the people with you will wear yourselves out, for the thing is too heavy for you.",
+   "q": "You and the people with you will certainly wear yourselves out, for the thing is too heavy for you.",
    "w": "Exodus 18:18 (ESV)",
    "a": "Moses needed help. What do you need to share with others?",
    "added": "2026-12-14"
@@ -857,6 +857,380 @@
    "w": "",
    "a": "Try it tomorrow and see what you notice.",
    "added": "2026-12-14"
+  },
+  {
+   "k": "By The Numbers",
+   "n": "18%",
+   "t": "of former pastors name conflict in a church as a reason they left the pastorate. 16% name burnout.",
+   "w": "Lifeway Research, February 2026",
+   "a": "Is there a tension on your team that needs a calm conversation this week?",
+   "until": "2027-02-19",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "By The Numbers",
+   "n": "89%",
+   "t": "of married pastors say their spouse is enthusiastic about their life in ministry together.",
+   "w": "Lifeway Research, February 2026",
+   "a": "How is ministry landing at home for you? Ask someone you love this week.",
+   "until": "2027-02-19",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "By The Numbers",
+   "n": "80%",
+   "t": "of evangelical and Black Protestant pastors say they consistently put family first when their time conflicts.",
+   "w": "Lifeway Research, February 2026",
+   "a": "When work and home collided last, which one won? Is that the pattern you want?",
+   "until": "2027-02-19",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "By The Numbers",
+   "n": "52%",
+   "t": "of pastors are satisfied with discipleship in their churches, but only 8% strongly agree.",
+   "w": "Lifeway Research, January 2026",
+   "a": "What is one next step your ministry could offer someone who wants to grow?",
+   "until": "2027-01-27",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "By The Numbers",
+   "n": "33%",
+   "t": "of Protestant churchgoers have regular responsibilities at their church.",
+   "w": "Lifeway Research, January 2026",
+   "a": "Who sitting in the seats is ready to be asked to serve?",
+   "until": "2027-01-27",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "By The Numbers",
+   "n": "15%",
+   "t": "of Protestant churchgoers say they give nothing to their congregation. On average, churchgoers give 9% of their income.",
+   "w": "Lifeway Research, January 2026",
+   "a": "How could you help a first-time giver feel welcome, not pressured?",
+   "until": "2027-01-27",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "By The Numbers",
+   "n": "78%",
+   "t": "of churchgoers in a small group 5+ times a month have Christian friends who keep them accountable, vs. 55% of those not in a group.",
+   "w": "Lifeway Research, August 2026",
+   "a": "Who in your ministry is doing life alone? Who could invite them into a group?",
+   "until": "2027-08-04",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "By The Numbers",
+   "n": "1.7x",
+   "t": "Churches that talk about giving at least monthly were 1.7 times more likely to see new donor growth.",
+   "w": "Ministry Brands, 2026 Annual Church Giving Report",
+   "a": "How often does your church tell the story of what giving makes possible?",
+   "until": "2027-03-18",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "By The Numbers",
+   "n": "1 in 5",
+   "t": "churches report avoiding direct conversations about giving.",
+   "w": "Ministry Brands, 2026 Annual Church Giving Report",
+   "a": "What would make talking about generosity feel natural instead of awkward?",
+   "until": "2027-03-18",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "By The Numbers",
+   "n": "12%",
+   "t": "of pastors say they feel comfortable teaching about AI, while one-third of practicing Christians want their pastor's guidance on it.",
+   "w": "Barna, State of the Church 2026",
+   "a": "What questions are people in your church asking that no one is answering yet?",
+   "until": "2027-02-18",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "By The Numbers",
+   "n": "61 vs. 36",
+   "t": "Americans rate small churches 61 on Barna's trust index. Megachurches score 36.",
+   "w": "Barna, August 2026",
+   "a": "What does your church do that builds trust one person at a time?",
+   "until": "2027-08-10",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "By The Numbers",
+   "n": "8 million",
+   "t": "Since 2020, the U.S. workforce has 8 million fewer engaged employees.",
+   "w": "Gallup, July 2026",
+   "a": "What would help one person on your team feel more connected to the mission this week?",
+   "until": "2027-07-21",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Leadership",
+   "q": "The great enemy of communication, we find, is the illusion of it.",
+   "w": "William H. Whyte, Fortune, 1950",
+   "a": "What did you announce recently that people may not have actually heard?",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Leadership",
+   "q": "We are what we repeatedly do.",
+   "w": "Will Durant, The Story of Philosophy",
+   "a": "Which small habit is shaping your ministry more than you realize?",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Leadership",
+   "q": "The church is the church only when it exists for others.",
+   "w": "Dietrich Bonhoeffer, Letters and Papers from Prison",
+   "a": "Who outside our walls did your ministry serve this month?",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Leadership",
+   "q": "One can give without loving, but one cannot love without giving.",
+   "w": "Amy Carmichael",
+   "a": "Where is love asking you to give something this week: time, attention or patience?",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Leadership",
+   "q": "Work is love made visible.",
+   "w": "Kahlil Gibran, The Prophet",
+   "a": "Which ordinary task today could you do as a gift to someone?",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Leadership",
+   "q": "It is not the critic who counts.",
+   "w": "Theodore Roosevelt, 1910",
+   "a": "Who on your team took a risk lately that deserves your backing?",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Leadership",
+   "q": "The best way to lift one’s self up is to help some one else.",
+   "w": "Booker T. Washington, 1900",
+   "a": "Feeling low? Who could you help in a small way today?",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Leadership",
+   "q": "The best is the enemy of the good.",
+   "w": "Voltaire (translated)",
+   "a": "What project is waiting on perfect when good would serve people now?",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Leadership",
+   "q": "Good is the enemy of great.",
+   "w": "Jim Collins, Good to Great",
+   "a": "What is working okay that could become excellent with a little focus?",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Leadership",
+   "q": "The urgent are not important, and the important are never urgent.",
+   "w": "Dwight D. Eisenhower, 1954, quoting a college president",
+   "a": "What important thing keeps getting pushed aside by urgent ones?",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Leadership",
+   "q": "Look for the helpers. You will always find people who are helping.",
+   "w": "Fred Rogers, quoting his mother",
+   "a": "Who are the quiet helpers in your ministry? Tell them you see them.",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Leadership",
+   "q": "Everybody can be great, because everybody can serve.",
+   "w": "Martin Luther King Jr., The Drum Major Instinct, 1968",
+   "a": "Who thinks they have nothing to offer that you could invite to serve?",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Leadership",
+   "q": "There are no ordinary people. You have never talked to a mere mortal.",
+   "w": "C. S. Lewis, The Weight of Glory",
+   "a": "How would your next conversation change if you believed this?",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Scripture",
+   "q": "Commit your work to the LORD, and your plans will be established.",
+   "w": "Proverbs 16:3 (ESV)",
+   "a": "Before you plan next year, pause and hand the plans to God.",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Scripture",
+   "q": "If one gives an answer before he hears, it is his folly and shame.",
+   "w": "Proverbs 18:13 (ESV)",
+   "a": "In your next meeting, try listening all the way to the end before answering.",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Scripture",
+   "q": "In peace I will both lie down and sleep; for you alone, O LORD, make me dwell in safety.",
+   "w": "Psalm 4:8 (ESV)",
+   "a": "What worry could you leave with God tonight so you can rest?",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Scripture",
+   "q": "It is more blessed to give than to receive.",
+   "w": "Acts 20:35 (ESV)",
+   "a": "Where have you seen the joy of giving in your church this year?",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Scripture",
+   "q": "By this all people will know that you are my disciples, if you have love for one another.",
+   "w": "John 13:35 (ESV)",
+   "a": "What would a guest notice about how our team treats each other?",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Scripture",
+   "q": "Do not be slothful in zeal, be fervent in spirit, serve the Lord.",
+   "w": "Romans 12:11 (ESV)",
+   "a": "What helps you keep your fire for ministry without burning out?",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Scripture",
+   "q": "Therefore encourage one another and build one another up, just as you are doing.",
+   "w": "1 Thessalonians 5:11 (ESV)",
+   "a": "Send one teammate a specific word of encouragement today.",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Scripture",
+   "q": "Know well the condition of your flocks, and give attention to your herds",
+   "w": "Proverbs 27:23 (ESV)",
+   "a": "Who in your ministry have you not checked on in a while?",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Scripture",
+   "q": "So teach us to number our days that we may get a heart of wisdom.",
+   "w": "Psalm 90:12 (ESV)",
+   "a": "As the year ends, what is worth more of your days next year?",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Scripture",
+   "q": "Then I said, “Here I am! Send me.”",
+   "w": "Isaiah 6:8 (ESV)",
+   "a": "Who said yes to serving this year? Thank them for it.",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Scripture",
+   "q": "One who is faithful in a very little is also faithful in much,",
+   "w": "Luke 16:10 (ESV)",
+   "a": "What small task could you do with extra care today?",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Scripture",
+   "q": "A soft answer turns away wrath, but a harsh word stirs up anger.",
+   "w": "Proverbs 15:1 (ESV)",
+   "a": "Is there a tense email you could answer more gently?",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Think About It",
+   "q": "Which volunteer deserves a handwritten note this month?",
+   "w": "",
+   "a": "A few honest sentences can keep someone serving for years.",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Think About It",
+   "q": "Which ministry are you running out of habit instead of purpose?",
+   "w": "",
+   "a": "Ask what it is for. Then decide whether to renew it or retire it.",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Think About It",
+   "q": "If you were out for two weeks, what would stall?",
+   "w": "",
+   "a": "That is where to train someone next.",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Think About It",
+   "q": "What question have you been afraid to ask your team?",
+   "w": "",
+   "a": "Good teams can handle honest questions. Pick one and ask it kindly.",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Think About It",
+   "q": "Who started attending recently that you haven’t met yet?",
+   "w": "",
+   "a": "Learn one new name this Sunday and use it.",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Think About It",
+   "q": "What on your calendar this week doesn’t really need you?",
+   "w": "",
+   "a": "Handing it off frees you and grows someone else.",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Think About It",
+   "q": "When did you last ask a volunteer how serving is going for them?",
+   "w": "",
+   "a": "Ask and listen. Their answer may save you a resignation.",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Think About It",
+   "q": "What did your team celebrate last week, and what did it miss?",
+   "w": "",
+   "a": "Wins that go unnoticed are easy to stop repeating.",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Think About It",
+   "q": "Which number tells you the most about your ministry’s health?",
+   "w": "",
+   "a": "Pick one and look at it each month with your team.",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Think About It",
+   "q": "What could you explain more clearly before Sunday?",
+   "w": "",
+   "a": "Clear directions help guests and volunteers feel at home.",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Think About It",
+   "q": "Who on staff could you thank by name in your next meeting?",
+   "w": "",
+   "a": "Specific, public thanks lifts the whole room.",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Think About It",
+   "q": "What restores you that you haven’t done in a while?",
+   "w": "",
+   "a": "Put it on the calendar like any other meeting.",
+   "added": "2026-12-21"
+  },
+  {
+   "k": "Think About It",
+   "q": "What will you plan differently for 2027?",
+   "w": "",
+   "a": "Write down one lesson from this year before you forget it.",
+   "added": "2026-12-21"
   }
  ]
 }

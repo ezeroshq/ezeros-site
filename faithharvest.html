@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f6f4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Team HUB">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/faithharvest.webmanifest">
+<link rel="apple-touch-icon" href="/faithharvest-icon-180.png">
+<link rel="icon" type="image/png" href="/faithharvest-icon-192.png">
+<title>Faith Harvest Team HUB</title>
+<!-- The EzerOS web app (phase 1, Dec 2026): one address for every church. Sign in with Google; the EzerOS server finds
+     your church (or asks which one, if you belong to more than one) and shows that church's HUB from its own database
+     on the server (server/worker/native.js). Built from site/bethelchurch-app.html by tools/make-web-app.py.
+     Older notes from that page: EzerOS website app (chunk 2): signs in with Google once, then shows the HUB's own pages from the church's "app door"
+     (Api.gs). The last copy of the home page is kept on the phone and shown instantly; the page then refreshes its data.
+     Pages the app doesn't show yet open the Google version. Not linked anywhere yet; the Google HUB stays the live one. -->
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f4;font-family:"Open Sans",Arial,sans-serif;color:#2f3133}
+.w{max-width:460px;margin:0 auto;padding:60px 20px}.card{background:#fff;border:1px solid #e2e2e0;border-radius:20px;padding:24px;text-align:center}
+h1{font-size:22px;margin:0 0 6px}p{color:#6b6e71;line-height:1.5;margin:0 0 16px}.err{color:#b3261e}.ezor{display:flex;align-items:center;gap:10px;margin:18px 0 14px;color:#9a9da0;font-size:13px}.ezor:before,.ezor:after{content:'';flex:1;height:1px;background:#e2e2e0}#ezcode input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px 14px;border:1px solid #d9d9d6;border-radius:12px;margin:0 0 10px;background:#fff;color:#2f3133}.btn.ezbtn2{width:100%;justify-content:center;cursor:pointer;border:0;background:var(--ezacc,#3B82C4);color:#fff}.btn.ezbtn2:disabled{opacity:.6}#ezcd::placeholder{letter-spacing:0;font-size:16px}.ezlink{display:block;margin:12px auto 0;background:none;border:0;color:#6b6e71;font:inherit;font-size:13.5px;text-decoration:underline;cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:10px;background:#fff;border:1px solid #dadce0;border-radius:24px;padding:11px 20px;font:600 15px Arial,sans-serif;color:#3c4043;text-decoration:none}
+.ldw{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px 30px;color:var(--lt,#2f3133)}
+.ldh{display:flex;align-items:center;gap:8px;margin-bottom:12px}.ldh b{flex:1;font:700 18px Arial,sans-serif}.ldh .p{background:var(--la,#E97B5F);color:#fff;border-radius:999px;padding:6px 12px;font:700 12px Arial,sans-serif}.ldh .d{width:30px;height:30px;border-radius:50%;background:var(--lk,#e8e7e3)}
+.ldbar{height:3px;background:var(--la,#E97B5F);border-radius:2px;margin:0 -16px 14px}
+.sk{border-radius:18px;background:var(--lc,#ffffff);border:1px solid var(--lk,#e8e7e3);position:relative;overflow:hidden;margin-bottom:12px}
+.sk:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,var(--lsh,rgba(0,0,0,.05)),transparent);animation:ldsh 1.4s infinite}@keyframes ldsh{to{transform:translateX(100%)}}
+.sk.ban{height:120px;background:var(--lk,#e8e7e3);border:0}.sk.g{padding:16px}.sk .t{font:700 20px Arial,sans-serif;letter-spacing:.4px;text-transform:uppercase}.sk .dt{opacity:.65;font-size:13px;margin-top:3px}
+.ln{height:11px;border-radius:6px;background:var(--lk,#e8e7e3);margin-top:10px}.ldr{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sk.tl{height:96px;background:var(--la,#E97B5F);opacity:.5;border:0}
+.ldtip{margin-top:16px;background:var(--lc,#fff);border:1px solid var(--lk,#e8e7e3);border-radius:16px;padding:12px 14px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.ldtip small{color:var(--la,#E97B5F);font:700 11px Arial,sans-serif;letter-spacing:.6px}.ldtip p{margin:5px 0 0;color:inherit;font-size:14px;line-height:1.45}.ldtip .n{opacity:.6;font-size:12px;margin-top:7px;display:flex;justify-content:space-between}
+.ldpg{height:3px;border-radius:2px;background:var(--lk,#e8e7e3);margin-top:14px;overflow:hidden}.ldpg i{display:block;height:100%;width:40%;background:var(--la,#E97B5F);border-radius:2px;animation:ldpg 1.6s ease-in-out infinite}@keyframes ldpg{0%{margin-left:-40%}100%{margin-left:100%}}
+.ldslow{display:none;text-align:center;margin-top:14px;font-size:14px;opacity:.85}.ldslow button{margin-left:8px;border:0;background:var(--la,#E97B5F);color:#fff;border-radius:10px;padding:7px 14px;font-weight:700}
+.spin{width:28px;height:28px;border:3px solid #e2e2e0;border-top-color:#E97B5F;border-radius:50%;animation:s 1s linear infinite;margin:10px auto}@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<script>
+// Refresh opens at the top of the HUB, not halfway down (Gage, Dec 20). The page draws itself after it loads, so the
+// browser's own "put you back where you were" lands somewhere in the middle of the new page.
+try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; window.scrollTo(0, 0); } catch (e) {}
+</script>
+<script>
+// The loading screen wears your HUB from the start: dark or light, your color and first name, remembered from the last page (Dec 9).
+(function () { try { var L = JSON.parse(localStorage.getItem('ez_app_' + (localStorage.getItem('ez_app_church') || '') + '_look') || '{}'), r = document.documentElement.style;
+  if (L.acc) r.setProperty('--la', L.acc);
+  if (L.dark) { r.setProperty('--lt', '#ecebe8'); r.setProperty('--lc', '#26282a'); r.setProperty('--lk', '#34373a'); r.setProperty('--lsh', 'rgba(255,255,255,.06)'); document.documentElement.style.background = '#1b1c1e';
+    document.write('<style>body{background:#1b1c1e!important}</style>'); var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', '#1b1c1e'); }
+} catch (e) {} })();
+</script>
+<div id="app"></div>
+<script>
+// Everything stays inside this wrapper: HUB pages written into this document define their own globals (call, show, D...)
+// and would otherwise replace the app's.
+(function () {
+var W = 'https://ezeros-bethel-test.gage-c0c.workers.dev';   // the EzerOS server
+var PRESET = {"id": "faithharvest", "name": "Faith Harvest"};
+try { if (localStorage.getItem('ez_app_church') !== PRESET.id) { localStorage.setItem('ez_app_church', PRESET.id); localStorage.setItem('ez_app_church_name', PRESET.name); } } catch (e) {}   // a church's own page sets this (tools/web-app-churches.json)
+var CHURCH = (function () { try { return localStorage.getItem('ez_app_church') || ''; } catch (e) { return ''; } })();
+var CFG = {
+  church: (function () { try { return localStorage.getItem('ez_app_church_name') || 'EzerOS'; } catch (e) { return 'EzerOS'; } })(),
+  domain: '',
+  server: W + '/app/door?church=' + encodeURIComponent(CHURCH),
+  gdoor: 'https://ezeros.invalid/no-google-door',   // web app churches have no Google HUB
+  door: '',
+  doorId: 'no-google-door', hub: location.origin + '/app/hub', hubId: 'no-google-hub',   // the HUB's own address (native.js hubUrl); must differ from the app page or links relink forever
+  clientId: '855217310153-ac7ul6ghe1nsqqfo3hrg5qd77h0qe1s6.apps.googleusercontent.com',
+  key: 'ez_app_' + CHURCH,
+  app: location.origin + location.pathname
+};
+CFG.door = CFG.server;
+function setChurch(c) { try { localStorage.setItem('ez_app_church', c.id); localStorage.setItem('ez_app_church_name', c.short || c.name); } catch (e) {}
+  CHURCH = c.id; CFG.church = c.short || c.name; CFG.key = 'ez_app_' + c.id; CFG.door = CFG.server = W + '/app/door?church=' + encodeURIComponent(c.id); }
+
+/* Runs inside every page the app shows: google.script.run goes through the app door, and links to the Google HUB
+   either stay in the app (pages it has) or open the Google version. */
+function ezShim(c) {
+  // Each page the app draws gets its own copy of this shim. A copy left over from the page before (View as switched in
+  // place, Dec 12) must not load the new page's cards: it would load them as the signed-in person, not the one viewed.
+  var ezGen = window.__ezGen = (window.__ezGen || 0) + 1, ezLive = function () { return window.__ezGen === ezGen; };
+  // Saved page copies (Dec 10): at most 40, oldest dropped first, and a full browser drops old copies instead of failing,
+  // so the sign-in and settings always have room.
+  function ezKeep(L, pre, key, val) {
+    var o; try { o = JSON.parse(L.getItem(pre + '_copies') || '[]'); } catch (e) { o = []; }
+    o = o.filter(function (x) { return x !== key; }); o.push(key);
+    while (o.length > 40) L.removeItem(o.shift());
+    for (var i = 0; i < 80; i++) { try { L.setItem(key, val); break; } catch (e) {
+      var drop = o.length > 1 ? o.shift() : Object.keys(L).filter(function (k) { return k !== key && /_pg_|_fr_/.test(k); })[0];
+      if (!drop) break; L.removeItem(drop); o = o.filter(function (x) { return x !== drop; }); } }
+    try { L.setItem(pre + '_copies', JSON.stringify(o)); } catch (e) {}
+  }
+  // Pull down at the top of the page to refresh, like other apps (works when the pull starts on a card too).
+  (function () {
+    var T; try { T = window.top; void T.document; } catch (e) { return; }
+    var y0 = null, pull = 0, ind = null;
+    function tip() { if (!ind) { ind = T.document.getElementById('ezptr'); if (!ind) { ind = T.document.createElement('div'); ind.id = 'ezptr';
+      ind.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 6px);transform:translate(-50%,-70px);z-index:2147483647;background:#2f3133;color:#fff;border-radius:999px;padding:9px 16px;font:600 14px/1 -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none;opacity:0';
+      T.document.documentElement.appendChild(ind); } } return ind; }
+    function hide() { if (ind) { ind.style.opacity = 0; ind.style.transform = 'translate(-50%,-70px)'; } }
+    var x0 = 0;
+    // Swipes sideways (board tabs, the Projects card) never count as a pull, and neither does a drag inside something that scrolls sideways.
+    function sideways(el) { for (; el && el !== document.body; el = el.parentElement) { try { var cs = getComputedStyle(el); if (/(auto|scroll)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 2) return true; } catch (e) {} } return false; }
+    addEventListener('touchstart', function (e) { y0 = (T.scrollY <= 0 && e.touches.length === 1 && !sideways(e.target)) ? e.touches[0].clientY : null; x0 = y0 == null ? 0 : e.touches[0].clientX; pull = 0; }, { passive: true });
+    addEventListener('touchmove', function (e) { if (y0 == null) return; pull = e.touches[0].clientY - y0;
+      if (Math.abs(e.touches[0].clientX - x0) > Math.max(12, pull)) { y0 = null; hide(); return; }
+      if (pull < 15 || T.scrollY > 0) { hide(); return; }
+      var d = tip(), p = Math.min(pull, 120); d.style.opacity = 1; d.style.transform = 'translate(-50%,' + (p - 70) + 'px)';
+      d.textContent = pull > 95 ? '↻ Let go to refresh' : '↓ Pull to refresh'; }, { passive: true });
+    addEventListener('touchend', function () { if (y0 == null) return; y0 = null;
+      if (pull > 95 && T.scrollY <= 0) { tip().textContent = 'Refreshing…';
+        try { var L = T.localStorage; Object.keys(L).forEach(function (k) { if (/_pg_|_fr_/.test(k)) L.removeItem(k); }); } catch (e) {}
+        T.location.reload(); } else hide(); });
+  })();
+  // Any spelling of the door or HUB address (Google gives a few) becomes the one HUB address the app knows.
+  function fix(t) { return String(t).replace(/(^|["'(=\s])undefined\?/g, function (m, a) { return a + c.hub + '?'; }).split(c.gdoor || c.door).join(c.hub).replace(new RegExp('https://script\\.google\\.com/[^"\'\\s]*(?:' + c.doorId + '|' + c.hubId + ')/exec', 'g'), c.hub); }
+  // Every HUB link on the page points at the app itself (EzerOS.com), not the Google address ('decide' and 'packet'
+  // too since Dec 20: the app shows them). Then a tap that the click catcher below misses (iPhone link previews, long press,
+  // a new tab) still opens the app: the Google address opened Google Drive's "Sorry, unable to open the file" on iPhone (Dec 10).
+  function appHref(h) {
+    var x = fix(String(h || '').replace(/&amp;/g, '&')); if (x.indexOf(c.hub) !== 0) return null;
+    var q = x.slice(c.hub.length).replace(/^\?/, ''), page = (/(?:^|&)page=([^&#]+)/.exec(q.split('#')[0]) || [])[1] || 'home';
+    return c.app + (q && q !== 'page=home' ? '?' + q : '');
+  }
+  function relink(root) { try { [].forEach.call((root || document).querySelectorAll('a[href]'), function (a) { var u = appHref(a.getAttribute('href')); if (u) a.setAttribute('href', u); }); } catch (e) {} }
+  function post(body) {
+    body.session = localStorage.getItem(c.key + '_s') || '';
+    if (c.params && c.params.as) body.as = c.params.as;   // View as (admins): look only
+    var b = JSON.stringify(body);
+    function go(n) { return fetch(c.door, { method: 'POST', body: b }).then(function (r) { return r.text(); }).catch(function (e) {
+      if (n >= 2) throw new Error('Couldn\u2019t reach the HUB. Check your connection and try again.');
+      return new Promise(function (ok) { setTimeout(ok, 700 * (n + 1)); }).then(function () { return go(n + 1); }); }); }
+    return go(0).then(function (t) { return JSON.parse(fix(t)); });
+  }
+  function runner(h) {
+    return new Proxy({}, { get: function (_, name) {
+      if (name === 'withSuccessHandler') return function (f) { return runner(Object.assign({}, h, { ok: f })); };
+      if (name === 'withFailureHandler') return function (f) { return runner(Object.assign({}, h, { fail: f })); };
+      if (name === 'withUserObject') return function (u) { return runner(Object.assign({}, h, { u: u })); };
+      return function () {
+        var args = [].slice.call(arguments);
+        post({ action: 'run', args: { fn: name, args: args } }).then(function (j) {
+          if (j.ok) { if (h.ok) h.ok(j.data, h.u); return; }
+          if (j.auth) { localStorage.removeItem(c.key + '_s'); top_.location.href = c.app; return; }
+          if (h.fail) h.fail(new Error(j.error || 'Something went wrong.'), h.u); else setTimeout(function () { throw new Error(name + ': ' + (j.error || 'failed')); });
+        }).catch(function (e) { if (h.fail) h.fail(e, h.u); });
+      };
+    } });
+  }
+  var EZ_T0 = Date.now();
+  // While the app is being tested: show any page error at the bottom so it can be reported.
+  window.addEventListener('error', function (ev) {
+    if (/ResizeObserver loop/.test(ev.message || '')) return;   // harmless browser notice, not a HUB error
+    var d = document.getElementById('ezerr') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'ezerr' }));
+    d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#b3261e;color:#fff;font:12px monospace;padding:8px;border-radius:8px;white-space:pre-wrap';
+    d.textContent += (ev.message || 'Error') + ' @' + (ev.lineno || '') + ':' + (ev.colno || '') + '\n';
+    // A saved copy that breaks as it opens (Dec 20: Home saved during a bad release stayed blank, because a saved Home
+    // refreshes itself with its own code) is thrown away and the page loads fresh, at most once a minute.
+    try { var W_ = window.top || window, L_ = W_.localStorage, S_ = W_.sessionStorage, now = Date.now();
+      if (now - EZ_T0 < 15000 && /ReferenceError|SyntaxError|TypeError|Can.t find variable|is not defined/.test(String(ev.message || '')) && now - Number(S_.getItem('ez_heal') || 0) > 60000 && document.documentElement.innerHTML.indexOf('"cached":true') >= 0) {
+        S_.setItem('ez_heal', String(now));
+        Object.keys(L_).forEach(function (k) { if (/_pg_|_fr_/.test(k)) L_.removeItem(k); });
+        W_.location.reload();
+      } } catch (e2) {}
+  });
+  // Cards the HUB shows in frames (My PTO, receipts): Safari will not load the Google HUB inside another site, so the
+  // app fetches those pages through the door and puts them in the frame itself.
+  var top_ = window.top || window;
+  function hold(html) {
+    return String(html).replace(/(<iframe\b[^>]*?)\ssrc="([^"]*)"/g, function (m, a, u) {
+      return u.replace(/&amp;/g, '&').indexOf(c.hub) === 0 ? a + ' data-ezsrc="' + u + '"' : m; });
+  }
+  function fill(f, html) {
+    f.setAttribute('data-ezready', '1');
+    // Smoother touch scrolling for the lists inside cards on iPhone (receipts, budget, church overall).
+    f.srcdoc = '<style>html,body{overscroll-behavior:contain}*{-webkit-overflow-scrolling:touch;touch-action:manipulation}</style><script>(' + ezShim.toString() + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ');<\/script>' + hold(html);
+  }
+  function loadFrame(f) {
+    if (!ezLive()) return;
+    if (f.getAttribute('data-ezgo')) return; f.setAttribute('data-ezgo', '1');
+    var u = f.getAttribute('data-ezsrc').replace(/&amp;/g, '&'), q = (u.split('?')[1] || '').split('#')[0], params = {};
+    q.split('&').forEach(function (kv) { if (!kv) return; var i = kv.indexOf('='); params[decodeURIComponent(i < 0 ? kv : kv.slice(0, i))] = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); });
+    if (c.params && c.params.look) params.look = c.params.look;   // a one-off look (audit, previews) carries into the cards
+    var key = c.key + '_fr_' + (localStorage.getItem(c.key + '_e') || '') + (c.params && c.params.as ? '_as_' + c.params.as : '') + '_' + q, kept = null;
+    try { kept = localStorage.getItem(key); } catch (e) {}
+    if (kept) fill(f, kept);
+    post({ action: 'page', args: { page: params.page || 'home', params: params } }).then(function (j) {
+      if (!j.ok) { if (j.auth) { localStorage.removeItem(c.key + '_s'); top_.location.href = c.app; } return; }
+      var html = j.data.html;
+      ezKeep(localStorage, c.key, key, html);
+      if (html !== kept) fill(f, html);
+    }).catch(function () {});
+  }
+  function frames(root) { [].forEach.call((root || document).querySelectorAll('iframe[data-ezsrc]'), loadFrame); }
+  // Catch-all: any card frame that ends up pointing straight at Google (however it got there) is taken over
+  // before it loads and filled through the app door instead. Safari can't open the Google HUB inside EzerOS.com.
+  function grab(f) {
+    var u = f.getAttribute('src'); if (u && /^undefined\?/.test(u)) u = c.hub + u.slice(9); if (!u || !/^https:\/\/script\.google\.com\//.test(u)) return;
+    u = fix(u.replace(/&amp;/g, '&')); if (u.indexOf(c.hub) !== 0) return;
+    // even a card that already loaded once: if something points it at Google again, load it through the door
+    f.removeAttribute('src'); f.removeAttribute('data-ezgo'); f.removeAttribute('data-ezready'); f.setAttribute('data-ezsrc', u); loadFrame(f);
+  }
+  try { new MutationObserver(function (ms) { if (!ezLive()) return; ms.forEach(function (m) {
+    if (m.type === 'attributes') { if (m.target.tagName === 'IFRAME') grab(m.target); else if (m.target.tagName === 'A') relink(m.target.parentNode || document); return; }
+    [].forEach.call(m.addedNodes, function (n) { if (n.nodeType !== 1) return; if (n.tagName === 'IFRAME') grab(n); else if (n.querySelectorAll) [].forEach.call(n.querySelectorAll('iframe[src]'), grab);
+      if (n.tagName === 'A') { var u = appHref(n.getAttribute('href')); if (u) n.setAttribute('href', u); } else if (n.querySelectorAll) relink(n); });
+  }); }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'href'] }); } catch (e) {}
+  // Watchdog: if iPhone ever puts a card back on the Google address (coming back to the app, memory clean-up),
+  // a card frame turns cross-origin. Load it again through the door.
+  function heal() { [].forEach.call(document.querySelectorAll('iframe[src^="https://script.google.com/"], iframe[src^="undefined?"]'), grab);
+    [].forEach.call(document.querySelectorAll('iframe[data-ezsrc][data-ezready]'), function (f) {
+      var t = ''; try { t = f.contentDocument ? f.contentDocument.title + ' ' + (f.contentDocument.body ? f.contentDocument.body.innerText.slice(0, 200) : '') : ''; } catch (e) {}
+      if (/couldn.t find that page|unable to open the file/i.test(t)) { f.removeAttribute('src'); f.removeAttribute('data-ezgo'); f.removeAttribute('data-ezready'); loadFrame(f); } });
+    [].forEach.call(document.querySelectorAll('iframe[data-ezsrc]'), function (f) {
+    var cross = false; try { void f.contentWindow.location.href; } catch (e) { cross = true; }
+    if (cross) { f.removeAttribute('src'); f.removeAttribute('data-ezgo'); f.removeAttribute('data-ezready'); loadFrame(f); } }); }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(heal, 300); });
+  window.addEventListener('pageshow', function () { setTimeout(heal, 300); });
+  setInterval(heal, 4000);
+  // and right away while the page is settling, so a card never sits on Google's error page
+  [0, 150, 400, 800, 1500, 2500].forEach(function (t) { setTimeout(heal, t); });
+  var ih = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+  Object.defineProperty(Element.prototype, 'innerHTML', { configurable: true, enumerable: ih.enumerable, get: ih.get, set: function (v) {
+    if (typeof v === 'string' && v.indexOf('<iframe') >= 0) v = fix(v);
+    var hit = typeof v === 'string' && v.indexOf('<iframe') >= 0 && v.indexOf(c.hub) >= 0;
+    ih.set.call(this, hit ? hold(v) : v);
+    if (hit) frames(this);
+  } });
+  // A held frame's first (empty) load is not the card arriving.
+  document.addEventListener('load', function (e) { var t = e.target;
+    if (t && t.tagName === 'IFRAME' && /^https:\/\/script\.google\.com\//.test(t.getAttribute('src') || '')) { grab(t); return; }
+    if (t && t.tagName === 'IFRAME' && t.hasAttribute('data-ezsrc') && !t.hasAttribute('data-ezready')) e.stopImmediatePropagation(); }, true);
+  document.addEventListener('DOMContentLoaded', function () { frames(document); heal(); relink(document); });
+  // Keep this person's own tab bar (icons and names) so the loading screen between pages shows the same bar, not blank
+  // boxes (Gage, Dec 20). Not in View As: that bar is the other person's.
+  (function () { if ((c.params || {}).as) return; var n = 0, grab = function () {
+    var as = document.querySelectorAll('#sknav > a[data-k]'); if (!as.length) { if (++n < 20) setTimeout(grab, 300); return; }
+    try { var p = c.params || {}, pk = (p.page || 'home') + (p.skin ? ':' + p.skin : ''), o = {}; try { o = JSON.parse(localStorage.getItem(c.key + '_nav') || '{}') || {}; } catch (e) { o = {}; }
+      o.tabs = [].map.call(as, function (a) { var s = a.querySelector('svg'), l = a.querySelector('span'); return { k: a.getAttribute('data-k'), t: l ? l.textContent : '', i: s ? s.outerHTML : '' }; });
+      o.cur = o.cur || {}; var on = document.querySelector('#sknav > a.on[data-k]'); if (on) o.cur[pk] = on.getAttribute('data-k');
+      var ks = Object.keys(o.cur); while (ks.length > 60) delete o.cur[ks.shift()];
+      localStorage.setItem(c.key + '_nav', JSON.stringify(o)); } catch (e) {} };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', grab); else setTimeout(grab, 0); })();
+  window.google = { script: { run: runner({}), host: { close: function () {}, setHeight: function () {}, setWidth: function () {} },
+    url: { getLocation: function (cb) { var p = c.params || {}, ps = {}; Object.keys(p).forEach(function (k) { ps[k] = [p[k]]; }); cb({ parameter: p, parameters: ps, hash: '' }); } } } };
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    var raw = (a.getAttribute('href') || '').replace(/&amp;/g, '&'), h = fix(raw);   // any spelling of the HUB address
+    if (raw.indexOf(c.app) === 0 && (raw.length === c.app.length || /^[?#]/.test(raw.slice(c.app.length)))) h = c.hub + raw.slice(c.app.length);   // links relink() pointed at the app
+    if (h.indexOf(c.hub) !== 0) return;
+    if (/[?&]viewas=1(&|#|$)/.test(h) && window.ezVA) { e.preventDefault(); window.ezVA.open(); return; }   // View as: open the picker here, no reload
+    var q = h.slice(c.hub.length).replace(/^\?/, '').split('#')[0], page = (/(?:^|&)page=([^&#]+)/.exec(q) || [])[1] || 'home';
+    if (c.params && c.params.as && !/(^|&)as=/.test(q)) q = (q ? q + '&' : '') + 'as=' + encodeURIComponent(c.params.as);   // stay in View as
+    // Every HUB link stays in the app (it asks the HUB and only opens Google for pages that aren't in the app),
+    // Approve links and the new-hire packet too (Dec 20).
+    e.preventDefault(); top_.location.href = c.app + (q && q !== 'page=home' ? '?' + q : '');
+  }, true);
+}
+
+var app = document.getElementById('app');
+// The app shell's look (styles, colors), kept so the loading screen can come back after a HUB page has replaced the document
+// (switching pages in place, View The HUB As, the back button).
+var BOOT_HEAD = Array.prototype.map.call(document.querySelectorAll('head meta, head style, head link'), function (e) { return e.outerHTML; }).join('') +
+  Array.prototype.map.call(document.querySelectorAll('body > style'), function (e) { return e.outerHTML; }).join('');
+var BOOT_ROOT = document.documentElement.getAttribute('style') || '';
+function appEl() {
+  var a = document.getElementById('app'); if (a && a.isConnected) return (app = a);
+  document.open(); document.write('<!DOCTYPE html><html style="' + esc(BOOT_ROOT) + '"><head>' + BOOT_HEAD + '</head><body><div id="app"></div></body></html>'); document.close();
+  window.onpopstate = vaPop;
+  return (app = document.getElementById('app'));
+}
+function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(CFG.key + k); if (v === null) localStorage.removeItem(CFG.key + k); else localStorage.setItem(CFG.key + k, v); } catch (e) { return null; } }
+// Phones on cell data sometimes drop a request ("Load failed"). Try up to 3 times before showing an error.
+function doorFetch(body, n) {
+  n = n || 0;
+  return fetch(CFG.door, { method: 'POST', body: body }).then(function (r) { return r.json(); }).catch(function (e) {
+    if (n >= 2) throw new Error('Couldn\u2019t reach the HUB. Check your connection and tap Try again.');
+    return new Promise(function (ok) { setTimeout(ok, 700 * (n + 1)); }).then(function () { return doorFetch(body, n + 1); });
+  });
+}
+function call(action, extra) {
+  var body = Object.assign({ action: action, session: store('_s') || '', app: CFG.app }, PARAMS.as ? { as: PARAMS.as } : {}, extra || {});   // app: so HUB emails can link here
+  return doorFetch(JSON.stringify(body)).then(function (j) {
+    if (!j.ok && j.auth) { store('_s', null); signIn(); throw new Error('signin'); }
+    if (!j.ok) throw new Error(j.error || 'Something went wrong.');
+    return j.data;
+  });
+}
+function signIn(msg) {
+  var nonce = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  store('_n', nonce);
+  try { localStorage.setItem('ez_app_ret', location.pathname); localStorage.setItem('ez_app_pick', PRESET ? PRESET.id : ''); } catch (e) {}
+  var u = 'https://accounts.google.com/o/oauth2/v2/auth?' + ['client_id=' + encodeURIComponent(CFG.clientId),
+    'redirect_uri=' + encodeURIComponent(location.origin + '/app/'), 'response_type=id_token', 'scope=' + encodeURIComponent('openid email profile'),
+    'nonce=' + nonce, 'prompt=select_account'].join('&');
+  appEl().innerHTML = '<div class="card"><img src="/logo.svg" alt="" style="height:44px;margin-bottom:8px"><h1>' + esc(PRESET ? PRESET.name + ' ' : '') + 'Team HUB</h1><p style="margin:-4px 0 12px;font-size:13px;opacity:.65">by EzerOS</p>' + (msg ? '<p class="err">' + esc(msg) + '</p>' : '') +
+    '<p>Sign in with Google, or get a code by email. You stay signed in for 30 days.</p>' +
+    '<a class="btn" href="' + u + '"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.2 5.6c4.2-3.9 7.1-9.6 7.1-17z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2 1.4-4.7 2.3-8.7 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Sign in with Google</a>' +
+    '<div style="display:flex;align-items:center;gap:8px;margin:16px 0 12px;font-size:12px;opacity:.6"><span style="flex:1;border-top:1px solid currentColor;opacity:.3"></span>or<span style="flex:1;border-top:1px solid currentColor;opacity:.3"></span></div>' +
+    '<input id="ezEmail" type="email" autocomplete="email" placeholder="you@email.com" style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid rgba(128,128,128,.4);font-size:16px;margin-bottom:8px;background:transparent;color:inherit">' +
+    '<button class="btn" id="ezSend" style="width:100%;justify-content:center;cursor:pointer">Email me a code</button>' +
+    '<p style="font-size:12px;opacity:.65;margin-top:10px">Works with any email your church added you with.</p></div>';
+  var se = document.getElementById('ezSend'), em = document.getElementById('ezEmail');
+  if (se) { se.onclick = function () { sendCode(em.value); }; em.onkeydown = function (e) { if (e.key === 'Enter') sendCode(em.value); }; }
+}
+function codeWire() {
+  var box = document.getElementById('ezcode'); if (!box) return;
+  try { var LK = JSON.parse(store('_look') || '{}'); if (LK.acc && /^#[0-9a-f]{6}$/i.test(LK.acc) && LK.acc.toLowerCase() !== '#e97b5f') document.documentElement.style.setProperty('--ezacc', LK.acc); } catch (e) {} var em = document.getElementById('ezem'), sb = document.getElementById('ezsend');
+  try { var last = store('_e'); if (last) em.value = last; } catch (e) {}
+  var err = function (t) { var x = box.querySelector('.err'); if (!x) { x = document.createElement('p'); x.className = 'err'; x.style.margin = '10px 0 0'; box.appendChild(x); } x.textContent = t; };
+  var send = function () { var e = em.value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { err('Check your email address.'); em.focus(); return; }
+    sb.disabled = true; sb.textContent = 'Sending…';
+    call('codeSend', { email: e }).then(function () {
+      box.innerHTML = '<p style="margin:4px 0 10px">If <b>' + esc(e) + '</b> is on the HUB, a 6-digit code is on its way. Check your email (and spam).</p>' +
+        '<input id="ezcd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" style="text-align:center;letter-spacing:6px;font-size:22px">' +
+        '<button type="button" class="btn ezbtn2" id="ezgo">Sign In</button><button type="button" class="ezlink" id="ezback">Use a different email</button>';
+      var cd = document.getElementById('ezcd'), go = document.getElementById('ezgo'); cd.focus();
+      var verify = function () { var c = cd.value.replace(/\D/g, ''); if (c.length !== 6) { err('Type the 6-digit code from the email.'); return; } go.disabled = true; go.textContent = 'Signing in…';
+        call('codeVerify', { email: e, code: c }).then(function (d) { store('_s', d.session); store('_e', d.email); store('_t', d.tester ? '1' : '0'); if (!d.tester) { location.replace(CFG.hub); return; } show(); })
+          .catch(function (x) { go.disabled = false; go.textContent = 'Sign In'; err(x.message); }); };
+      go.onclick = verify; cd.oninput = function () { if (cd.value.replace(/\D/g, '').length === 6) verify(); }; cd.onkeydown = function (k) { if (k.key === 'Enter') verify(); };
+      document.getElementById('ezback').onclick = function () { signIn(); };
+    }).catch(function (x) { sb.disabled = false; sb.textContent = 'Email Me A Code'; err(x.message); }); };
+  sb.onclick = send; em.onkeydown = function (k) { if (k.key === 'Enter') send(); };
+}
+// Sign-in on the web app: the server checks the Google sign-in, finds this person's churches, and (with one church, or
+// after they pick) signs them in to that church's HUB.
+function appLogin(tok, pick) {
+  appEl().innerHTML = '<div class="card"><div class="spin"></div><p>Finding your church…</p></div>';
+  fetch(W + '/app/login', { method: 'POST', body: JSON.stringify({ idToken: tok, church: pick || '' }) }).then(function (r) { return r.json(); }).then(function (j) {
+    if (!j.ok) { signIn(j.error || 'Sign-in didn\u2019t work. Try again.'); return; }
+    var d = j.data;
+    if (d.choose) { pickChurch(tok, d.choose, d.email); return; }
+    setChurch(d.church); store('_s', d.session); store('_e', d.email); store('_t', '1');
+    try { localStorage.setItem('ez_app_list', JSON.stringify(d.churches || [])); } catch (e) {}
+    var ret = ''; try { ret = localStorage.getItem('ez_app_ret') || ''; localStorage.removeItem('ez_app_ret'); localStorage.removeItem('ez_app_pick'); } catch (e) {}
+    if (ret && /^\/[a-z0-9-]+$/.test(ret) && ret !== location.pathname) { location.replace(ret); return; }   // back to the church's own link
+    show();
+  }).catch(function () { signIn('Couldn\u2019t reach EzerOS. Check your connection and try again.'); });
+}
+// One button per church on Pick Your Church. The church's web address sits under its name, so two copies of the same
+// church (a test copy and an old one, say) never look alike.
+function pickBtn(c, i) {
+  return '<button class="btn" data-i="' + i + '" style="width:100%;justify-content:center;margin-top:10px;cursor:pointer;flex-direction:column;align-items:center;gap:2px;line-height:1.25">' +
+    '<span>' + esc(c.name) + (c.test ? ' <small style="opacity:.6">(test)</small>' : '') + '</span>' +
+    '<small style="opacity:.7;font-weight:normal">EzerOS.com/' + esc(c.id) + '</small></button>';
+}
+function pickChurch(tok, list, email) {
+  appEl().innerHTML = '<div class="card"><h1>Pick Your Church</h1><p>' + esc(email) + ' is on more than one church\u2019s HUB.</p>' +
+    list.map(pickBtn).join('') + '</div>';
+  Array.prototype.forEach.call(appEl().querySelectorAll('button[data-i]'), function (b) { b.onclick = function () { appLogin(tok, list[+b.dataset.i].id); }; });
+}
+// Sign-in with an emailed code: the server emails a 6-digit code to people on a church's list, then signs them in.
+function codePost(path, body) { return fetch(W + path, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
+function sendCode(email) {
+  email = String(email || '').trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { signIn('Enter your email address.'); return; }
+  appEl().innerHTML = '<div class="card"><div class="spin"></div><p>Sending your code…</p></div>';
+  codePost('/app/code/send', { email: email }).then(function (j) { if (!j.ok) { signIn(j.error); return; } codeScreen(email); })
+    .catch(function () { signIn('Couldn’t reach EzerOS. Check your connection and try again.'); });
+}
+function codeScreen(email, msg) {
+  appEl().innerHTML = '<div class="card"><h1>Check Your Email</h1>' + (msg ? '<p class="err">' + esc(msg) + '</p>' : '') +
+    '<p>If ' + esc(email) + ' is on a church’s HUB, a 6-digit code is on its way. It works for 10 minutes.</p>' +
+    '<input id="ezCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid rgba(128,128,128,.4);font-size:24px;letter-spacing:8px;text-align:center;margin-bottom:10px;background:transparent;color:inherit">' +
+    '<button class="btn" id="ezGo" style="width:100%;justify-content:center;cursor:pointer">Sign In</button>' +
+    '<p style="font-size:13px;margin-top:12px"><a href="#" id="ezAgain">Send a new code</a> · <a href="#" id="ezBack">Use another way</a></p></div>';
+  var c = document.getElementById('ezCode'); c.focus();
+  var go = function () { verifyCode(email, c.value, ''); };
+  document.getElementById('ezGo').onclick = go; c.onkeydown = function (e) { if (e.key === 'Enter') go(); };
+  c.oninput = function () { c.value = c.value.replace(/\D/g, '').slice(0, 6); if (c.value.length === 6) go(); };
+  document.getElementById('ezAgain').onclick = function (e) { e.preventDefault(); sendCode(email); };
+  document.getElementById('ezBack').onclick = function (e) { e.preventDefault(); signIn(); };
+}
+function verifyCode(email, code, church) {
+  appEl().innerHTML = '<div class="card"><div class="spin"></div><p>Signing you in…</p></div>';
+  codePost('/app/code/verify', { email: email, code: code, church: church || (PRESET ? PRESET.id : '') }).then(function (j) {
+    if (!j.ok) { codeScreen(email, j.error); return; }
+    var d = j.data;
+    if (d.choose) {
+      appEl().innerHTML = '<div class="card"><h1>Pick Your Church</h1><p>' + esc(email) + ' is on more than one church’s HUB.</p>' + d.choose.map(pickBtn).join('') + '</div>';
+      Array.prototype.forEach.call(appEl().querySelectorAll('button[data-i]'), function (b) { b.onclick = function () { verifyCode(email, d.code, d.choose[+b.dataset.i].id); }; });
+      return;
+    }
+    setChurch(d.church); store('_s', d.session); store('_e', d.email); store('_t', '1');
+    try { localStorage.setItem('ez_app_list', JSON.stringify(d.churches || [])); } catch (e) {}
+    show();
+  }).catch(function () { codeScreen(email, 'Couldn’t reach EzerOS. Try again.'); });
+}
+function jwtPayload(t) { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) { return {}; } }
+function fixLinks(html) { return String(html).replace(/(^|["'(=\s])undefined\?/g, function (m, a) { return a + CFG.hub + '?'; }).split(CFG.gdoor).join(CFG.hub).replace(new RegExp('https://script\\.google\\.com/[^"\'\\s]*(?:' + CFG.doorId + '|' + CFG.hubId + ')/exec', 'g'), CFG.hub); }
+/** Show a HUB page: the shim goes in first so the page's own scripts find google.script.run. */
+// View as (HUB owner and people they choose): a bar on every page while looking as someone, and the picker.
+// This month's HUB color (same palette as THEME_PALETTE in Code.gs), for pages that don't set --acc.
+function monthColor() { return ['#3B82C4','#D9547A','#3E9E7E','#7A6FF0','#2BA58C','#2F95D6','#E5534B','#D9822B','#B5654A','#D96A2B','#8E5BA8','#E97B5F'][new Date().getMonth()]; }
+function viewAsBar(name) {
+  // Pinned to the bottom so it never sits under Ask Ezer and the photo in the top corner. Switch and Exit never reload.
+  return '<style>@media print{#ezvab{display:none!important}body{padding-bottom:0!important}}body{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}.arrbar{bottom:calc(122px + env(safe-area-inset-bottom))!important}html.ezm.ezskin #ezvab{bottom:calc(86px + env(safe-area-inset-bottom))!important}html.ezm.ezskin body{padding-bottom:calc(210px + env(safe-area-inset-bottom))!important}html.ezm.ezskin.skconv #ezvab{bottom:calc(10px + env(safe-area-inset-bottom))!important}</style><div id="ezvab" style="position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483600;background:var(--acc,' + monthColor() + ');color:#fff;font:14px -apple-system,\'Open Sans\',sans-serif;padding:8px 8px 8px 14px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:640px;margin:0 auto">' +
+    '<span style="min-width:0;line-height:1.25"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Viewing as ' + esc(name || PARAMS.as) + '</b><span style="font-size:12px;opacity:.9">Look only</span></span><span style="display:flex;gap:6px;flex:none">' +
+    '<button type="button" onclick="ezVA.open()" style="font:inherit;color:#fff;font-weight:700;background:rgba(255,255,255,.2);border:0;border-radius:999px;padding:9px 14px;cursor:pointer">Switch</button>' +
+    '<button type="button" onclick="ezVA.go(\'\')" style="font:inherit;color:#2f3133;font-weight:700;background:#fff;border:0;border-radius:999px;padding:9px 14px;cursor:pointer">Exit</button></span></div>';
+}
+// View as: the picker opens at once from the saved list (refreshed quietly), and choosing someone stays on the same page.
+function vaInitials(n) { return String(n || '').replace(/^(Pastor|Pr\.?|Rev\.?|Dr\.?)\s+/i, '').split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(); }
+function viewAsPicker() {
+  var old = document.getElementById('ezvap'); if (old) old.remove();
+  // The New Look photo menu (where View As is tapped) closes first, or it stays open over the picker (Gage, Dec 14)
+  var sk = document.getElementById('sksheet'); if (sk) sk.classList.remove('on'); document.documentElement.classList.remove('ezlock');
+  var bg = getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [255, 255, 255], dark = (+bg[0] * 299 + +bg[1] * 587 + +bg[2] * 114) / 1000 < 128;
+  var C = dark ? { sh: '#2a2c2f', ink: '#ecebe8', mute: '#a6a8aa', line: '#3d4044', row: '#34373b', inp: '#1f2123', av: '#44474b' }
+               : { sh: '#ffffff', ink: '#2f3133', mute: '#6b6e71', line: '#e6e3df', row: '#f4f2ef', inp: '#f7f6f4', av: '#d9d6d2' };
+  var d = document.createElement('div'); d.id = 'ezvap';
+  d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,0);transition:background .2s;display:flex;align-items:flex-end;justify-content:center;font-family:-apple-system,\'Open Sans\',sans-serif';
+  d.innerHTML = '<div id="vaS" style="background:' + C.sh + ';color:' + C.ink + ';border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:82vh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .22s cubic-bezier(.2,.8,.2,1)">' +
+    '<div style="padding:16px 18px 8px"><div style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:19px">View The HUB As</b><button type="button" id="vaX" aria-label="Close" style="font:inherit;font-size:22px;line-height:1;border:0;background:none;color:' + C.mute + ';padding:6px;cursor:pointer">&times;</button></div>' +
+    '<input id="vaQ" type="search" placeholder="Search names" autocomplete="off" style="box-sizing:border-box;width:100%;margin-top:10px;font:inherit;font-size:16px;border:1px solid ' + C.line + ';background:' + C.inp + ';color:' + C.ink + ';border-radius:12px;padding:10px 12px"></div>' +
+    '<div id="vaL" style="overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px"></div>' +
+    '<p style="margin:0;padding:10px 18px calc(14px + env(safe-area-inset-bottom));font-size:12px;color:' + C.mute + '">Look only: nothing can be changed. Each look goes in the Change Log.</p></div>';
+  document.body.appendChild(d);
+  requestAnimationFrame(function () { d.style.background = 'rgba(0,0,0,.45)'; d.querySelector('#vaS').style.transform = 'none'; });
+  var close = function () { d.remove(); };
+  d.querySelector('#vaX').onclick = close; d.onclick = function (e) { if (e.target === d) close(); };
+  var me = store('_e') || '', key = '_val_' + me, data = null; try { data = JSON.parse(store(key) || 'null'); } catch (e) {}
+  var recent = []; try { recent = JSON.parse(store('_var_' + me) || '[]'); } catch (e) {}
+  var L = d.querySelector('#vaL'), Q = d.querySelector('#vaQ');
+  function row(x) { var cur = PARAMS.as && PARAMS.as === x.email;
+    return '<button type="button" data-ve="' + esc(x.email) + '" data-vn="' + esc(x.name) + '" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:inherit;background:' + (cur ? C.row : 'none') + ';border:0;border-radius:12px;padding:9px 8px;cursor:pointer;min-height:52px">' +
+      '<span style="width:36px;height:36px;border-radius:50%;background:' + C.av + ';display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none">' + esc(vaInitials(x.name)) + '</span>' +
+      '<span style="flex:1;min-width:0"><b style="display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.name) + '</b>' + (x.sub ? '<span style="font-size:12px;color:' + C.mute + '">' + esc(x.sub) + '</span>' : '') + '</span>' +
+      (cur ? '<span style="font-size:12px;color:' + C.mute + '">Viewing</span>' : '') + '</button>'; }
+  function group(t, list) { return list.length ? '<div style="font-size:11px;font-weight:700;letter-spacing:.07em;color:' + C.mute + ';margin:12px 8px 2px">' + t.toUpperCase() + '</div>' + list.map(row).join('') : ''; }
+  function draw() {
+    if (!data) { L.innerHTML = '<p style="color:' + C.mute + ';padding:8px">Loading…</p>'; return; }
+    var f = Q.value.trim().toLowerCase(), m = function (x) { return !f || (x.name + ' ' + (x.sub || '')).toLowerCase().indexOf(f) >= 0; };
+    var all = data.staff.concat(data.leader, data.board), known = {}; all.forEach(function (x) { known[x.email] = x; });
+    var rec = f ? [] : recent.map(function (e) { return known[e]; }).filter(Boolean);
+    var h = group('Recent', rec) + group('Staff', data.staff.filter(m)) + group('Ministry Leaders', data.leader.filter(m)) + group('Board', data.board.filter(m));
+    L.innerHTML = h || '<p style="color:' + C.mute + ';padding:8px">No one by that name.</p>';
+  }
+  Q.oninput = draw;
+  L.onclick = function (e) { var b = e.target.closest('[data-ve]'); if (!b) return; close(); ezVA.go(b.getAttribute('data-ve'), b.getAttribute('data-vn')); };
+  draw();
+  call('run', { args: { fn: 'viewAsList', args: [] } }).then(function (p) {
+    var s = JSON.stringify(p); if (s !== store(key)) { store(key, s); data = p; if (document.body.contains(d)) draw(); }
+  }).catch(function (e) { if (!data) L.innerHTML = '<p style="padding:8px">' + esc(e.message) + '</p>'; });
+}
+function parseParams() { var p = {}; location.search.replace(/^\?/, '').split('&').forEach(function (kv) { if (!kv) return; var i = kv.indexOf('=');
+  var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i)), v = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); if (k !== 'v') p[k] = v; }); return p; }
+function vaLoading(name) {
+  var t = document.createElement('div');
+  t.style.cssText = 'position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483647;background:#2f3133;color:#fff;font:600 14px -apple-system,\'Open Sans\',sans-serif;padding:12px 18px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:nowrap';
+  t.textContent = name ? 'Loading ' + name + '’s view…' : 'Back to your view…'; document.body.appendChild(t);
+}
+var ezVA = window.ezVA = {
+  open: viewAsPicker,
+  // Switch who you're looking as (email '' = back to your own view) without leaving the page you're on.
+  go: function (email, name) {
+    var p = {}; Object.keys(PARAMS).forEach(function (k) { if (k !== 'as' && k !== 'viewas') p[k] = PARAMS[k]; });
+    if (email) { p.as = email; if (name) store('_van_' + email, name);
+      var me = store('_e') || '', r = []; try { r = JSON.parse(store('_var_' + me) || '[]'); } catch (e) {}
+      r = [email].concat(r.filter(function (x) { return x !== email; })).slice(0, 3); store('_var_' + me, JSON.stringify(r)); }
+    var q = Object.keys(p).filter(function (k) { return !(k === 'page' && p[k] === 'home'); }).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(p[k]); }).join('&');
+    try { history.pushState(null, '', CFG.app + (q ? '?' + q : '')); } catch (e) { location.href = CFG.app + (q ? '?' + q : ''); return; }
+    PARAMS = p; PAGE = p.page || 'home'; VA_NAME = email ? (name || store('_van_' + email) || '') : '';
+    vaLoading(email ? (VA_NAME || '').split(' ')[0] : '');
+    show();
+  }
+};
+function vaPop() { PARAMS = parseParams(); PAGE = PARAMS.page || 'home'; VA_NAME = PARAMS.as ? (store('_van_' + PARAMS.as) || '') : ''; show(); }
+// ── Loading screen: an outline of the page you tapped, HUB tips you can tap through, and a Try again if it's slow ──
+var TIPS = ['Tap Arrange on your home page to make any tile Square, Slim or Large.', 'Type @ in Chat to mention someone. They get a notice on their phone.',
+  'Pick your own HUB color: tap your photo, then Appearance.', 'Swipe the Projects card to see every board you follow.', 'Ask Ezer answers handbook questions, like how many Sundays off you get.',
+  'Tap the 🔔 on a project board to follow it.', 'Pull down at the top of any page to refresh it.', 'Hourly staff: My Hours is at the bottom of your time clock card.'];
+function lookSave(html) { try {
+  var dark = /<!--ezsig:[^:>]*:dark:/.test(html), acc = (/<!--ezacc:(#[0-9a-f]{6})-->/i.exec(html) || [])[1], first = (typeof PARAMS !== 'undefined' && PARAMS.as) ? '' : ((/"hub":"[^"\\]*","first":"([^"\\]{1,30})"/.exec(html) || /"years":\[[^\]]*\],"first":"([^"\\]{1,30})"/.exec(html) || [])[1]);   // your own name only (Gage, Dec 14: a team list's first name, or View As, showed someone else's)
+  var L = JSON.parse(store('_look') || '{}'); if (/<!--ezsig:/.test(html)) { L.dark = dark; L.skin = /id="ezskincss"/.test(html); } if (acc) L.acc = acc; if (first) L.first = first; store('_look', JSON.stringify(L)); } catch (e) {} }
+// Learn while you wait (Gage, Dec 14): leadership quotes, current numbers with their source, Scripture and a question.
+// Shows only on slower loads (after 0.6 s), never repeats until all have been seen, tap for the next one.
+// Numbers are checked yearly; each one carries its source and year.
+var LEARN = [
+  { k: 'Leadership', q: 'Management is doing things right; leadership is doing the right things.', w: 'Peter Drucker', a: 'What is the one right thing your team needs from you this week?' },
+  { k: 'By The Numbers', n: '22%', t: 'of managers worldwide say they’re engaged at work, down from 31% in 2022.', w: 'Gallup, State of the Global Workplace 2026', a: 'Who on your team needs a word of encouragement today?' },
+  { k: 'Scripture', q: 'Whoever would be great among you must be your servant.', w: 'Mark 10:43 (ESV)', a: 'What can you take off someone else’s plate today?' },
+  { k: 'By The Numbers', n: '24%', t: 'of senior pastors seriously considered leaving full-time ministry in the past year.', w: 'Barna, December 2025', a: 'Pastors with strong support around them are far less likely to leave. Who are you checking on this week?' },
+  { k: 'Leadership', q: 'Leadership is influence, nothing more, nothing less.', w: 'John C. Maxwell', a: 'Who did your words and actions influence yesterday?' },
+  { k: 'By The Numbers', n: '70%', t: 'of the difference in how engaged a team is comes down to its manager.', w: 'Gallup, 2026', a: 'What does your team see from you on a hard day?' },
+  { k: 'Scripture', q: 'Iron sharpens iron, and one man sharpens another.', w: 'Proverbs 27:17 (ESV)', a: 'Who sharpens you, and who are you sharpening?' },
+  { k: 'By The Numbers', n: '11', t: 'new commitments to Christ per 100 worship attendees in 2025, down from 16 in 2016.', w: 'Lifeway Research, 2025', a: 'Who is one person outside the church you can invite this month?' },
+  { k: 'Think About It', q: 'Who are you developing to do what you do?', w: '', a: 'Name them. Then give them one real piece of your work this week.' },
+  { k: 'By The Numbers', n: '31%', t: 'of U.S. employees are engaged at work. 17% are actively disengaged.', w: 'Gallup, 2026', a: 'What would make your team’s work feel like it matters this week?' },
+  { k: 'Scripture', q: 'Let us not grow weary of doing good, for in due season we will reap.', w: 'Galatians 6:9 (ESV)', a: 'Where do you need to keep going even though it’s slow?' },
+  { k: 'By The Numbers', n: '1.2%', t: 'of pastors actually leave the pastorate each year, even though many feel worn out.', w: 'Lifeway Research, 2025', a: 'Staying isn’t the same as thriving. How is your own soul today?' },
+  { k: 'Think About It', q: 'Who haven’t you thanked this week?', w: '', a: 'A two-line message counts. Send it before lunch.' },
+  { k: 'Scripture', q: 'Shepherd the flock of God that is among you.', w: '1 Peter 5:2 (ESV)', a: 'Who in your care hasn’t heard from you in a while?' }
+];
+// Fresh cards come from ezeros.com/learn.json (updated weekly, each card with an end date); the list above is the fallback.
+var LEARN_V = 'base';
+(function () { try { var c = JSON.parse(localStorage.getItem('ez_learn_cards') || 'null'), now = new Date().toISOString().slice(0, 10);
+  var ok = c && c.cards ? c.cards.filter(function (x) { return x && (x.q || x.n) && (!x.until || x.until >= now); }) : [];
+  if (ok.length >= 6) { LEARN = ok; LEARN_V = c.updated || 'web'; } } catch (e) {}
+  try { fetch('/learn.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.cards && j.cards.length) localStorage.setItem('ez_learn_cards', JSON.stringify(j)); }).catch(function () {}); } catch (e) {} })();
+function learnNext() {
+  var o = null, i = 0; try { o = JSON.parse(localStorage.getItem('ez_learn') || 'null'); } catch (e) {}
+  if (!o || !o.order || o.v !== LEARN_V || o.order.length !== LEARN.length || o.i >= LEARN.length) { var a = LEARN.map(function (x, n) { return n; }); for (var j = a.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = a[j]; a[j] = a[r]; a[r] = t; } o = { order: a, i: 0, v: LEARN_V }; }
+  i = o.order[o.i]; o.i++; try { localStorage.setItem('ez_learn', JSON.stringify(o)); } catch (e) {}
+  return LEARN[i];
+}
+function learnHtml(x, a) {
+  return '<div class="lc"><span class="lk">' + esc(x.k) + '</span>' + (x.n ? '<div class="ln2" style="color:' + a + '">' + esc(x.n) + '</div><p class="lt">' + esc(x.t) + '</p>' : '<p class="lq">' + (x.w ? '“' + esc(x.q) + '”' : esc(x.q)) + '</p>') +
+    (x.w ? '<div class="lw">' + esc(x.w) + '</div>' : '') + '<p class="la">' + (x.n ? '<b>Think about it:</b> ' : '') + esc(x.a) + '</p></div>';
+}
+// New-look loading screen (skin test): only for people whose last page had the new look on. Everyone else keeps the one below.
+function skinLoader(page, L) {
+  var names = { home: 'Home', projects: 'Projects', chat: 'Chat', calendar: 'Calendar', budget: 'Budgets', employment: 'My Employment', reimb: 'Reimbursements', receipts: 'Receipts', prayer: 'Prayer', care: 'Pastoral Care', huddle: 'Huddle', staff: 'Staff', settings: 'Settings', org: 'Org Chart', thermo: 'Building', request: 'Requests', passwords: 'Passwords', help: 'Get Help', feedback: 'HUB Feedback', givers: 'New Givers', board: 'Board', week: 'This Week' };
+  var a = (function () { try { return localStorage.getItem('ez_skin_acc'); } catch (e) { return ''; } })() || L.acc || '#5B9BD5', hr = new Date().getHours(), greet = hr < 12 ? 'Good Morning' : hr < 17 ? 'Good Afternoon' : 'Good Evening';
+  var title = page === 'home' ? greet + (L.first ? ', ' + L.first : '') : (names[page] || 'Team HUB');
+  var desk = window.innerWidth > 760, cur = ['home', 'projects', 'chat'].indexOf(page) >= 0 ? page : page === 'cal' ? 'calendar' : 'more';
+  var css = '<style>#ezsl{position:fixed;inset:0;z-index:5;background:radial-gradient(circle at 30% 15%,#22324b 0,#0b1320 62%);color:#F3F6FA;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}' +
+    '#ezsl .pr{position:absolute;top:0;left:0;right:0;height:3px;overflow:hidden}#ezsl .pr i{position:absolute;top:0;width:38%;height:3px;border-radius:3px;background:' + a + ';animation:ezslb 1.15s ease-in-out infinite}' +
+    '@keyframes ezslb{0%{left:-40%}100%{left:100%}}@keyframes ezslu{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}@keyframes ezsls{0%{background-position:-240px 0}100%{background-position:240px 0}}' +
+    '#ezsl .in{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 18px 90px}#ezsl.dk .in{margin-left:250px;max-width:900px;padding:22px 28px}' +
+    '#ezsl .top{display:flex;justify-content:space-between;gap:8px;align-items:center}#ezsl .ez{background:' + a + ';color:#fff;width:42px;height:42px;border-radius:50%;display:grid;place-items:center}#ezsl .top{gap:10px}#ezsl .me{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid ' + a + '}' +
+    '#ezsl .k{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;opacity:.7;margin-top:14px}#ezsl h1{font-size:28px;font-weight:700;margin:4px 0 0;letter-spacing:-.01em}' +
+    '#ezsl .g{background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:16px;margin-top:14px;animation:ezslu .45s cubic-bezier(.2,.9,.25,1) both}' +
+    '#ezsl .l{height:11px;border-radius:6px;margin-top:11px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.17),rgba(255,255,255,.06));background-size:480px 100%;animation:ezsls 1.3s linear infinite}#ezsl .l:first-child{margin-top:0;height:13px}' +
+    '#ezsl .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}#ezsl .two .g{height:84px}' +
+    '#ezsl .tip{text-align:center;font-size:13px;opacity:.55;margin-top:22px;cursor:pointer}' +
+    '#ezsl .nav{position:absolute;left:0;right:0;bottom:0;padding-bottom:env(safe-area-inset-bottom);height:64px;background:rgba(9,16,28,.9);border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-around;align-items:center}' +
+    '#ezsl .nav span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;opacity:.5}#ezsl .nav span.on{opacity:1;color:' + a + '}#ezsl .nav b{width:20px;height:20px;border-radius:6px;border:2px solid currentColor}#ezsl .nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}' +
+    '#ezsl.dk .nav{top:0;bottom:0;right:auto;width:232px;height:auto;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:22px 12px;border-top:0;border-right:1px solid rgba(255,255,255,.08)}#ezsl.dk .nav span{flex-direction:row;gap:12px;font-size:15px;padding:10px 12px;border-radius:10px}#ezsl.dk .nav span.on{background:rgba(255,255,255,.07)}' +
+    '#ezsl .lc{margin-top:26px;animation:ezslu .5s cubic-bezier(.2,.9,.25,1) both;cursor:pointer}#ezsl .lk{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08)}' +
+    '#ezsl .lc p{color:#F3F6FA}#ezsl .lq{font-size:27px;line-height:1.28;font-weight:800;margin:16px 0 0;letter-spacing:-.01em}#ezsl .ln2{font-size:68px;font-weight:800;line-height:1;margin-top:16px}#ezsl .lt{font-size:20px;line-height:1.38;font-weight:700;margin:12px 0 0}' +
+    'html.ezlpause #ezsl #ldready b,html.ezlpause #ezsl *{animation-play-state:paused!important}#ezsl{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#ezsl #ldready{margin-top:26px;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:14px;font-weight:700;cursor:pointer}#ezsl #ldready i{display:block;width:160px;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}#ezsl #ldready b{display:block;height:100%;width:100%;background:currentColor;transform-origin:left;animation:ezslr linear forwards}@keyframes ezslr{from{transform:scaleX(1)}to{transform:scaleX(0)}}' +
+    '#ezsl .lw{font-size:14px;font-weight:700;opacity:.6;margin-top:12px}#ezsl .la{font-size:15px;line-height:1.5;opacity:.85;margin:18px 0 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.1)}#ezsl.dk .lc{max-width:620px}' +
+    '#ezsl.dk .two{grid-template-columns:1fr 1fr 1fr}@media(prefers-reduced-motion:reduce){#ezsl *{animation:none!important}}</style>';
+  var g = function (n, d) { var w = [45, 82, 64, 72, 58], h = ''; for (var x = 0; x < n; x++) h += '<div class="l" style="width:' + w[x % 5] + '%"></div>'; return '<div class="g" style="animation-delay:' + d + 's">' + h + '</div>'; };
+  var body = page === 'home' ? g(2, 0) + g(4, .06) + '<div class="two"><div class="g" style="animation-delay:.12s"></div><div class="g" style="animation-delay:.16s"></div>' + (desk ? '<div class="g" style="animation-delay:.2s"></div>' : '') + '</div>' + g(3, .22)
+    : page === 'chat' ? g(3, 0) + g(3, .06) + g(2, .12) : g(3, 0) + g(4, .06) + '<div class="two"><div class="g" style="animation-delay:.12s"></div><div class="g" style="animation-delay:.16s"></div></div>';
+  // The person's own tab bar, kept from the last page (Dec 20); the plain bar only before any page has loaded.
+  var NV = {}; try { NV = JSON.parse(store('_nav') || '{}') || {}; } catch (e) { NV = {}; }
+  var sk = PARAMS.as ? '' : (PARAMS.skin || ''), pk = page + (sk ? ':' + sk : '');
+  var tabs = !PARAMS.as && NV.tabs && NV.tabs.length ? NV.tabs.filter(function (t) { return t && t.k && !(desk && t.k === 'more'); }).map(function (t) {
+    var ic = String(t.i || ''); if (!/^<svg[\s>]/.test(ic) || /<script|\son\w+\s*=|javascript:/i.test(ic)) ic = ''; return [t.k, String(t.t || ''), ic]; })
+    : [['home', 'Home'], ['projects', 'Projects'], ['chat', 'Chat'], ['calendar', 'Calendar'], ['more', 'More']];
+  if (!PARAMS.as && NV.tabs && NV.tabs.length) { var ks = tabs.map(function (t) { return t[0]; }), want = (NV.cur || {})[pk] || (sk === 'finances' ? 'budget' : sk) || page;
+    cur = ks.indexOf(want) >= 0 ? want : ks.indexOf('more') >= 0 ? 'more' : ''; }
+  if (sk === 'more') title = 'More'; else if (sk === 'calendar') title = 'Calendar'; else if (sk === 'finances') title = 'Finances';
+  var i = Math.floor(Math.random() * TIPS.length);
+  appEl().innerHTML = css + '<div id="ezsl" class="' + (desk ? 'dk' : '') + '" role="status" aria-label="Loading ' + esc(title) + '"><div class="pr"><i></i></div><div class="in"><div class="top"><span class="ez" aria-label="Ask Ezer"><svg viewBox="78 70 176 132" width="26" height="20" aria-hidden="true"><path fill="currentColor" d="M233 158 L134 158 C118 158 110 144 104 122 C98 108 80 112 84 128 C88 162 110 194 160 196 C196 198 224 194 233 190 A16 16 0 0 0 233 158 Z"/><path fill="currentColor" d="M142.2890625 148.0H190.7109375V134.5H158.8359375V119.3125H188.2265625V106.09375H158.8359375V91.65625H190.7578125V78.15625H142.2890625Z"/></svg></span><span class="me"></span></div>' +
+    '<div class="k">' + esc(CFG.church) + ' · Team HUB</div><h1>' + esc(title) + '</h1>' + body + '<div class="tip" id="ldtip">' + esc(TIPS[i]) + '</div>' +
+    '<div id="ldslow" style="display:none;text-align:center;margin-top:14px;font-size:13px;opacity:.8">Taking longer than usual · <a href="" onclick="location.reload();return false" style="color:' + a + '">Try again</a></div></div>' +
+    '<div class="nav">' + tabs.map(function (t) { return '<span class="' + (t[0] === cur ? 'on' : '') + '">' + (t[2] || '<b></b>') + esc(t[1]) + '</span>'; }).join('') + '</div></div>';
+  var tip = document.getElementById('ldtip'); if (tip) tip.onclick = function () { i = (i + 1) % TIPS.length; tip.textContent = TIPS[i]; };
+  setTimeout(function () { var s = document.getElementById('ldslow'); if (s) s.style.display = 'block'; }, 8000);
+  setTimeout(function () { var box = document.querySelector('#ezsl .in'); if (!box) return;   // still loading: something worth reading
+    // At most one card every 10 minutes; once it shows, it stays up to 4 s (tap to skip) so it can be read (Gage, Dec 14)
+    var last = 0; try { last = Number(localStorage.getItem('ez_learn_last')) || 0; } catch (e) {}
+    if (Date.now() - last < 600000) return;
+    try { localStorage.setItem('ez_learn_last', String(Date.now())); } catch (e) {}
+    LEARN_HOLD = Date.now() + 4000;
+    [].forEach.call(box.querySelectorAll('.g,.two,.tip'), function (el) { el.style.display = 'none'; });
+    var w = document.createElement('div'); w.innerHTML = learnHtml(learnNext(), a); var c = w.firstChild; box.insertBefore(c, document.getElementById('ldslow'));
+    var nx = function () { if (LEARN_PEND) return learnGo(); var n = document.createElement('div'); n.innerHTML = learnHtml(learnNext(), a); c.parentNode.replaceChild(n.firstChild, c); c = box.querySelector('.lc'); c.onclick = nx; }; c.onclick = nx;
+    var sl = document.getElementById('ezsl'); if (sl) sl.addEventListener('click', function (e) { if (LEARN_SWALLOW) { LEARN_SWALLOW = false; e.stopPropagation(); e.preventDefault(); return; } if (LEARN_PEND && !e.target.closest('a')) learnGo(); }, true);
+    // Press and hold to pause, like Instagram stories (Gage, Dec 14): the card stays while held; letting go puts it away.
+    if (sl) { var down = 0, held = false;
+      var press = function (e) { if (e.target.closest && e.target.closest('a,button')) return; down = Date.now(); held = false;
+        LEARN_PRESS = setTimeout(function () { held = true; LEARN_PAUSED = true; clearTimeout(LEARN_T); document.documentElement.classList.add('ezlpause'); }, 250); };
+      var lift = function () { clearTimeout(LEARN_PRESS); if (!held) return; held = false; LEARN_PAUSED = false; LEARN_SWALLOW = true; document.documentElement.classList.remove('ezlpause');
+        if (LEARN_PEND != null) return learnGo();   // the page is ready: show it
+        LEARN_HOLD = 0; var cc = document.querySelector('#ezsl .lc'); if (cc) cc.style.display = 'none';   // still loading: the card goes, the page comes when ready
+        [].forEach.call(document.querySelectorAll('#ezsl .in .g,#ezsl .in .two'), function (el) { el.style.display = ''; }); };
+      sl.addEventListener('pointerdown', press); sl.addEventListener('pointerup', lift); sl.addEventListener('pointercancel', lift); sl.addEventListener('pointerleave', lift);
+      sl.addEventListener('contextmenu', function (e) { if (LEARN_PAUSED) e.preventDefault(); }); } }, 600);
+}
+function loader(page) {
+  var L = {}; try { L = JSON.parse(store('_look') || '{}'); } catch (e) {}
+  if (L.skin) return skinLoader(page, L);
+  var hr = new Date().getHours(), greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+  var day = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  var h = '<div class="ldw"><div class="ldh"><b>' + esc(CFG.church) + ' Team HUB</b><span class="p">Ask Ezer</span><span class="d"></span></div><div class="ldbar"></div>';
+  if (page === 'home') h += '<div class="sk ban"></div><div class="sk g"><div class="t">' + esc(greet + (L.first ? ', ' + L.first : '')) + '</div><div class="dt">' + esc(day) + ' · Getting your HUB…</div><div class="ln" style="width:70%"></div><div class="ln" style="width:45%"></div></div><div class="ldr"><div class="sk tl"></div><div class="sk tl"></div></div>';
+  else if (page === 'chat') h += '<div class="sk g"><div class="t">Chat</div><div class="ln" style="width:55%"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:40%"></div><div class="ln" style="width:62%"></div></div><div class="sk g" style="height:64px"></div>';
+  else h += '<div class="sk g"><div class="ln" style="width:45%;height:18px;margin:0"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:60%"></div></div><div class="sk g" style="height:110px"></div><div class="sk g" style="height:80px"></div>';
+  var i = Math.floor(Math.random() * TIPS.length);
+  h += '<div class="ldtip" id="ldtip" role="button" tabindex="0"><small>DID YOU KNOW?</small><p id="ldtt">' + esc(TIPS[i]) + '</p><div class="n"><span id="ldtc">' + (i + 1) + ' of ' + TIPS.length + '</span><span>Tap for another →</span></div></div>' +
+    '<div class="ldpg"><i></i></div><div class="ldslow" id="ldslow">Still working… <button onclick="location.reload()">Try again</button></div><div style="text-align:center;font-size:12px;opacity:.55;margin-top:18px">Team HUB · an EzerOS app</div></div>';
+  appEl().innerHTML = h;
+  var next = function () { var t = document.getElementById('ldtt'); if (!t) return false; i = (i + 1) % TIPS.length; t.textContent = TIPS[i]; document.getElementById('ldtc').textContent = (i + 1) + ' of ' + TIPS.length; return true; };
+  var tipEl = document.getElementById('ldtip'); if (tipEl) tipEl.onclick = next;
+  var tick = setInterval(function () { if (!next()) clearInterval(tick); }, 6000);
+  setTimeout(function () { var s = document.getElementById('ldslow'); if (s) s.style.display = 'block'; }, 8000);
+}
+var LEARN_HOLD = 0, LEARN_PEND = null, LEARN_T = 0, LEARN_PAUSED = false, LEARN_PRESS = 0, LEARN_SWALLOW = false;
+function learnGo() { if (LEARN_PAUSED) return; var h = LEARN_PEND; LEARN_PEND = null; LEARN_HOLD = 0; clearTimeout(LEARN_T); if (h != null) render(h); }
+function render(html) {
+  if ((LEARN_HOLD > Date.now() || LEARN_PAUSED) && document.getElementById('ezsl')) {   // a card is up: let it be read, up to 4 s, tap to go now
+    var first = LEARN_PEND == null; LEARN_PEND = html; if (!first) return;
+    var left = LEARN_HOLD - Date.now(), sl = document.getElementById('ldslow'), r = document.createElement('div');
+    r.id = 'ldready'; r.innerHTML = '<span>Ready · tap to continue · hold to keep reading</span><i><b style="animation-duration:' + left + 'ms"></b></i>';
+    if (sl && sl.parentNode) sl.parentNode.insertBefore(r, sl); if (sl) sl.style.display = 'none';
+    LEARN_T = setTimeout(learnGo, Math.max(0, left)); return;
+  }
+  html = fixLinks(html); lookSave(html);
+  var c = Object.assign({}, CFG, { pages: JSON.parse(store('_pages') || '["home"]'), params: PARAMS });
+  var tags = ['<meta name="apple-mobile-web-app-capable" content="yes">', '<meta name="mobile-web-app-capable" content="yes">', '<meta name="apple-mobile-web-app-title" content="Team HUB">',
+    '<link rel="manifest" href="/faithharvest.webmanifest">', '<link rel="apple-touch-icon" href="/faithharvest-icon-180.png">', '<link rel="icon" type="image/png" href="/faithharvest-icon-192.png">'].join('');
+  var shim = tags + '<script>(' + ezShim.toString() + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ');<\/script>';
+  html = html.replace(/(<iframe\b[^>]*?)\ssrc="([^"]*)"/g, function (m, a, u) { return u.replace(/&amp;/g, '&').indexOf(CFG.hub) === 0 ? a + ' data-ezsrc="' + u + '"' : m; });
+  html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (m) { return m + shim; }) : shim + html;
+  if (PARAMS.as) html = /<body[^>]*>/i.test(html) ? html.replace(/<body[^>]*>/i, function (m) { return m + viewAsBar(VA_NAME); }) : viewAsBar(VA_NAME) + html;
+  document.open(); document.write(html); document.close();
+  window.onpopstate = vaPop;
+}
+// Which HUB page this address shows: EzerOS.com/<church>-app.html?page=reimb&tab=trip (no page = home).
+var PARAMS = parseParams();
+var PAGE = PARAMS.page || 'home', VA_NAME = PARAMS.as ? (store('_van_' + PARAMS.as) || '') : '';
+function ezKeepTop(k, v) { try { (function () {
+  // Saved page copies (Dec 10): at most 40, oldest dropped first, and a full browser drops old copies instead of failing,
+  // so the sign-in and settings always have room.
+  var ezKeep = function(L, pre, key, val) {
+    var o; try { o = JSON.parse(L.getItem(pre + '_copies') || '[]'); } catch (e) { o = []; }
+    o = o.filter(function (x) { return x !== key; }); o.push(key);
+    while (o.length > 40) L.removeItem(o.shift());
+    for (var i = 0; i < 80; i++) { try { L.setItem(key, val); break; } catch (e) {
+      var drop = o.length > 1 ? o.shift() : Object.keys(L).filter(function (k) { return k !== key && /_pg_|_fr_/.test(k); })[0];
+      if (!drop) break; L.removeItem(drop); o = o.filter(function (x) { return x !== drop; }); } }
+    try { L.setItem(pre + '_copies', JSON.stringify(o)); } catch (e) {}
+  }
+  ezKeep(localStorage, CFG.key, k, v); })(); } catch (e) {} }
+function homeKey() { return '_pg_' + (store('_e') || '') + '_' + JSON.stringify(PARAMS); }
+function show() {
+  // Pages not in the app yet open the Google version. Ask the HUB rather than trusting the saved list, so a page
+  // that was just moved opens in the app right away.
+  function toGoogle() { appEl().innerHTML = '<div class="card"><p>This page isn\u2019t on the new EzerOS app yet.</p><p><a class="btn" href="' + CFG.app + '">Back to Home</a></p></div>'; return; var q = location.search.replace(/([?&])v=[^&]*&?/, '$1').replace(/[?&]$/, ''); location.replace(CFG.hub + q); }
+  // Pages that refresh themselves (home, and the fast pages) open from the kept copy. Others open from it too but are
+  // swapped for the fresh page when it arrives; pages where people edit settings always load fresh.
+  var SELF = ['home', 'board', 'budget', 'reimb'], NOKEEP = ['settings', 'staff', 'passwords', 'packet', 'decide'];   // Passwords always opens fresh: a kept copy was swapped mid-tap (Dec 20); packet: a private PDF is never kept on the phone; decide: always today's status
+  var saved = NOKEEP.indexOf(PAGE) < 0 ? store(homeKey()) : null;
+  // a copy kept from the Classic look isn't shown to someone on the New Look (View As used to flash the old page, Dec 14)
+  var LK0 = {}; try { LK0 = JSON.parse(store('_look') || '{}'); } catch (e) {}
+  if (saved && LK0.skin && saved.indexOf('id="ezskincss"') < 0) saved = null;
+  if (saved) render(saved); else loader(PAGE);
+  call('page', { args: { page: PAGE, params: PARAMS } }).then(function (d) {
+    if (d.pages) store('_pages', JSON.stringify(d.pages));
+    if (d.tester) store('_t', '1');
+    if (PARAMS.as && d.me && !VA_NAME) { VA_NAME = d.me.name; store('_van_' + PARAMS.as, VA_NAME); }
+    var html = fixLinks(d.html);
+    // the kept copy always asks for today's data when it opens (pages refresh themselves when they were a saved copy)
+    var keep = html.replace('"cached":false', '"cached":true');
+    if (NOKEEP.indexOf(PAGE) < 0) ezKeepTop(CFG.key + homeKey(), keep);
+    // A kept copy made with another look (dark/light, font) or an older EzerOS is swapped for the fresh page right away.
+    var sig = function (h) { h = String(h || ''); return (h.match(/<!--ezsig:[^>]*-->/) || [''])[0] + (h.indexOf('id="ezskincss"') >= 0 ? ':new' : ':classic') + ((h.match(/"home":(null|\{[^}]*\})/) || [''])[0]); };   // and a new Home order (Arrange Home) redraws too   // a switch between the New Look and Classic redraws too (Dec 14)
+    if (!saved || (SELF.indexOf(PAGE) < 0 && keep !== saved) || sig(keep) !== sig(saved)) render(html);
+    if (PAGE === 'home' && !PARAMS.as) setTimeout(pushSetup, 2500);
+    if (PARAMS.viewas && !PARAMS.as) setTimeout(viewAsPicker, 300);
+  }).catch(function (e) { if (/not in the app/.test(e.message)) { toGoogle(); return; } if (e.message !== 'signin' && !saved) appEl().innerHTML = '<div class="card"><p class="err">' + esc(e.message) + '</p><p><button onclick="location.reload()" style="border:0;background:#E97B5F;color:#fff;font-weight:700;border-radius:12px;padding:12px 22px;font-size:16px">Try again</button></p></div>'; });
+}
+// ── Notifications and the number on the icon (ezeros-sw.js + Push.gs) ──
+// iPhone allows them only for the app saved to the home screen, and asks once, after a tap.
+function kvPut(k, v) {
+  try { var r = indexedDB.open('ezeros', 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
+    r.onsuccess = function () { try { r.result.transaction('kv', 'readwrite').objectStore('kv').put(v, k); } catch (e) {} };
+  } catch (e) {}
+}
+function b64uBytes(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), out = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) out[i] = b.charCodeAt(i); return out; }
+function setBadge(n) { try { if (!navigator.setAppBadge) return; if (n > 0) navigator.setAppBadge(n); else navigator.clearAppBadge(); } catch (e) {} }
+function pushSubscribe(reg) {
+  return reg.pushManager.getSubscription().then(function (sub) {
+    if (sub) return sub;
+    return call('pushKey').then(function (d) { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(d.key) }); });
+  }).then(function (sub) { return call('pushSubscribe', { args: { sub: sub.toJSON() } }); })
+    .then(function () { store('_pushAt', String(Date.now())); });
+}
+function pushBar() {
+  if (document.getElementById('ezpush')) return;
+  var d = document.createElement('div'); d.id = 'ezpush';
+  d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483646;background:#2f3133;color:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);font:15px/1.4 -apple-system,Segoe UI,Roboto,sans-serif;max-width:520px;margin:0 auto';
+  d.innerHTML = '<b style="display:block;font-size:16px;margin-bottom:4px">🔔 Turn on notifications?</b>Get a heads-up and a number on the app icon when something needs your approval.' +
+    '<div style="display:flex;gap:8px;margin-top:12px"><button id="ezpOn" style="flex:1;border:0;background:#E97B5F;color:#fff;font-weight:700;font-size:15px;border-radius:12px;padding:11px">Turn on</button>' +
+    '<button id="ezpNo" style="border:0;background:#4a4c4e;color:#fff;font-size:15px;border-radius:12px;padding:11px 14px">Not now</button></div>';
+  document.body.appendChild(d);
+  document.getElementById('ezpNo').onclick = function () { store('_pushNo', String(Date.now())); d.remove(); };
+  document.getElementById('ezpOn').onclick = function () {
+    var b = this; b.disabled = true; b.textContent = 'Turning on…';
+    Notification.requestPermission().then(function (p) {
+      if (p !== 'granted') { store('_pushNo', String(Date.now())); d.remove(); return; }
+      return navigator.serviceWorker.ready.then(pushSubscribe).then(function () {
+        d.innerHTML = '<b>🔔 Notifications are on.</b> Sending you a test now…'; setTimeout(function () { d.remove(); }, 5000);
+        return call('pushTest').catch(function () {}).then(function () { return call('badge'); }).then(function (x) { setBadge(x.count); });
+      });
+    }).catch(function (e) { b.disabled = false; b.textContent = 'Try again'; });
+  };
+}
+function alertBar(t) { var d = document.createElement('div'); d.textContent = t; d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483646;background:#2f3133;color:#fff;border-radius:14px;padding:12px 14px;font:15px -apple-system,sans-serif;max-width:520px;margin:0 auto'; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 5000); }
+function pushSetup() {
+  return;   // phase 2 (notifications come with email and jobs)
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !window.Notification) return;
+  var standalone = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  kvPut('cfg', { door: CFG.door, session: store('_s') || '', app: CFG.app, icon: new URL('/faithharvest-icon-192.png', CFG.app).href });
+  navigator.serviceWorker.register('/ezeros-sw.js').then(function (reg) {
+    if (Notification.permission === 'granted') {
+      if (/[?&]pushtest=1/.test(location.search)) call('pushTest').then(function () { alertBar('🔔 Test sent. It should show in a few seconds.'); }).catch(function (e) { alertBar(e.message); });
+      // keep the phone's subscription fresh (once a day) and the icon's number right
+      if (Date.now() - Number(store('_pushAt') || 0) > 86400000) pushSubscribe(reg).catch(function () {});
+      call('badge').then(function (x) { setBadge(x.count); }).catch(function () {});
+    } else if (Notification.permission === 'default' && standalone && Date.now() - Number(store('_pushNo') || 0) > 14 * 86400000) {
+      pushBar();
+    }
+  }).catch(function () {});
+}
+function start() {
+  // Saved copies made during the 8:15–8:50 link slip on Dec 7 point their cards nowhere: drop them so they're fetched fresh.
+  try { Object.keys(localStorage).forEach(function (k) { if (/_pg_|_fr_/.test(k) && /undefined\?|\bDate2\b/.test(String(localStorage.getItem(k) || ''))) localStorage.removeItem(k); }); } catch (e) {}   // and copies saved during the Dec 20 .490 release (Date2), which broke on phones
+  var m = /[#&]id_token=([^&]+)/.exec(location.hash);
+  if (m) {
+    var tok = decodeURIComponent(m[1]); history.replaceState(null, '', location.pathname);
+    if (jwtPayload(tok).nonce !== store('_n')) { signIn(); return; }
+    appLogin(tok, (function () { try { return localStorage.getItem('ez_app_pick') || ''; } catch (e) { return ''; } })());
+    return;
+  }
+  if (!CHURCH || !store('_s')) { signIn(); return; }
+  // (Dec 10) A phone that signed in before the church moved everyone to the app kept '_t' = '0' and was sent to the Google
+  // HUB for up to 30 days. Each page answer now says whether this person uses the app; only that sends them to Google.
+  if (!store('_e')) { var p = (store('_s') || '').split('.')[0]; try { store('_e', atob(p.replace(/-/g, '+').replace(/_/g, '/')).split('|')[0]); } catch (e) {} }
+  show();
+}
+// Start once this page has finished loading: writing the HUB page while this page is still being read would add it
+// below this page instead of replacing it.
+// Only once: writing the HUB page reuses this same document, which fires its "loaded" event again.
+var started = false;
+function startOnce() { if (started) return; started = true; setTimeout(start, 0); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startOnce, { once: true }); else startOnce();
+})();
+</script>
+<script>/* EzerOS master admin (Console > Open as EzerOS admin): a bar on top while signed in that way; Exit ends it. The page
+   rewrites itself as it loads, so the bar puts itself back each second. */
+(function(){try{var m=localStorage.getItem('ez_app_master'),c=localStorage.getItem('ez_app_church');if(!m||m!==c)return;
+function put(){if(!document.body||document.getElementById('ezMasterBar'))return;var b=document.createElement('div');b.id='ezMasterBar';
+b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:2147483646;background:#c98a1b;color:#1d1300;font:700 12px/1.2 "Open Sans",Arial,sans-serif;padding:calc(5px + env(safe-area-inset-top)) 12px 5px;display:flex;justify-content:space-between;align-items:center;gap:10px';
+var t=document.createElement('span');t.textContent='EzerOS admin · '+(localStorage.getItem('ez_app_church_name')||c)+' · every visit is logged';var a=document.createElement('a');a.href='#';a.textContent='Exit';a.style.cssText='color:#1d1300;text-decoration:underline';
+a.onclick=function(e){e.preventDefault();try{['_s','_e','_t'].forEach(function(k){localStorage.removeItem('ez_app_'+c+k);});localStorage.removeItem('ez_app_master');localStorage.removeItem('ez_app_church');}catch(x){}location.href='/app/console/';};
+b.appendChild(t);b.appendChild(a);document.body.appendChild(b);}
+put();setInterval(put,1000);}catch(e){}})();</script>
+</body>
+</html>

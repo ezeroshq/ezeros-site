@@ -81,3 +81,41 @@ export function parseDate(text, tz, pattern) {
   if (v.pm !== null) v.H = (v.H % 12) + (v.pm ? 12 : 0);
   return zoned(v.y, v.M, v.d, v.H, v.m, v.s, tz);
 }
+
+/** A Date whose local time is the church's time zone, the way Apps Script's Date uses the script's time zone.
+ *  The server runs in UTC, so without this `new Date(2026, 11, 1)` was midnight UTC (7 PM the day before in North
+ *  Carolina) and `new Date(y, m, d, 12, 0)` was noon UTC (7 AM there). new Date(), new Date(ms) and Date.now() are
+ *  unchanged; only the "local" parts (y, M, d, H, m, s) are read and written in tz. `x instanceof Date` stays true
+ *  for every Date, including ones the sheets and services make.
+ *  runHub (engine.js) puts it in place as the global Date only while the HUB code runs (that part is synchronous), then
+ *  puts the real Date back. It is never a variable named Date inside makeHub: the bundler would rename that variable to
+ *  Date2, and the HUB code sent to browsers as text (skinClient_, pickerClient_) broke on phones (.490, Dec 20). */
+const RealDate = globalThis.Date, zonedCache = {};
+export function zonedDateClass(tz) {
+  const Real = RealDate;
+  if (!tz || tz === 'UTC' || tz === 'Etc/UTC') return Real;
+  if (zonedCache[tz]) return zonedCache[tz];
+  const wall = (t, tz2) => { const p = parts(new Real(t), tz2); return [p.y, p.M - 1, p.d, p.H, p.m, p.s, ((t % 1000) + 1000) % 1000, p.dow]; };
+  const at = (y, mo, d, H, mi, s, ms) => {   // normalizes overflow (day 0, month 12, hour 25 ...) like Date does
+    const n = new Real(Real.UTC(y, mo, d, H, mi, s, ms)), t = zoned(n.getUTCFullYear(), n.getUTCMonth() + 1, n.getUTCDate(), n.getUTCHours(), n.getUTCMinutes(), n.getUTCSeconds(), tz).getTime();
+    return t + n.getUTCMilliseconds();
+  };
+  class ZDate extends Real {
+    constructor(...a) {
+      if (a.length >= 2) { const n = a.map(Number); super(at(n[0] >= 0 && n[0] <= 99 ? 1900 + n[0] : n[0], n[1], a.length > 2 ? n[2] : 1, n[3] || 0, n[4] || 0, n[5] || 0, n[6] || 0)); }
+      else if (a.length === 1) super(a[0] instanceof Real ? a[0].getTime() : a[0]);
+      else super();
+    }
+    static [Symbol.hasInstance](x) { return x instanceof Real; }
+    _w() { const t = this.getTime(); if (this.__t !== t) { this.__t = t; this.__w = isNaN(t) ? [NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN] : wall(t, tz); } return this.__w; }
+    _set(i, v) { const w = this._w().slice(0, 7); v.forEach((x, k) => { w[i + k] = Number(x); }); return this.setTime(at(w[0], w[1], w[2], w[3], w[4], w[5], w[6])); }
+    getFullYear() { return this._w()[0]; } getMonth() { return this._w()[1]; } getDate() { return this._w()[2]; } getDay() { return this._w()[7]; }
+    getHours() { return this._w()[3]; } getMinutes() { return this._w()[4]; } getSeconds() { return this._w()[5]; }
+    getYear() { return this._w()[0] - 1900; }
+    getTimezoneOffset() { return isNaN(this.getTime()) ? NaN : -tzOffset(this, tz); }
+    setFullYear(...v) { return this._set(0, v); } setMonth(...v) { return this._set(1, v); } setDate(v) { return this._set(2, [v]); }
+    setHours(...v) { return this._set(3, v); } setMinutes(...v) { return this._set(4, v); } setSeconds(...v) { return this._set(5, v); }
+  }
+  ZDate.now = Real.now; ZDate.UTC = Real.UTC; ZDate.parse = Real.parse;
+  return (zonedCache[tz] = ZDate);
+}

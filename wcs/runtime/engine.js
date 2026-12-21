@@ -3,6 +3,7 @@
 // If the request fails, or needs a Google-only service, nothing it changed is kept.
 import { makeServices, NeedsGoogle } from './services.js';
 import { makeHub } from '../dist/hub.mjs';
+import { zonedDateClass } from './dates.js';
 
 /**
  * church: { workbook, props, cache, tz, hubUrl, owner, saveProps(props) }
@@ -16,10 +17,14 @@ export function runHub(church, viewer, job, opts) {
   if (church.overrides) Object.assign(S, church.overrides(ctx, church));
   ctx.services = S;   // the services this run uses (tests and server jobs)
   let value, error;
+  // The HUB code's Date reads and writes local time in the church's time zone, like Apps Script (dates.js). It is the
+  // global Date only while the HUB code runs; this part is synchronous, so nothing else sees it.
+  const realDate = globalThis.Date; globalThis.Date = zonedDateClass(church.tz);
   try {
     const hub = makeHub(S); ctx.templates = S.templates;
     value = job(hub, ctx);
   } catch (e) { error = e; }
+  finally { globalThis.Date = realDate; }
   const needs = ctx.needs.slice(), failed = !!error || (error instanceof NeedsGoogle);
   if (opts && opts.dryRun) {   // a rehearsal: which tabs would this change? Nothing is kept.
     const dirty = [...church.workbook.dirty]; church.workbook.rollback();

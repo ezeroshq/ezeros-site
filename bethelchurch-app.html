@@ -145,12 +145,21 @@ function ezShim(c) {
       };
     } });
   }
+  var EZ_T0 = Date.now();
   // While the app is being tested: show any page error at the bottom so it can be reported.
   window.addEventListener('error', function (ev) {
     if (/ResizeObserver loop/.test(ev.message || '')) return;   // harmless browser notice, not a HUB error
     var d = document.getElementById('ezerr') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'ezerr' }));
     d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#b3261e;color:#fff;font:12px monospace;padding:8px;border-radius:8px;white-space:pre-wrap';
     d.textContent += (ev.message || 'Error') + ' @' + (ev.lineno || '') + ':' + (ev.colno || '') + '\n';
+    // A saved copy that breaks as it opens (Dec 20: Home saved during a bad release stayed blank, because a saved Home
+    // refreshes itself with its own code) is thrown away and the page loads fresh, at most once a minute.
+    try { var W_ = window.top || window, L_ = W_.localStorage, S_ = W_.sessionStorage, now = Date.now();
+      if (now - EZ_T0 < 15000 && /ReferenceError|SyntaxError|TypeError|Can.t find variable|is not defined/.test(String(ev.message || '')) && now - Number(S_.getItem('ez_heal') || 0) > 60000 && document.documentElement.innerHTML.indexOf('"cached":true') >= 0) {
+        S_.setItem('ez_heal', String(now));
+        Object.keys(L_).forEach(function (k) { if (/_pg_|_fr_/.test(k)) L_.removeItem(k); });
+        W_.location.reload();
+      } } catch (e2) {}
   });
   // Cards the HUB shows in frames (My PTO, receipts): Safari will not load the Google HUB inside another site, so the
   // app fetches those pages through the door and puts them in the frame itself.
@@ -636,7 +645,7 @@ function pushSetup() {
 }
 function start() {
   // Saved copies made during the 8:15–8:50 link slip on Dec 7 point their cards nowhere: drop them so they're fetched fresh.
-  try { Object.keys(localStorage).forEach(function (k) { if (/_pg_|_fr_/.test(k) && String(localStorage.getItem(k) || '').indexOf('undefined?') >= 0) localStorage.removeItem(k); }); } catch (e) {}
+  try { Object.keys(localStorage).forEach(function (k) { if (/_pg_|_fr_/.test(k) && /undefined\?|\bDate2\b/.test(String(localStorage.getItem(k) || ''))) localStorage.removeItem(k); }); } catch (e) {}   // and copies saved during the Dec 20 .490 release (Date2), which broke on phones
   var m = /[#&]id_token=([^&]+)/.exec(location.hash);
   if (m) {
     var tok = decodeURIComponent(m[1]); history.replaceState(null, '', location.pathname);

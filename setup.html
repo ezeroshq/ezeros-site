@@ -519,11 +519,12 @@ function drawReview() {
     '<div class="grid" style="margin-top:10px">' + field('church.consent_name', 'Your full name', { ph: 'Jane Smith', auto: 'name', req: true }) + field('church.consent_role', 'Your role', { ph: 'Executive Pastor', req: true }) + '</div></div>' +
     '<div class="nav" style="margin-top:18px"><button class="b g" type="button" data-act="prev">← Back</button><span style="display:flex;gap:10px;flex-wrap:wrap"><button class="b g" type="button" data-act="download">Download a copy</button><button class="b" type="button" data-act="send"' + (missing.length ? ' disabled' : '') + '>Send to EzerOS</button></span></div></section>';
 }
-async function post(body) {
+async function post(body, again) {
   if (!INTAKE_URL) throw new Error('Sending isn’t switched on yet. Use “Download a copy” and email it to help@ezeros.com.');
   if (body.action === 'submit' || body.action === 'draft_save') body.ts = await tsToken();
   const r = await fetch(INTAKE_URL, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
   let j; try { j = await r.json(); } catch (e) { throw new Error('We couldn’t send that (' + r.status + '). Your answers are saved in this browser. Try again, or use “Download a copy” and email it to us.'); }
+  if (!j.ok && j.check && !again) return post(body, true);   // the security check was refused (nothing was kept): try once more with a fresh one
   if (!j.ok) throw new Error(j.error || 'Something went wrong.'); return j;
 }
 /** Files whose names are saved but whose contents are gone (the page reloaded or the draft was reopened). Faith Harvest,

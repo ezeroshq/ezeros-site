@@ -48,6 +48,7 @@ footer{color:var(--mid);font-size:14px;border-top:1px solid var(--line);margin-t
 <li>budgets and spending, and board documents and approvals</li>
 <li>birthdays (month and day; the year only if the church enters it)</li>
 <li>who has signed the staff handbook</li>
+<li>if the church connects its church management system: names, contact details and photos of guests and people in the church, with their group, attendance, serving and giving records</li>
 <li>photos copied from the church's Instagram for the HUB banner, and room temperatures from the church's thermostats</li>
 </ul>
 <p><b>What we can see.</b> EzerOS gets the access a church's administrator gives it, so we can set up, support, and update the HUB. We look at church data only for those reasons, and we keep it confidential. The church can remove our access at any time.</p>
@@ -76,10 +77,12 @@ footer{color:var(--mid);font-size:14px;border-top:1px solid var(--line);margin-t
 <p>EzerOS works with services that have their own privacy policies:</p>
 <ul>
 <li><b>Cloudflare</b> hosts the EzerOS server, where each church's HUB runs and its database is kept.</li>
-<li><b>Google</b> (Workspace, Drive, Calendar, Apps Script) handles sign-in, calendars and files, runs HUBs that haven't moved to the EzerOS server yet, and stores setup submissions. <b>Google Gemini</b> answers Ask Ezer questions and reads receipt photos; it gets only what that question or receipt needs.</li>
+<li><b>Google</b> (Workspace, Drive, Calendar, Apps Script) handles sign-in, calendars and files, runs HUBs that haven't moved to the EzerOS server yet, and stores setup submissions. <b>Google Gemini</b> answers Ask Ezer questions and reads receipt photos; it gets only what that question or receipt needs. <b>Google Maps</b> looks up addresses and distances for mileage.</li>
+<li><b>Resend</b> delivers the HUB's email, such as sign-in codes and notices. It gets the recipient's email address and the message.</li>
 <li><b>GitHub Pages</b> hosts the EzerOS website, the setup page and the Team HUB app pages. Signing in to the app uses <b>Google sign-in</b>, which shares only your name and email with the HUB.</li>
 <li><b>Instagram (Meta)</b>, if a church connects it: we read only the church's own public posts to copy photos into its banner.</li>
 <li><b>Home Assistant and Nabu Casa</b>, if a church connects thermostats: the HUB reads temperatures and changes settings.</li>
+<li><b>The church's own church management system</b>, if a church connects one: the HUB reads people's names, contact details and photos, and their group, attendance, serving and giving records, so the people the church chooses can follow up.</li>
 <li><b>SparkReceipt</b>, if a church uses it: the HUB receives the church's receipts so it can match them to card charges.</li>
 <li><b>QuickBooks (Intuit)</b> handles our invoices and payments. It holds the church's billing contact and payment details, not staff data. If a church connects its own QuickBooks to the HUB, the HUB reads its company name, books-closed date and card charges to match receipts, and can only attach receipts there; it never changes amounts or moves money.</li>
 </ul>

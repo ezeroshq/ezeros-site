@@ -45,6 +45,9 @@ h1{font-size:22px;margin:0 0 6px}p{color:#6b6e71;line-height:1.5;margin:0 0 16px
 try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; window.scrollTo(0, 0); } catch (e) {}
 </script>
 <script>
+// Each browser tab stays on the church it opened (Dec 28): with two churches open, the other tab's church used to take this one over on its next page.
+try { var TAB = JSON.parse(sessionStorage.getItem('ez_tab_church') || 'null'); if (TAB && TAB.id && localStorage.getItem('ez_app_church') !== TAB.id) { localStorage.setItem('ez_app_church', TAB.id); localStorage.setItem('ez_app_church_name', TAB.name || TAB.id); } } catch (e) {}
+function keepTab(id, name) { try { sessionStorage.setItem('ez_tab_church', JSON.stringify({ id: id, name: name || id })); } catch (e) {} }
 // The loading screen wears your HUB from the start: dark or light, your color and first name, remembered from the last page (Dec 9).
 (function () { try { var L = JSON.parse(localStorage.getItem('ez_app_' + (localStorage.getItem('ez_app_church') || '') + '_look') || '{}'), r = document.documentElement.style;
   if (L.acc) r.setProperty('--la', L.acc);
@@ -73,7 +76,9 @@ var CFG = {
   app: location.origin + location.pathname
 };
 CFG.door = CFG.server;
+if (CHURCH) keepTab(CHURCH, CFG.church);
 function setChurch(c) { try { localStorage.setItem('ez_app_church', c.id); localStorage.setItem('ez_app_church_name', c.short || c.name); } catch (e) {}
+  keepTab(c.id, c.short || c.name);
   CHURCH = c.id; CFG.church = c.short || c.name; CFG.key = 'ez_app_' + c.id; CFG.door = CFG.server = W + '/app/door?church=' + encodeURIComponent(c.id); }
 
 /* Runs inside every page the app shows: google.script.run goes through the app door, and links to the Google HUB
@@ -746,7 +751,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 function put(){if(!document.body||document.getElementById('ezMasterBar'))return;var b=document.createElement('div');b.id='ezMasterBar';
 b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:2147483646;background:#c98a1b;color:#1d1300;font:700 12px/1.2 "Open Sans",Arial,sans-serif;padding:calc(5px + env(safe-area-inset-top)) 12px 5px;display:flex;justify-content:space-between;align-items:center;gap:10px';
 var t=document.createElement('span');t.textContent='EzerOS admin · '+(localStorage.getItem('ez_app_church_name')||c)+' · every visit is logged';var a=document.createElement('a');a.href='#';a.textContent='Exit';a.style.cssText='color:#1d1300;text-decoration:underline';
-a.onclick=function(e){e.preventDefault();try{['_s','_e','_t'].forEach(function(k){localStorage.removeItem('ez_app_'+c+k);});localStorage.removeItem('ez_app_master');localStorage.removeItem('ez_app_church');}catch(x){}location.href='/app/console/';};
+a.onclick=function(e){e.preventDefault();try{['_s','_e','_t'].forEach(function(k){localStorage.removeItem('ez_app_'+c+k);});localStorage.removeItem('ez_app_master');localStorage.removeItem('ez_app_church');sessionStorage.removeItem('ez_tab_church');}catch(x){}location.href='/app/console/';};
 b.appendChild(t);b.appendChild(a);document.body.appendChild(b);}
 put();setInterval(put,1000);}catch(e){}})();</script>
 </body>

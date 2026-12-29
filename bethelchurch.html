@@ -138,11 +138,13 @@ function ezShim(c) {
   function post(body) {
     body.session = localStorage.getItem(c.key + '_s') || '';
     if (c.params && c.params.as) body.as = c.params.as;   // View as (admins): look only
+    var noRetry = body.action === 'run' && body.args && body.args.fn === 'guideCopy';
     var b = JSON.stringify(body);
     function go(n) { return fetch(c.door, { method: 'POST', body: b }).then(function (r) { return r.text(); }).catch(function (e) {
+      if (noRetry) throw new Error('Couldn\u2019t confirm the copy. Check the list of processes before trying Duplicate again.');
       if (n >= 2) throw new Error('Couldn\u2019t reach the HUB. Check your connection and try again.');
       return new Promise(function (ok) { setTimeout(ok, 700 * (n + 1)); }).then(function () { return go(n + 1); }); }); }
-    return go(0).then(function (t) { var j = JSON.parse(fix(t)); if (j && j.moved && /^https:\/\/(www\.)?ezeros\.com\//.test(j.moved)) { top_.location.replace(j.moved); throw new Error('The HUB moved.'); } return j; });   // the HUB moved to the web app (Bethel move, Dec 19)
+    return go(0).then(function (t) { var j; try { j = JSON.parse(fix(t)); } catch (e) { if (noRetry) throw new Error('Couldn\u2019t confirm the copy. Check the list of processes before trying Duplicate again.'); throw e; } if (j && j.moved && /^https:\/\/(www\.)?ezeros\.com\//.test(j.moved)) { top_.location.replace(j.moved); throw new Error('The HUB moved.'); } return j; });   // the HUB moved to the web app (Bethel move, Dec 19)
   }
   function runner(h) {
     return new Proxy({}, { get: function (_, name) {

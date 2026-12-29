@@ -180,8 +180,10 @@ function ezShim(c) {
   // Cards the HUB shows in frames (My PTO, receipts): Safari will not load the Google HUB inside another site, so the
   // app fetches those pages through the door and puts them in the frame itself.
   var top_ = window.top || window;
+  // Same as fontsLater below: a card never sits blank waiting for its fonts.
+  var fontsLater = function (h) { return h.replace(/<link\b(?=[^>]*\bhref=\\?["']https:\/\/(?:fonts\.googleapis\.com|cdn\.jsdelivr\.net)\/)(?=[^>]*\brel=\\?["']stylesheet)(?![^>]*\bmedia=)/gi, '<link media=print onload=this.media=/all/.source'); };
   function hold(html) {
-    return String(html).replace(/(<iframe\b[^>]*?)\ssrc="([^"]*)"/g, function (m, a, u) {
+    return fontsLater(String(html)).replace(/(<iframe\b[^>]*?)\ssrc="([^"]*)"/g, function (m, a, u) {
       return u.replace(/&amp;/g, '&').indexOf(c.hub) === 0 ? a + ' data-ezsrc="' + u + '"' : m; });
   }
   function fill(f, html) {
@@ -588,12 +590,13 @@ function skinLoader(page, L) {
     '<div class="nav">' + tabs.map(function (t) { return '<span class="' + (t[0] === cur ? 'on' : '') + '">' + (t[2] || '<b></b>') + esc(t[1]) + '</span>'; }).join('') + '</div></div>';
   var tip = document.getElementById('ldtip'); if (tip) tip.onclick = function () { i = (i + 1) % TIPS.length; tip.textContent = TIPS[i]; };
   setTimeout(function () { var s = document.getElementById('ldslow'); if (s) s.style.display = 'block'; }, 8000);
-  setTimeout(function () { var box = document.querySelector('#ezsl .in'); if (!box) return;   // still loading: something worth reading
-    // At most one card every 10 minutes; once it shows, it stays up to 4 s (tap to skip) so it can be read (Gage, Dec 14)
+  var box = document.querySelector('#ezsl .in'), learnShow = function (keep) { if (!box || !box.isConnected || box.querySelector('.lc')) return;   // still loading: something worth reading
+    // At most one card every 10 minutes stays up to 4 s (tap to skip) so it can be read (Gage, Dec 14). In between, a load
+    // that is still going after 1.5 s gets a card too, not empty boxes, and it leaves as soon as the page is ready (Dec 29).
     var last = 0; try { last = Number(localStorage.getItem('ez_learn_last')) || 0; } catch (e) {}
-    if (Date.now() - last < 600000) return;
-    try { localStorage.setItem('ez_learn_last', String(Date.now())); } catch (e) {}
-    LEARN_HOLD = Date.now() + 4000;
+    if (keep && Date.now() - last < 600000) { setTimeout(function () { learnShow(false); }, 900); return; }
+    if (keep) { try { localStorage.setItem('ez_learn_last', String(Date.now())); } catch (e) {}
+      LEARN_HOLD = Date.now() + 4000; }
     [].forEach.call(box.querySelectorAll('.g,.two,.tip'), function (el) { el.style.display = 'none'; });
     var w = document.createElement('div'); w.innerHTML = learnHtml(learnNext(), a); var c = w.firstChild; box.insertBefore(c, document.getElementById('ldslow'));
     var nx = function () { if (LEARN_PEND) return learnGo(); var n = document.createElement('div'); n.innerHTML = learnHtml(learnNext(), a); c.parentNode.replaceChild(n.firstChild, c); c = box.querySelector('.lc'); c.onclick = nx; }; c.onclick = nx;
@@ -607,7 +610,8 @@ function skinLoader(page, L) {
         LEARN_HOLD = 0; var cc = document.querySelector('#ezsl .lc'); if (cc) cc.style.display = 'none';   // still loading: the card goes, the page comes when ready
         [].forEach.call(document.querySelectorAll('#ezsl .in .g,#ezsl .in .two'), function (el) { el.style.display = ''; }); };
       sl.addEventListener('pointerdown', press); sl.addEventListener('pointerup', lift); sl.addEventListener('pointercancel', lift); sl.addEventListener('pointerleave', lift);
-      sl.addEventListener('contextmenu', function (e) { if (LEARN_PAUSED) e.preventDefault(); }); } }, 600);
+      sl.addEventListener('contextmenu', function (e) { if (LEARN_PAUSED) e.preventDefault(); }); } };
+  setTimeout(function () { learnShow(true); }, 600);
 }
 function loader(page) {
   var L = {}; try { L = JSON.parse(store('_look') || '{}'); } catch (e) {}
@@ -629,6 +633,10 @@ function loader(page) {
 }
 var LEARN_HOLD = 0, LEARN_PEND = null, LEARN_T = 0, LEARN_PAUSED = false, LEARN_PRESS = 0, LEARN_SWALLOW = false;
 function learnGo() { if (LEARN_PAUSED) return; var h = LEARN_PEND; LEARN_PEND = null; LEARN_HOLD = 0; clearTimeout(LEARN_T); if (h != null) render(h); }
+// The page shows right away in the phone's own font and switches when the HUB's fonts arrive (Dec 29). The browser used to
+// hold a whole page blank until Google's font list answered, after the loading screen was already gone: an empty screen on
+// a slow signal. No quotes in what it adds: some pages keep a <link> inside a script's text.
+var fontsLater = function (h) { return h.replace(/<link\b(?=[^>]*\bhref=\\?["']https:\/\/(?:fonts\.googleapis\.com|cdn\.jsdelivr\.net)\/)(?=[^>]*\brel=\\?["']stylesheet)(?![^>]*\bmedia=)/gi, '<link media=print onload=this.media=/all/.source'); };
 function render(html) {
   if ((LEARN_HOLD > Date.now() || LEARN_PAUSED) && document.getElementById('ezsl')) {   // a card is up: let it be read, up to 4 s, tap to go now
     var first = LEARN_PEND == null; LEARN_PEND = html; if (!first) return;
@@ -637,7 +645,7 @@ function render(html) {
     if (sl && sl.parentNode) sl.parentNode.insertBefore(r, sl); if (sl) sl.style.display = 'none';
     LEARN_T = setTimeout(learnGo, Math.max(0, left)); return;
   }
-  html = fixLinks(html); lookSave(html);
+  html = fontsLater(fixLinks(html)); lookSave(html);
   var c = Object.assign({}, CFG, { pages: JSON.parse(store('_pages') || '["home"]'), params: PARAMS, retQ: ezRetQ(location.search) });
   var tags = ['<meta name="apple-mobile-web-app-capable" content="yes">', '<meta name="mobile-web-app-capable" content="yes">', '<meta name="apple-mobile-web-app-title" content="Team HUB">',
     '<link rel="manifest" href="/902church.webmanifest">', '<link rel="apple-touch-icon" href="/902church-icon-180.png">', '<link rel="icon" type="image/png" href="/902church-icon-192.png">'].join('');

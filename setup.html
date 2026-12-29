@@ -288,7 +288,7 @@ function drawChurch() {
     field('church.church_domain', 'Church email domain (if you have one)', { ph: 'gracechurch.org', hint: 'The part after @ in church emails. No church emails? Leave it blank. Everyone can use a personal email.' }) +
     field('church.church_city', 'City', { ph: 'Raleigh', hint: 'Helps clean up merchant names on card statements.' }) +
     field('church.timezone', 'Time zone', { req: 1, options: TZ }) +
-    field('church.sender_name', 'How staff emails are signed', { req: 1, ph: 'Pastor Sam', hint: 'Reminder and welcome emails use this.' }) +
+    field('church.sender_name', 'How staff emails are signed', { req: 1, ph: 'Pastor Sam', hint: 'A person’s name, not a closing like “Blessings”. The HUB also tells staff to ask this person for help.' }) +
     field('church.contact_name', 'Main contact name', { req: 1, auto: 'name', hint: 'Who we work with during setup.' }) +
     field('church.contact_email', 'Main contact email', { req: 1, type: 'email', check: 'email', auto: 'email' }) +
     field('church.contact_phone', 'Main contact mobile number', { req: 1, type: 'tel', check: 'phone', auto: 'tel', ph: '(919) 555-0123', hint: 'So we can text or call during setup.' }) +

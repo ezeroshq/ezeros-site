@@ -38,22 +38,25 @@ export function coerce(v, fmt, tz) {
 const colNum = s => s.toUpperCase().split('').reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0);
 const colName = n => { let s = ''; while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); } return s; };
 
+const REF = '#REF!', ERRS = [REF, '#ERROR!', '#NUM!', '#DIV/0!', '#N/A', '#VALUE!', '#NAME?', '#NULL!'];   // the last five come in with copied Google Sheets
 /** Works out the small formulas the HUB writes: =E5-F5, =E5+N(I5)-F5, =40-H7. */
 function evalFormula(f, cellValue) {
   const src = f.slice(1).replace(/\s+/g, ''); let i = 0;
   const num = v => (typeof v === 'number' ? v : v instanceof Date ? v.getTime() / 86400000 + 25569 : Number(v) || 0);
+  const fin = v => { if (!isFinite(v)) throw new Error('#NUM!'); return v; };   // every number and step: 1/(1/0) isn't 0 (Kyle's PR 449 and 451 reviews)
+  const ref = v => { if (ERRS.indexOf(v) >= 0) throw new Error(v); return fin(num(v)); };   // an error passes through, never counts as 0 (Kyle's PR 430 and 443 reviews)
   function atom() {
     if (src[i] === '(') { i++; const v = expr(); i++; return v; }
     if (src[i] === '-') { i++; return -atom(); }
     if (src[i] === '+') { i++; return atom(); }
     let m = src.slice(i).match(/^N\(/i); if (m) { i += 2; const v = expr(); i++; return num(v); }
-    m = src.slice(i).match(/^\$?([A-Z]{1,3})\$?(\d+)/i); if (m) { i += m[0].length; return num(cellValue(+m[2], colNum(m[1]))); }
-    m = src.slice(i).match(/^\d+(\.\d+)?/); if (m) { i += m[0].length; return Number(m[0]); }
+    m = src.slice(i).match(/^\$?([A-Z]{1,3})\$?(\d+)/i); if (m) { i += m[0].length; return ref(cellValue(+m[2], colNum(m[1]))); }
+    m = src.slice(i).match(/^\d+(\.\d+)?/); if (m) { i += m[0].length; return fin(Number(m[0])); }
     throw new Error('formula');
   }
-  function term() { let v = atom(); while (src[i] === '*' || src[i] === '/') { const op = src[i++], b = atom(); v = op === '*' ? v * b : v / b; } return v; }
-  function expr() { let v = term(); while (src[i] === '+' || src[i] === '-') { const op = src[i++], b = term(); v = op === '+' ? v + b : v - b; } return v; }
-  try { const v = expr(); return i === src.length ? v : '#ERROR!'; } catch (e) { return '#ERROR!'; }
+  function term() { let v = atom(); while (src[i] === '*' || src[i] === '/') { const op = src[i++], b = atom(); v = fin(op === '*' ? v * b : v / b); } return v; }
+  function expr() { let v = term(); while (src[i] === '+' || src[i] === '-') { const op = src[i++], b = term(); v = fin(op === '+' ? v + b : v - b); } return v; }
+  try { const v = expr(); return i === src.length ? v : '#ERROR!'; } catch (e) { return ERRS.indexOf(e.message) >= 0 ? e.message : '#ERROR!'; }
 }
 
 const NOOP = /^(set(Font|Background|Border|Wrap|Note|DataValidation|HorizontalAlignment|VerticalAlignment|TextStyle|FrozenRows|FrozenColumns|ColumnWidth|RowHeight|TabColor|ShowHyperlink|TextRotation)|autoResize|hide|show|protect|merge|breakApart|activate|clearFormat|clearNote|clearDataValidations|createFilter|removeProtection|setConditionalFormatRules|setColumnWidths|setRowHeights)/;
@@ -124,7 +127,14 @@ export class Workbook {
     // A value typed with a leading ' is plain text in Google Sheets, even when it starts with =. Such cells are marked
     // 't:<row>:<col>' in the tab's format map so reads give the text back instead of working out a formula (Kyle's PR 205 review).
     const quoted = (r, c) => !!T().fmt['t:' + r + ':' + c];
-    const val = (r, c, depth) => { const v = raw(r, c); return typeof v === 'string' && v[0] === '=' && !quoted(r, c) ? ((depth || 0) > 20 ? '#REF!' : evalFormula(v, (rr, cc) => val(rr, cc, (depth || 0) + 1))) : v; };
+    // seen: within one read each formula is worked out once, and one that points back at itself is #REF!. Without it a few typed
+    // characters (=B2+B2+B2 in B2) meant billions of steps, and that tab never opened again (security sweep, Dec 25). A chain over
+    // 200 cells long is #REF! too, unless this read already worked out part of it: a right number or #REF!, never a wrong number.
+    // So reading a whole range can show #REF! in a cell that reads fine by itself: the cells of one read share `seen`, and a #REF! from
+    // the 200 limit is kept there on purpose. Working those out again each time would bring the hang back (Kyle's PR 443 review).
+    const val = (r, c, seen, depth) => { const v = raw(r, c); if (typeof v !== 'string' || v[0] !== '=' || quoted(r, c)) return v;
+      const k = r + ':' + c, n = depth || 0; seen = seen || new Map(); if (seen.has(k)) return seen.get(k); if (n > 200) return REF;
+      seen.set(k, REF); const x = evalFormula(v, (rr, cc) => val(rr, cc, seen, n + 1)); seen.set(k, x); return x; };
     const put = (r, c, v) => { const rows = T().rows; while (rows.length < r) rows.push([]); const row = rows[r - 1] || (rows[r - 1] = []); while (row.length < c - 1) row.push(''); const fm = fmtOf(r, c), tk = 't:' + r + ':' + c;
       if (typeof v === 'string' && v[0] === "'" && v[1] === '=' && fm !== '@') T().fmt[tk] = 1; else if (T().fmt[tk]) delete T().fmt[tk];
       row[c - 1] = coerce(v, fm, wb.tz); };
@@ -142,9 +152,9 @@ export class Workbook {
       const self = {
         getRow: () => r, getColumn: () => c, getNumRows: () => nr, getNumColumns: () => nc, getLastRow: () => r + nr - 1, getLastColumn: () => c + nc - 1,
         getSheet: () => sh, getA1Notation: () => colName(c) + r + (nr > 1 || nc > 1 ? ':' + colName(c + nc - 1) + (r + nr - 1) : ''),
-        getValues: () => grid((i, j) => val(i, j)),
+        getValues: () => { const seen = new Map(); return grid((i, j) => val(i, j, seen)); },
         getValue: () => val(r, c),
-        getDisplayValues: () => grid((i, j) => display(val(i, j), i, j)),
+        getDisplayValues: () => { const seen = new Map(); return grid((i, j) => display(val(i, j, seen), i, j)); },
         getDisplayValue: () => display(val(r, c), r, c),
         getFormulas: () => grid((i, j) => { const v = raw(i, j); return typeof v === 'string' && v[0] === '=' && !quoted(i, j) ? v : ''; }),
         getFormula: () => { const v = raw(r, c); return typeof v === 'string' && v[0] === '=' && !quoted(r, c) ? v : ''; },

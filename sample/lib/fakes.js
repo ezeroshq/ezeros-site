@@ -2,7 +2,7 @@
 // office closed), Drive that has no files, and mail that goes nowhere. Same calls the HUB makes on Google.
 export function sampleOverrides(ctx, church) {
   const cal = church.calendar || (church.calendar = []);   // [{id, cal, title, start, end, allDay, desc, loc, tags}]
-  let n = cal.length;
+  const newId = () => 'ev' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + '@sample';   // never one a deleted event had: the HUB may still remember it
   const ev = e => ({
     getId: () => e.id, getTitle: () => e.title, setTitle: t => { e.title = t; }, getDescription: () => e.desc || '', setDescription: d => { e.desc = d; },
     getLocation: () => e.loc || '', setLocation: l => { e.loc = l; }, isAllDayEvent: () => !!e.allDay,
@@ -18,9 +18,9 @@ export function sampleOverrides(ctx, church) {
     getEvents: (a, b) => cal.filter(e => e.cal === id && e.start < +b && e.end > +a).sort((x, y) => x.start - y.start).map(ev),
     getEventsForDay: d => { const a = day(d), b = +a + 86400000; return cal.filter(e => e.cal === id && e.start < b && e.end > +a).map(ev); },
     getEventById: i => { const e = cal.find(x => x.id === i); return e ? ev(e) : null; },
-    createAllDayEvent: (t, a, b, o) => { if (b && !(b instanceof Date)) { o = b; b = null; } const e = { id: 'ev' + (++n) + '@sample', cal: id, title: t, start: +day(a), end: +(b ? day(b) : +day(a) + 86400000), allDay: true, desc: (o || {}).description || '' }; cal.push(e); return ev(e); },
-    createEvent: (t, a, b, o) => { const e = { id: 'ev' + (++n) + '@sample', cal: id, title: t, start: +a, end: +b, desc: (o || {}).description || '', loc: (o || {}).location || '' }; cal.push(e); return ev(e); },
-    createAllDayEventSeries: (t, a, r, o) => { const e = { id: 'ev' + (++n) + '@sample', cal: id, title: t, start: +day(a), end: +day(a) + 86400000, allDay: true, desc: (o || {}).description || '' }; cal.push(e); return ev(e); }
+    createAllDayEvent: (t, a, b, o) => { if (b && !(b instanceof Date)) { o = b; b = null; } const e = { id: newId(), cal: id, title: t, start: +day(a), end: +(b ? day(b) : +day(a) + 86400000), allDay: true, desc: (o || {}).description || '' }; cal.push(e); return ev(e); },
+    createEvent: (t, a, b, o) => { const e = { id: newId(), cal: id, title: t, start: +a, end: +b, desc: (o || {}).description || '', loc: (o || {}).location || '' }; cal.push(e); return ev(e); },
+    createAllDayEventSeries: (t, a, r, o) => { const e = { id: newId(), cal: id, title: t, start: +day(a), end: +day(a) + 86400000, allDay: true, desc: (o || {}).description || '' }; cal.push(e); return ev(e); }
   });
   const rule = new Proxy({}, { get: (t, k) => () => rule });
   const nope = () => { throw new Error('Files are turned off in the sample HUB.'); };

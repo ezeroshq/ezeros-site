@@ -22,6 +22,7 @@ export function isDue(spec, last, now, tz, seen) {
   if (spec.everyMinutes) return !last || now - last >= Number(spec.everyMinutes) * 60000 - 30000;
   if (spec.everyHours) return !last || now - last >= Number(spec.everyHours) * 3600000 - 30000;
   const L = localParts(now, zone), hour = Number(spec.atHour || 0), ranToday = last && localParts(last, zone).date === L.date;
+  if (!last && seen) { const S = localParts(seen, zone); if (S.date === L.date && S.hour > hour) return false; }   // made after today's hour: it starts next time, as on Google (a church going live Monday night doesn't get the Monday email then)
   if (spec.onWeekDay) return L.weekday === String(spec.onWeekDay).toUpperCase() && L.hour >= hour && !ranToday && (!last || now - last > 20 * 3600000);
   if (spec.everyWeeks) return L.weekday === 'MONDAY' && L.hour >= hour && !ranToday && (!last || now - last > 6 * 86400000);
   if (spec.everyDays) return L.hour >= hour && !ranToday && (!last || now - last >= (Number(spec.everyDays) - 1) * 86400000 + 20 * 3600000 - 1);

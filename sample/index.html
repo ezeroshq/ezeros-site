@@ -50,7 +50,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
 } catch (e) {} })();
 </script>
 <script>window.EZREADY = new Promise(function (ok) { window.EZREADY_OK = ok; });</script>
-<script type="module" src="lib/boot.js?v=2026.12.21.494"></script>
+<script type="module" src="lib/boot.js?v=2026.12.30.814"></script>
 <div id="app"></div>
 <script>window.EZBANNER = function () {   // the sample's bar, drawn again after every page: "See it as" uses the HUB's own View as
   if (document.getElementById('ezsample')) return;
@@ -144,11 +144,13 @@ function ezShim(c) {
   function post(body) {
     body.session = localStorage.getItem(c.key + '_s') || '';
     if (c.params && c.params.as) body.as = c.params.as;   // View as (admins): look only
+    var noRetry = body.action === 'run' && body.args && body.args.fn === 'guideCopy';
     var b = JSON.stringify(body);
     function go(n) { return (window.EZDOOR || top.EZDOOR)(c.door, { method: 'POST', body: b }).then(function (r) { return r.text(); }).catch(function (e) {
+      if (noRetry) throw new Error('Couldn\u2019t confirm the copy. Check the list of processes before trying Duplicate again.');
       if (n >= 2) throw new Error('Couldn\u2019t reach the HUB. Check your connection and try again.');
       return new Promise(function (ok) { setTimeout(ok, 700 * (n + 1)); }).then(function () { return go(n + 1); }); }); }
-    return go(0).then(function (t) { var j = JSON.parse(fix(t)); if (j && j.moved && /^https:\/\/(www\.)?ezeros\.com\//.test(j.moved)) { top_.location.replace(j.moved); throw new Error('The HUB moved.'); } return j; });   // the HUB moved to the web app (Bethel move, Dec 19)
+    return go(0).then(function (t) { var j; try { j = JSON.parse(fix(t)); } catch (e) { if (noRetry) throw new Error('Couldn\u2019t confirm the copy. Check the list of processes before trying Duplicate again.'); throw e; } if (j && j.moved && /^https:\/\/(www\.)?ezeros\.com\//.test(j.moved)) { top_.location.replace(j.moved); throw new Error('The HUB moved.'); } return j; });   // the HUB moved to the web app (Bethel move, Dec 19)
   }
   function runner(h) {
     return new Proxy({}, { get: function (_, name) {
@@ -184,8 +186,10 @@ function ezShim(c) {
   // Cards the HUB shows in frames (My PTO, receipts): Safari will not load the Google HUB inside another site, so the
   // app fetches those pages through the door and puts them in the frame itself.
   var top_ = window.top || window;
+  // Same as fontsLater below: a card never sits blank waiting for its fonts.
+  var fontsLater = function (h) { return h.replace(/<link\b(?=[^>]*\bhref=\\?["']https:\/\/(?:fonts\.googleapis\.com|cdn\.jsdelivr\.net)\/)(?=[^>]*\brel=\\?["']stylesheet)(?![^>]*\bmedia=)/gi, '<link media=print onload=this.media=/all/.source'); };
   function hold(html) {
-    return String(html).replace(/(<iframe\b[^>]*?)\ssrc="([^"]*)"/g, function (m, a, u) {
+    return fontsLater(String(html)).replace(/(<iframe\b[^>]*?)\ssrc="([^"]*)"/g, function (m, a, u) {
       return u.replace(/&amp;/g, '&').indexOf(c.hub) === 0 ? a + ' data-ezsrc="' + u + '"' : m; });
   }
   function fill(f, html) {
@@ -398,7 +402,7 @@ function viewAsPicker() {
   }).catch(function (e) { if (!data) L.innerHTML = '<p style="padding:8px">' + esc(e.message) + '</p>'; });
 }
 function parseParams() { var p = {}; location.search.replace(/^\?/, '').split('&').forEach(function (kv) { if (!kv) return; var i = kv.indexOf('=');
-  var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i)), v = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); if (k !== 'v') p[k] = v; }); return p; }
+  var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i)), v = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); if (k && k !== '__proto__' && k !== 'constructor' && k !== 'prototype') p[k] = v; }); return p; }
 function vaLoading(name) {
   var t = document.createElement('div');
   t.style.cssText = 'position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483647;background:#2f3133;color:#fff;font:600 14px -apple-system,\'Open Sans\',sans-serif;padding:12px 18px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:nowrap';
@@ -505,12 +509,13 @@ function skinLoader(page, L) {
     '<div class="nav">' + tabs.map(function (t) { return '<span class="' + (t[0] === cur ? 'on' : '') + '">' + (t[2] || '<b></b>') + esc(t[1]) + '</span>'; }).join('') + '</div></div>';
   var tip = document.getElementById('ldtip'); if (tip) tip.onclick = function () { i = (i + 1) % TIPS.length; tip.textContent = TIPS[i]; };
   setTimeout(function () { var s = document.getElementById('ldslow'); if (s) s.style.display = 'block'; }, 8000);
-  setTimeout(function () { var box = document.querySelector('#ezsl .in'); if (!box) return;   // still loading: something worth reading
-    // At most one card every 10 minutes; once it shows, it stays up to 4 s (tap to skip) so it can be read (Gage, Dec 14)
+  var box = document.querySelector('#ezsl .in'), learnShow = function (keep) { if (!box || !box.isConnected || box.querySelector('.lc')) return;   // still loading: something worth reading
+    // At most one card every 10 minutes stays up to 4 s (tap to skip) so it can be read (Gage, Dec 14). In between, a load
+    // that is still going after 1.5 s gets a card too, not empty boxes, and it leaves as soon as the page is ready (Dec 29).
     var last = 0; try { last = Number(localStorage.getItem('ez_learn_last')) || 0; } catch (e) {}
-    if (Date.now() - last < 600000) return;
-    try { localStorage.setItem('ez_learn_last', String(Date.now())); } catch (e) {}
-    LEARN_HOLD = Date.now() + 4000;
+    if (keep && Date.now() - last < 600000) { setTimeout(function () { learnShow(false); }, 900); return; }
+    if (keep) { try { localStorage.setItem('ez_learn_last', String(Date.now())); } catch (e) {}
+      LEARN_HOLD = Date.now() + 4000; }
     [].forEach.call(box.querySelectorAll('.g,.two,.tip'), function (el) { el.style.display = 'none'; });
     var w = document.createElement('div'); w.innerHTML = learnHtml(learnNext(), a); var c = w.firstChild; box.insertBefore(c, document.getElementById('ldslow'));
     var nx = function () { if (LEARN_PEND) return learnGo(); var n = document.createElement('div'); n.innerHTML = learnHtml(learnNext(), a); c.parentNode.replaceChild(n.firstChild, c); c = box.querySelector('.lc'); c.onclick = nx; }; c.onclick = nx;
@@ -524,7 +529,8 @@ function skinLoader(page, L) {
         LEARN_HOLD = 0; var cc = document.querySelector('#ezsl .lc'); if (cc) cc.style.display = 'none';   // still loading: the card goes, the page comes when ready
         [].forEach.call(document.querySelectorAll('#ezsl .in .g,#ezsl .in .two'), function (el) { el.style.display = ''; }); };
       sl.addEventListener('pointerdown', press); sl.addEventListener('pointerup', lift); sl.addEventListener('pointercancel', lift); sl.addEventListener('pointerleave', lift);
-      sl.addEventListener('contextmenu', function (e) { if (LEARN_PAUSED) e.preventDefault(); }); } }, 600);
+      sl.addEventListener('contextmenu', function (e) { if (LEARN_PAUSED) e.preventDefault(); }); } };
+  setTimeout(function () { learnShow(true); }, 600);
 }
 function loader(page) {
   var L = {}; try { L = JSON.parse(store('_look') || '{}'); } catch (e) {}
@@ -546,6 +552,10 @@ function loader(page) {
 }
 var LEARN_HOLD = 0, LEARN_PEND = null, LEARN_T = 0, LEARN_PAUSED = false, LEARN_PRESS = 0, LEARN_SWALLOW = false;
 function learnGo() { if (LEARN_PAUSED) return; var h = LEARN_PEND; LEARN_PEND = null; LEARN_HOLD = 0; clearTimeout(LEARN_T); if (h != null) render(h); }
+// The page shows right away in the phone's own font and switches when the HUB's fonts arrive (Dec 29). The browser used to
+// hold a whole page blank until Google's font list answered, after the loading screen was already gone: an empty screen on
+// a slow signal. No quotes in what it adds: some pages keep a <link> inside a script's text.
+var fontsLater = function (h) { return h.replace(/<link\b(?=[^>]*\bhref=\\?["']https:\/\/(?:fonts\.googleapis\.com|cdn\.jsdelivr\.net)\/)(?=[^>]*\brel=\\?["']stylesheet)(?![^>]*\bmedia=)/gi, '<link media=print onload=this.media=/all/.source'); };
 function render(html) {
   if ((LEARN_HOLD > Date.now() || LEARN_PAUSED) && document.getElementById('ezsl')) {   // a card is up: let it be read, up to 4 s, tap to go now
     var first = LEARN_PEND == null; LEARN_PEND = html; if (!first) return;
@@ -554,7 +564,7 @@ function render(html) {
     if (sl && sl.parentNode) sl.parentNode.insertBefore(r, sl); if (sl) sl.style.display = 'none';
     LEARN_T = setTimeout(learnGo, Math.max(0, left)); return;
   }
-  html = fixLinks(html); lookSave(html);
+  html = fontsLater(fixLinks(html)); lookSave(html);
   var c = Object.assign({}, CFG, { pages: JSON.parse(store('_pages') || '["home"]'), params: PARAMS });
   var tags = ['<meta name="apple-mobile-web-app-capable" content="yes">', '<meta name="mobile-web-app-capable" content="yes">', '<meta name="apple-mobile-web-app-title" content="Team HUB">',
     '<link rel="manifest" href="../demo.webmanifest">', '<link rel="apple-touch-icon" href="../demo-icon-180.png">', '<link rel="icon" type="image/png" href="../demo-icon-192.png">'].join('');
@@ -588,7 +598,7 @@ function show() {
   function toGoogle() { var q = location.search.replace(/([?&])v=[^&]*&?/, '$1').replace(/[?&]$/, ''); location.replace(CFG.hub + q); }
   // Pages that refresh themselves (home, and the fast pages) open from the kept copy. Others open from it too but are
   // swapped for the fresh page when it arrives; pages where people edit settings always load fresh.
-  var SELF = ['home', 'board', 'budget', 'reimb'], NOKEEP = ['settings', 'staff', 'passwords', 'packet', 'decide'];   // Passwords always opens fresh: a kept copy was swapped mid-tap (Dec 20); packet: a private PDF is never kept on the phone; decide: always today's status
+  var SELF = ['home', 'board', 'budget', 'reimb'], NOKEEP = ['settings', 'staff', 'passwords', 'packet', 'decide', 'rampsetup', 'tools', 'toolsetup'];   // Passwords always opens fresh: a kept copy was swapped mid-tap (Dec 20); packet: a private PDF is never kept on the phone; decide: always today's status
   var saved = NOKEEP.indexOf(PAGE) < 0 ? store(homeKey()) : null;
   // a copy kept from the Classic look isn't shown to someone on the New Look (View As used to flash the old page, Dec 14)
   var LK0 = {}; try { LK0 = JSON.parse(store('_look') || '{}'); } catch (e) {}

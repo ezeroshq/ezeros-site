@@ -10,10 +10,10 @@ const church = { workbook: new Workbook(memoryStorage(), { mainId: 'MAIN' }), pr
   tz: 'America/New_York', hubUrl: 'https://hub.sample/exec', owner: ME, overrides: sampleOverrides, calendar: [] };
 const t0 = performance.now();
 seedSample(church, new Date());
-// The sample is made up fresh on every page, but the visitor's look choices (New Look or Classic, photo, tabs, More order)
+// The sample is made up fresh on every page, but the visitor's look choices (photo, tabs, More order, light or dark and color)
 // stay in their own browser so a switch sticks while they look around.
-const LOOK = KEY + '_skinprefs', keepLook = () => { try { const o = {}; Object.keys(church.props).forEach(k => { if (/^EZSKIN_/.test(k)) o[k] = church.props[k]; }); localStorage.setItem(LOOK, JSON.stringify(o)); } catch (e) {} };
-try { const o = JSON.parse(localStorage.getItem(LOOK) || '{}'); Object.keys(o).forEach(k => { if (/^EZSKIN_/.test(k)) church.props[k] = String(o[k]); }); } catch (e) {}
+const LOOK = KEY + '_skinprefs', keepLook = () => { try { const o = {}; Object.keys(church.props).forEach(k => { if (/^EZ(SKIN|LOOK)_/.test(k)) o[k] = church.props[k]; }); localStorage.setItem(LOOK, JSON.stringify(o)); } catch (e) {} };
+try { const o = JSON.parse(localStorage.getItem(LOOK) || '{}'); Object.keys(o).forEach(k => { if (/^EZ(SKIN|LOOK)_/.test(k)) church.props[k] = String(o[k]); }); } catch (e) {}
 const s = runHub(church, ME, hub => hub.apiSessionMake_(ME, Date.now()));
 try { localStorage.setItem(KEY + '_s', s.value); localStorage.setItem(KEY + '_e', ME); localStorage.setItem(KEY + '_t', '1'); } catch (e) {}
 console.log('Sample HUB ready in ' + Math.round(performance.now() - t0) + ' ms');

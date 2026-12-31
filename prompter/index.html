@@ -46,6 +46,8 @@ section{position:fixed;inset:0;height:100dvh}
 #mark{position:absolute;left:calc(var(--l) + 10px);width:0;height:0;border:9px solid transparent;border-left:14px solid var(--blue);transform:translateY(-50%)}
 #note{position:absolute;left:18px;right:18px;top:calc(var(--t) + 42%);text-align:center;font-size:15px;text-shadow:0 1px 4px #000}
 #note span{display:inline-block;background:rgba(0,0,0,.65);border-radius:12px;padding:8px 14px}
+#help{position:absolute;inset:0;z-index:3;background:var(--bg);overflow:auto;padding:calc(var(--t) + 26px) calc(var(--r) + 22px) calc(var(--b) + 18px) calc(var(--l) + 22px);display:flex;flex-direction:column;gap:14px}
+#help>*{max-width:560px;width:100%;margin-inline:auto}#help h2{font-size:30px;line-height:1.1;margin:0}#help p,#help ol{margin-block:0}#help li{margin-bottom:12px}#help ol{padding-left:24px}#help .meta{overflow-wrap:anywhere}
 #count{position:absolute;inset:40% 0 0;display:grid;place-items:center;font-size:150px;font-weight:700;text-shadow:0 4px 24px #000;pointer-events:none;padding-bottom:120px}
 #bar{position:absolute;left:0;right:0;bottom:0;padding:40px calc(var(--r) + 18px) calc(var(--b) + 14px) calc(var(--l) + 18px);background:linear-gradient(transparent,rgba(0,0,0,.72) 34%);display:flex;flex-direction:column;gap:12px}
 .sl{display:grid;grid-template-columns:52px 1fr 44px;align-items:center;gap:10px;font-size:15px;max-width:520px;width:100%;margin:0 auto}
@@ -90,6 +92,18 @@ a.main{display:grid;place-items:center;border-radius:14px;font-weight:600;text-d
   <div id="note" role="status"></div>
   <div id="count" aria-live="assertive"></div>
   <div id="time" hidden>0:00</div>
+  <div id="help" hidden>
+    <h2 id="helpT">The Camera Didn’t Start</h2>
+    <p id="helpP"></p>
+    <ol id="helpL">
+      <li>If you opened this from inside another app, such as Claude or Messages, open Safari itself and type <b>ezeros.com/prompter</b></li>
+      <li>In Safari, tap the button at the left of the address bar, then Website Settings. It may be under the three dots. Set Camera and Microphone to Allow.</li>
+      <li>Come back here and tap Try Again.</li>
+    </ol>
+    <button class="main" id="retry">Try Again</button>
+    <div class="two"><button id="copy">Copy Link</button><button id="skip">Just Practice</button></div>
+    <p class="meta" id="helpD"></p>
+  </div>
   <div id="bar">
     <label class="sl">Speed <input type="range" id="speed" min="70" max="230" step="5"><output id="speedV"></output></label>
     <label class="sl size">Size <input type="range" id="size" min="22" max="54" step="1"><output id="sizeV"></output></label>
@@ -179,16 +193,23 @@ const TYPES=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E
 const type=()=>window.MediaRecorder?TYPES.find(t=>MediaRecorder.isTypeSupported(t))||'':'';
 function closeCamera(){opening++;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('view').srcObject=null;if(lock){lock.release().catch(()=>{});lock=null}}
 async function awake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
-function why(e){
-  if(window.PREVIEW)return 'Preview only: no camera here. Press the red button to see how it moves.';
-  if(e&&e.name==='NotAllowedError')return 'The camera is turned off for this page, so this is practice only. To record, allow Camera and Microphone, then open it again.';
-  if(e&&e.name==='NotReadableError')return 'Another app is using the camera. Close it, then try again.';
-  return 'The camera isn’t available here, so this is practice only.';
+function why(e,part){
+  const n=e&&e.name;
+  $('helpP').textContent=n==='NotReadableError'||n==='AbortError'?'Another app may be using the camera. Close other camera or call apps, then try again.'
+    :part==='microphone'?'The camera works, but your phone wouldn’t turn on the microphone.'
+    :n==='NotAllowedError'?'Your phone said no to the camera, or it was turned off for this page before.'
+    :'This app’s browser doesn’t let pages record video.';
+  $('helpD').textContent='Details: '+(n||'Error')+(part?', '+part:'')+(e&&e.message?', '+e.message:'')+(navigator.standalone?', from the Home Screen':'');
+}
+function practiceOn(t){practice=true;$('help').hidden=true;$('view').hidden=true;$('stand').toggleAttribute('hidden',false);$('rec').disabled=false;note(t)}
+/* When both are refused together, ask for the picture alone to learn which one is blocked. */
+async function whichPart(){
+  try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}});s.getTracks().forEach(t=>t.stop());return 'microphone'}catch(e){return 'camera'}
 }
 async function openCamera(){
-  closeCamera();const me=opening;practice=false;viaCanvas=false;$('stand').toggleAttribute('hidden',true);$('view').hidden=false;$('rec').disabled=true;note('Starting the camera…');
+  closeCamera();const me=opening;practice=false;viaCanvas=false;$('help').hidden=true;$('stand').toggleAttribute('hidden',true);$('view').hidden=false;$('rec').disabled=true;note('Starting the camera…');
   try{
-    if(window.PREVIEW||!navigator.mediaDevices||!window.MediaRecorder)throw new Error('none');
+    if(window.PREVIEW||!navigator.mediaDevices||!window.MediaRecorder)throw Object.assign(new Error('no '+(navigator.mediaDevices?'recorder':'camera access')),{name:'NotSupportedError'});
     /* Ask for a wide picture even when the phone is upright: iPhones turn it upright themselves,
        and asking for a tall one makes the saved video play sideways (WebKit bug 323550). */
     const s=await navigator.mediaDevices.getUserMedia({
@@ -204,7 +225,11 @@ async function openCamera(){
     note('Tap the words to practice. Press the red button to record.');
   }catch(e){
     if(me!==opening)return;
-    closeCamera();practice=true;$('view').hidden=true;$('stand').toggleAttribute('hidden',false);note(why(e));
+    closeCamera();const now=opening;note('');
+    if(window.PREVIEW){practiceOn('Preview only: no camera here. Press the red button to see how it moves.');return}
+    const part=e.name==='NotSupportedError'?'':await whichPart();
+    if(now!==opening)return;
+    why(e,part);$('help').hidden=false;return;
   }
   $('rec').disabled=false;
 }
@@ -300,13 +325,16 @@ function toCamera(){
 $('go').onclick=toCamera;
 $('back').onclick=()=>{cancelCount();closeCamera();show('write')};
 $('flip').onclick=()=>{cancelCount();facing=facing==='user'?'environment':'user';openCamera()};
+$('retry').onclick=()=>openCamera();
+$('skip').onclick=()=>practiceOn('Practice only. Nothing will be recorded.');
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText('https://ezeros.com/prompter/');$('copy').textContent='Copied'}catch(e){$('copy').textContent='ezeros.com/prompter'}};
 addEventListener('resize',()=>{if(!$('cam').hidden)layout()});
 /* Turning the phone changes which way up the picture is, so check it again. */
 let wide=innerWidth>innerHeight;
 addEventListener('resize',()=>{const w=innerWidth>innerHeight;if(w!==wide){wide=w;if(!$('cam').hidden&&!recording&&!practice){cancelCount();openCamera()}}});
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){cancelCount();if(recording)stop('You left the app, so recording stopped there.')}
-  else if(!$('cam').hidden&&!practice&&!recorder){if(!stream||stream.getVideoTracks()[0].readyState!=='live')openCamera();else{$('view').play().catch(()=>{});awake()}}
+  else if(!$('cam').hidden&&!practice&&!recorder&&$('help').hidden){if(!stream||stream.getVideoTracks()[0].readyState!=='live')openCamera();else{$('view').play().catch(()=>{});awake()}}
 });
 addEventListener('beforeunload',e=>{if(recording||video&&!saved){e.preventDefault();e.returnValue=''}});
 

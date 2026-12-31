@@ -177,7 +177,7 @@ function tick(now){
 }
 let drag=null;
 $('read').addEventListener('pointerdown',e=>{drag={y:e.clientY,p:pos,moved:false};try{$('read').setPointerCapture(e.pointerId)}catch(x){}});
-$('read').addEventListener('pointermove',e=>{if(!drag)return;const d=drag.y-e.clientY;if(Math.abs(d)>6)drag.moved=true;if(drag.moved){pos=drag.p+d;atEnd=false;place()}});
+$('read').addEventListener('pointermove',e=>{if(!drag)return;drag.at=e.clientY;const d=drag.y-e.clientY;if(Math.abs(d)>6)drag.moved=true;if(drag.moved){pos=drag.p+d;atEnd=false;place()}});
 const up=()=>{if(!drag)return;const tap=!drag.moved;drag=null;if(tap&&!counting&&pos<textH){rolling=!rolling;note(rolling?'':'Words paused. Tap them to keep going.')}
   else if(!tap&&recording&&pos<textH&&!paused())rolling=true};
 const paused=()=>$('note').textContent.startsWith('Words paused');
@@ -192,7 +192,7 @@ let stream=null,practice=false,viaCanvas=false,opening=0,lock=null;
 const TYPES=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'];
 const type=()=>window.MediaRecorder?TYPES.find(t=>MediaRecorder.isTypeSupported(t))||'':'';
 function closeCamera(){opening++;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('view').srcObject=null;if(lock){lock.release().catch(()=>{});lock=null}}
-async function awake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
+async function awake(){const me=opening;try{const l=await navigator.wakeLock.request('screen');if(me!==opening){l.release().catch(()=>{});return}lock=l}catch(e){}}
 function why(e,part){
   const n=e&&e.name;
   $('helpP').textContent=n==='NotReadableError'||n==='AbortError'?'Another app may be using the camera. Close other camera or call apps, then try again.'
@@ -218,6 +218,7 @@ async function openCamera(){
     if(me!==opening){s.getTracks().forEach(t=>t.stop());return}
     stream=s;const v=$('view');v.srcObject=s;v.classList.toggle('mirror',facing==='user');
     await v.play().catch(()=>{});
+    if(me!==opening)return;
     s.getTracks().forEach(t=>t.addEventListener('ended',()=>{if(recording)stop('The camera was interrupted, so recording stopped there.')}));
     awake();
     await checkSideways(me);
@@ -256,7 +257,7 @@ const wait=ms=>new Promise(ok=>setTimeout(ok,ms));
 const opts=()=>({mimeType:type()||undefined,videoBitsPerSecond:10000000,audioBitsPerSecond:160000});
 
 /* ---------- recording ---------- */
-let recorder=null,recording=false,counting=0,began=0,parts=[],video=null,url='',endNote='',stopDraw=null;
+let recorder=null,recording=false,countGen=0,counting=false,began=0,video=null,url='',endNote='',stopDraw=null,take=null;
 function drawn(){
   const v=$('view'),c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
   const g=c.getContext('2d');let live=true;
@@ -265,35 +266,42 @@ function drawn(){
   return new MediaStream([...c.captureStream(30).getVideoTracks(),...stream.getAudioTracks()]);
 }
 async function start(){
-  const me=++counting;pos=0;atEnd=false;rolling=false;place();note('');
-  for(const n of [3,2,1]){$('count').textContent=n;await wait(800);if(me!==counting)return}
-  $('count').textContent='';counting=0;
+  const me=++countGen;counting=true;pos=0;atEnd=false;rolling=false;place();note('');
+  for(const n of [3,2,1]){$('count').textContent=n;await wait(800);if(!counting||me!==countGen)return}
+  $('count').textContent='';counting=false;
   if(!practice){
     try{
-      parts=[];endNote='';
-      recorder=new MediaRecorder(viaCanvas?drawn():stream,opts());
-      recorder.ondataavailable=e=>e.data.size&&parts.push(e.data);
-      recorder.onerror=()=>stop('Recording stopped early because of a phone error.');
-      recorder.onstop=finish;recorder.start(1000);
+      endNote='';
+      const chunks=[];
+      take={chunks,done:false};
+      const rec=new MediaRecorder(viaCanvas?drawn():stream,opts());
+      rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+      rec.onerror=()=>stop('Recording stopped early because of a phone error.');
+      rec.onstop=()=>settle(take);
+      recorder=rec;rec.start(1000);
     }catch(e){recorder=null;note('Recording wouldn’t start. Go back to the script and open the camera again.');return}
   }
   recording=true;began=performance.now();rolling=true;$('cam').classList.add('on');$('time').hidden=false;$('time').textContent='0:00';
   $('back').style.visibility=$('flip').style.visibility='hidden';$('rec').setAttribute('aria-label','Stop recording');
 }
-function cancelCount(){if(counting){counting=0;$('count').textContent=''}}
+function cancelCount(){if(counting){counting=false;$('count').textContent=''}}
+function settle(t){if(!t||t.done)return;t.done=true;finish(t.chunks)}
 function stop(msg){
   if(!recording)return;recording=false;rolling=false;endNote=msg||'';$('cam').classList.remove('on');$('time').hidden=true;
   $('back').style.visibility=$('flip').style.visibility='';$('rec').setAttribute('aria-label','Start recording');
   if(practice){pos=0;atEnd=false;place();note('That was practice. Nothing was recorded.');return}
-  if(recorder&&recorder.state!=='inactive')recorder.stop();else finish();
+  const t=take;
+  if(recorder&&recorder.state!=='inactive')recorder.stop();
+  else wait(0).then(()=>settle(t));
 }
-function finish(){
+function finish(chunks){
   if(recording){recording=false;rolling=false;endNote=endNote||'Recording stopped early.';$('cam').classList.remove('on');$('time').hidden=true;$('back').style.visibility=$('flip').style.visibility=''}
   if(stopDraw){stopDraw();stopDraw=null}
   recorder=null;closeCamera();
+  const parts=chunks||[];
   const mime=(parts[0]&&parts[0].type||type()||'video/mp4').split(';')[0],d=new Date(),two=n=>String(n).padStart(2,'0');
   const name='Video '+d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())+' '+two(d.getHours())+'.'+two(d.getMinutes())+'.'+two(d.getSeconds())+(mime.includes('webm')?'.webm':'.mp4');
-  video=new File(parts,name,{type:mime});parts=[];
+  video=new File(parts,name,{type:mime});
   if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(video);
   $('play').src=url;$('file').href=url;$('file').download=name;saved=false;
   const can=!!(navigator.canShare&&navigator.canShare({files:[video]}));$('save').hidden=!can;$('file').hidden=can;
@@ -328,7 +336,7 @@ $('flip').onclick=()=>{cancelCount();facing=facing==='user'?'environment':'user'
 $('retry').onclick=()=>openCamera();
 $('skip').onclick=()=>practiceOn('Practice only. Nothing will be recorded.');
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText('https://ezeros.com/prompter/');$('copy').textContent='Copied'}catch(e){$('copy').textContent='ezeros.com/prompter'}};
-addEventListener('resize',()=>{if(!$('cam').hidden)layout()});
+addEventListener('resize',()=>{if($('cam').hidden)return;const f=pos/textH;layout();pos=f*textH;place();if(drag){drag.p=pos;if(drag.at!=null)drag.y=drag.at}});
 /* Turning the phone changes which way up the picture is, so check it again. */
 let wide=innerWidth>innerHeight;
 addEventListener('resize',()=>{const w=innerWidth>innerHeight;if(w!==wide){wide=w;if(!$('cam').hidden&&!recording&&!practice){cancelCount();openCamera()}}});

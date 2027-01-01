@@ -1,5 +1,6 @@
 {
   "spots": 5,
-  "deadline": "Dec 31",
+  "left": 1,
+  "deadline": "",
   "partners": []
 }

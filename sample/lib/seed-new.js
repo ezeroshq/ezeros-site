@@ -1,21 +1,24 @@
 // The newer features on the public sample: goals, growth reviews, a time study and work areas. Every person and number is made up.
 export function seedNew(as, log, now, E) {
   const ymd = (n, d) => { const x = new Date(d || now); x.setDate(x.getDate() + n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
-  const T = ymd(0), M = T.slice(0, 7), day = now.getDate(), of = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), F = Math.max(.25, day / of);
+  const T = ymd(0), M = T.slice(0, 7);
   const end = m => m + '-' + String(new Date(Number(m.slice(0, 4)), Number(m.slice(5)), 0).getDate()).padStart(2, '0');
-  // AIM - Goals: this month for everyone, plus how the last two went
-  const R = [['luis', 'Move 12 of our 20 students with no small group into one', 'Students who have a group stay. The ones without one drift.', 0, 12, 'students in a group', 10],
+  // AIM - Goals: everyone has one going, of every length (a few weeks, this month, this quarter, the year), plus how the last ones went
+  const Y = T.slice(0, 4), qa = Math.floor(now.getMonth() / 3) * 3, two = n => String(n).padStart(2, '0'), LEN = { w: [ymd(-9), ymd(12)], m: [M + '-01', end(M)], q: [Y + '-' + two(qa + 1) + '-01', end(Y + '-' + two(qa + 3))], y: [Y + '-01-01', Y + '-12-31'] }, far = ([a, b]) => Math.max(.2, (new Date(T) - new Date(a)) / (new Date(b) - new Date(a)));
+  const R = [['luis', 'Move 12 of our 20 students with no small group into one', 'Students who have a group stay. The ones without one drift.', 0, 12, 'students in a group', 10, 'num', 'q'],
+    ['luis', 'Call every family that visited this month', 'They hear from a real person while they still remember us.', 0, 31, 'families called', 29, 'num', 'w'],
     ['ben', 'Fill all 10 nursery spots so every parent can stay in the service', 'Parents of babies miss the sermon every other week.', 6, 10, 'nursery spots filled', 10],
-    ['grace', 'Get our worship team trained on the new sound board', 'Our worship leaders get a Sunday off without the set falling apart.', 40, 90, 'of worship team trained on the new sound board', 90, '%'],
+    ['grace', 'Get our worship team trained on the new sound board', 'Our worship leaders get a Sunday off without the set falling apart.', 40, 90, 'of worship team trained on the new sound board', 90, '%', 'q'],
     ['tom', 'Fix all 9 trip hazards the insurance walk-through found', 'Our seniors can get from the parking lot to a seat safely.', 0, 9, 'hazards fixed', 7, 'num'],
     ['kayla', 'Post 8 volunteer thank-yous, each with a real story', 'People who serve behind the scenes know we see them.', 0, 8, 'stories posted', 8],
-    ['erin', 'Train a backup for all 4 band roles so no one serves every week', 'Two of our musicians haven’t sat with their families in months.', 0, 4, 'roles with a backup', 3],
+    ['erin', 'Train a backup for all 4 band roles so no one serves every week', 'Two of our musicians haven’t sat with their families in months.', 0, 4, 'roles with a backup', 3, 'num', 'q'],
     ['priya', 'Tell 4 baptism stories, in each person’s own words', 'People on the fence see someone like them take the step.', 0, 4, 'stories told', 4],
     ['marcus', 'Sit down with all 8 group leaders and ask how they’re really doing', 'Two leaders quit last spring and we didn’t see it coming.', 0, 8, 'leaders met with', 6],
-    ['dana', 'Write the first draft of our discipleship plan', 'Every new believer has a next step and a person beside them.', 0, 100, 'All five chapters are written and our elders have read them', 75, 'line'],
-    ['sam', 'Give every ministry leader a clear budget they helped build', 'Nobody has to guess what they can spend.', 0, 12, 'leaders met with', 12]];
-  as('sam', h => { R.forEach(([w, a, i, s, g, u, c, kd], k) => { const n = h.nameFor_(E(w)), v = kd === 'line' ? (F < .5 ? 25 : 50) : s + Math.round((c - s) * F);
-    h.aimPut_({ id: 'N' + k, m: M, e: E(w), n, a, i, s, g, u, c: v, k: kd || 'num', steps: [], r: '', at: M + '-01', end: '', ch: k % 3 ? [] : [E('dana'), E('sam')].filter(x => x !== E(w)), saw: 'x' }); });
+    ['dana', 'Write the first draft of our discipleship plan', 'Every new believer has a next step and a person beside them.', 0, 100, 'All five chapters are written and our elders have read them', 75, 'line', 'y'],
+    ['sam', 'Give every ministry leader a clear budget they helped build', 'Nobody has to guess what they can spend.', 0, 12, 'leaders met with', 12],
+    ['sam', 'Put six months of bills in savings', 'A slow summer never decides which ministry gets cut.', 0, 60000, 'set aside', 56000, '$', 'y']];
+  as('sam', h => { R.forEach(([w, a, i, s, g, u, c, kd, len], k) => { const L = LEN[len || 'm'], F = far(L), n = h.nameFor_(E(w)), v = kd === 'line' ? (F < .5 ? 25 : 50) : s + Math.round((c - s) * F);
+    h.aimPut_({ id: 'N' + k, m: L[0].slice(0, 7), from: L[0], to: L[1], e: E(w), n, a, i, s, g, u, c: v, k: kd || 'num', steps: [], r: '', at: L[0], end: '', ch: k % 3 ? [] : [E('dana'), E('sam')].filter(x => x !== E(w)), saw: 'x' }); });
     const P = [['luis', 'Raise $3,000 so cost keeps no student home from the retreat', 'Six families told us money was the reason.', 3000, 'dollars raised', 3240, 'Met'], ['ben', 'Walk all 12 kids volunteers through the emergency plan', 'Every room has someone who knows what to do.', 12, 'volunteers trained', 12, 'Met'], ['tom', 'Get three bids on the roof before the board meets', 'The board can decide with real numbers.', 3, 'bids in hand', 2, 'Partway'], ['erin', 'Teach the church two new songs', 'We sing songs we know by heart.', 2, 'songs taught', 2, 'Met'], ['priya', 'Answer every website message within a day', 'The first reply is a new family’s first hello.', 30, 'answered in a day', 27, 'Partway'], ['marcus', 'Start 2 new groups near the north side', 'Nobody should have to drive 30 minutes to belong.', 2, 'groups started', 2, 'Met']], pm = h.aimAdd_(M, -1);
     P.forEach(([w, a, i, g, u, c, r], k) => h.aimPut_({ id: 'O' + k, m: pm, e: E(w), n: h.nameFor_(E(w)), a, i, s: 0, g, u, c, k: 'num', steps: [], r, at: pm + '-01', end: end(pm), ch: r === 'Met' ? [E('dana')] : [], saw: 'x' })); });
   // Growth & Opportunities: last quarter, finished and shared with Luis

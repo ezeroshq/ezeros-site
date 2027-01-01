@@ -70,8 +70,8 @@ fetch('/founders.json', { cache: 'no-store' }).then(r => r.json()).then(f => {
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const p = (f.partners || []).filter(x => x && x.name), left = Math.max(0, (f.spots || 5) - p.length);
   const word = ['no', 'one', 'two', 'three', 'four', 'five'][left] || left;
-  const sb=document.getElementById('spotsBadge'); if(sb) sb.textContent = left ? left + ' OF ' + f.spots + ' FOUNDER SPOTS LEFT · APPLY BY ' + String(f.deadline || 'Dec 31').toUpperCase() : 'FOUNDER SPOTS ARE FULL · JOIN THE WAITLIST';
-  const sl=document.getElementById('spotsLine'); if(sl) sl.textContent = 'FOUNDER CHURCH PROGRAM · ' + (left ? left + ' OF ' + f.spots + ' SPOTS LEFT' : 'FULL') + ' · APPLY BY ' + String(f.deadline || 'Dec 31').toUpperCase() + ', 2026';
+  const sb=document.getElementById('spotsBadge'); if(sb) sb.textContent = left ? left + ' OF ' + f.spots + ' FOUNDER SPOTS LEFT · ' + (f.deadline ? 'APPLY BY ' + String(f.deadline).toUpperCase() : 'APPLY NOW') : 'FOUNDER SPOTS ARE FULL · JOIN THE WAITLIST';
+  const sl=document.getElementById('spotsLine'); if(sl) sl.textContent = 'FOUNDER CHURCH PROGRAM · ' + (left ? left + ' OF ' + f.spots + ' SPOTS LEFT' : 'FULL') + ' · ' + (f.deadline ? 'APPLY BY ' + String(f.deadline).toUpperCase() : 'APPLY NOW');
   if (!p.length) return;
   const list = document.getElementById('partners'); if (!list) return;
   list.innerHTML = '<b>Our founder churches:</b> ' + p.map(x => esc(x.name) + (x.city ? ' (' + esc(x.city) + ')' : '')).join(', ');

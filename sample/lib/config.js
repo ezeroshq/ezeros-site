@@ -48,7 +48,11 @@ export default {
   "prayer": true,
   "huddle": true,
   "calendar_feed": false,
-  "org_chart": true
+  "org_chart": true,
+  "aim": true,
+  "reviews": true,
+  "time_study": true,
+  "feedback": false
  },
  "people": {
   "sam@cedarhill.church": {
@@ -151,6 +155,10 @@ export default {
    "tom@cedarhill.church",
    "priya@cedarhill.church",
    "erin@cedarhill.church"
+  ],
+  "staff_reviews": [
+   "sam@cedarhill.church",
+   "dana@cedarhill.church"
   ]
  },
  "request_links": {
@@ -614,5 +622,15 @@ export default {
    0
   ]
  ],
- "sundays_off_per_year": 5
+ "sundays_off_per_year": 5,
+ "hourly_seed": [
+  [
+   "kayla@cedarhill.church",
+   "Kayla Brooks",
+   15,
+   25,
+   "priya@cedarhill.church",
+   "2025-03-03"
+  ]
+ ]
 };

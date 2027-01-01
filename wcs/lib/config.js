@@ -39,7 +39,6 @@ export default {
   "spark_receipt": false,
   "strikes": false,
   "thermostat": false,
-  "audio": false,
   "monday": false,
   "ask_handbook": false,
   "app_everyone": true,
@@ -566,8 +565,6 @@ export default {
  "thermostat_groups": [],
  "thermostat_fan_match": "",
  "board_meeting_thermostat": "",
- "audio_windows": [],
- "audio_hours_label": "",
  "monday_url": "",
  "monday_my_work_url": "",
  "theme": {

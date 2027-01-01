@@ -36,12 +36,12 @@ h1{font-size:22px;margin:0 0 6px}p{color:#6b6e71;line-height:1.5;margin:0 0 16px
 </style>
 </head>
 <body>
-<script>
+<script data-ez-app>
 // Refresh opens at the top of the HUB, not halfway down (Gage, Dec 20). The page draws itself after it loads, so the
 // browser's own "put you back where you were" lands somewhere in the middle of the new page.
 try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; window.scrollTo(0, 0); } catch (e) {}
 </script>
-<script>
+<script data-ez-app>
 // The loading screen wears your HUB from the start: dark or light, your color and first name, remembered from the last page (Dec 9).
 (function () { try { var L = JSON.parse(localStorage.getItem('ez_bethtest_look') || '{}'), r = document.documentElement.style;
   if (L.acc) r.setProperty('--la', L.acc);
@@ -88,10 +88,14 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
 })();
 </script>
 <div id="app"></div>
-<script>
+<script data-ez-app>
 // Everything stays inside this wrapper: HUB pages written into this document define their own globals (call, show, D...)
 // and would otherwise replace the app's.
 (function () {
+var CSP_NONCE = (function () {
+  var s = document.currentScript, n = s ? (s.nonce || s.getAttribute('nonce') || '') : '';
+  return /^[A-Za-z0-9_-]{22,64}$/.test(n) ? n : '';
+})();
 var CFG = {
   church: 'Bethel',
   domain: 'bethelchurch.online',
@@ -115,6 +119,12 @@ function ezShim(c) {
   // Each page the app draws gets its own copy of this shim. A copy left over from the page before (View as switched in
   // place, Dec 12) must not load the new page's cards: it would load them as the signed-in person, not the one viewed.
   var ezGen = window.__ezGen = (window.__ezGen || 0) + 1, ezLive = function () { return window.__ezGen === ezGen; };
+  var ezN = c.nonce && /^[A-Za-z0-9_-]{22,64}$/.test(c.nonce) ? c.nonce : '', ezNAttr = ezN ? ' nonce="' + ezN + '"' : '';
+  // Fonts never hold a page or a card (see fontsLater): their links start as media=print and go on here once they arrive. A
+  // listener, not an onload on the link, because the planned content security policy blocks inline handlers (issue 691).
+  var fontOn = function (l) { if (l && l.tagName === 'LINK' && l.hasAttribute('data-ezfont') && l.media !== 'all') l.media = 'all'; };
+  document.addEventListener('load', function (e) { fontOn(e.target); }, true);
+  document.addEventListener('DOMContentLoaded', function () { [].forEach.call(document.querySelectorAll('link[data-ezfont]'), function (l) { if (l.sheet) fontOn(l); }); });
   // Saved page copies (Dec 10): at most 40, oldest dropped first, and a full browser drops old copies instead of failing,
   // so the sign-in and settings always have room.
   function ezKeep(L, pre, key, val) {
@@ -162,11 +172,13 @@ function ezShim(c) {
   function post(body) {
     body.session = localStorage.getItem(c.key + '_s') || '';
     if (c.params && c.params.as) body.as = c.params.as;   // View as (admins): look only
+    var noRetry = body.action === 'run' && body.args && body.args.fn === 'guideCopy';
     var b = JSON.stringify(body);
     function go(n) { return (window.EZTIME || top.EZTIME)(c.door, { method: 'POST', body: b }).then(function (r) { return r.text(); }).catch(function (e) {
+      if (noRetry) throw new Error('Couldn\u2019t confirm the copy. Check the list of processes before trying Duplicate again.');
       if (n >= 2) throw new Error('Couldn\u2019t reach the HUB. Check your connection and try again.');
       return new Promise(function (ok) { setTimeout(ok, 700 * (n + 1)); }).then(function () { return go(n + 1); }); }); }
-    return go(0).then(function (t) { var j = JSON.parse(fix(t)); if (j && j.moved && /^https:\/\/(www\.)?ezeros\.com\//.test(j.moved)) { top_.location.replace(j.moved); throw new Error('The HUB moved.'); } return j; });   // the HUB moved to the web app (Bethel move, Dec 19)
+    return go(0).then(function (t) { var j; try { j = JSON.parse(fix(t)); } catch (e) { if (noRetry) throw new Error('Couldn\u2019t confirm the copy. Check the list of processes before trying Duplicate again.'); throw e; } if (j && j.moved && /^https:\/\/(www\.)?ezeros\.com\//.test(j.moved)) { top_.location.replace(j.moved); throw new Error('The HUB moved.'); } return j; });   // the HUB moved to the web app (Bethel move, Dec 19)
   }
   function runner(h) {
     return new Proxy({}, { get: function (_, name) {
@@ -202,14 +214,16 @@ function ezShim(c) {
   // Cards the HUB shows in frames (My PTO, receipts): Safari will not load the Google HUB inside another site, so the
   // app fetches those pages through the door and puts them in the frame itself.
   var top_ = window.top || window;
+  // Same as fontsLater below: a card never sits blank waiting for its fonts.
+  var fontsLater = function (h) { return h.replace(/<link\b(?=[^>]*\bhref=\\?["']https:\/\/(?:fonts\.googleapis\.com|cdn\.jsdelivr\.net)\/)(?=[^>]*\brel=\\?["']stylesheet)(?![^>]*\bmedia=)/gi, '<link data-ezfont media=print'); };
   function hold(html) {
-    return String(html).replace(/(<iframe\b[^>]*?)\ssrc="([^"]*)"/g, function (m, a, u) {
+    return fontsLater(String(html)).replace(/(<iframe\b[^>]*?)\ssrc="([^"]*)"/g, function (m, a, u) {
       return u.replace(/&amp;/g, '&').indexOf(c.hub) === 0 ? a + ' data-ezsrc="' + u + '"' : m; });
   }
   function fill(f, html) {
     f.setAttribute('data-ezready', '1');
     // Smoother touch scrolling for the lists inside cards on iPhone (receipts, budget, church overall).
-    f.srcdoc = '<style>html,body{overscroll-behavior:contain}*{-webkit-overflow-scrolling:touch;touch-action:manipulation}</style><script>(' + ezShim.toString() + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ');<\/script>' + hold(html);
+    f.srcdoc = '<style>html,body{overscroll-behavior:contain}*{-webkit-overflow-scrolling:touch;touch-action:manipulation}</style><script' + ezNAttr + '>(' + ezShim.toString() + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ');<\/script>' + hold(html);
   }
   function loadFrame(f) {
     if (!ezLive()) return;
@@ -220,7 +234,8 @@ function ezShim(c) {
     var key = c.key + '_fr_' + (localStorage.getItem(c.key + '_e') || '') + (c.params && c.params.as ? '_as_' + c.params.as : '') + '_' + q, kept = null;
     try { kept = localStorage.getItem(key); } catch (e) {}
     if (kept) fill(f, kept);
-    post({ action: 'page', args: { page: params.page || 'home', params: params } }).then(function (j) {
+    var pReq = { action: 'page', args: { page: params.page || 'home', params: params } }; if (ezN) pReq.nonce = ezN;
+    post(pReq).then(function (j) {
       if (!j.ok) { if (j.auth) { localStorage.removeItem(c.key + '_s'); top_.location.href = c.app; } return; }
       var html = j.data.html;
       ezKeep(localStorage, c.key, key, html);
@@ -280,6 +295,8 @@ function ezShim(c) {
   window.google = { script: { run: runner({}), host: { close: function () {}, setHeight: function () {}, setWidth: function () {} },
     url: { getLocation: function (cb) { var p = c.params || {}, ps = {}; Object.keys(p).forEach(function (k) { ps[k] = [p[k]]; }); cb({ parameter: p, parameters: ps, hash: '' }); } } } };
   document.addEventListener('click', function (e) {
+    var va = e.target.closest && e.target.closest('[data-ezva]');
+    if (va && window.ezVA) { var act = va.getAttribute('data-ezva'); if (act === 'open') window.ezVA.open(); else if (act === 'exit') window.ezVA.go(''); return; }
     var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
     var raw = (a.getAttribute('href') || '').replace(/&amp;/g, '&'), h = fix(raw);   // any spelling of the HUB address
     if (raw.indexOf(c.app) === 0 && (raw.length === c.app.length || /^[?#]/.test(raw.slice(c.app.length)))) h = c.hub + raw.slice(c.app.length);   // links relink() pointed at the app
@@ -368,8 +385,8 @@ function viewAsBar(name) {
   // Pinned to the bottom so it never sits under Ask Ezer and the photo in the top corner. Switch and Exit never reload.
   return '<style>@media print{#ezvab{display:none!important}body{padding-bottom:0!important}}body{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}.arrbar{bottom:calc(122px + env(safe-area-inset-bottom))!important}html.ezm.ezskin #ezvab{bottom:calc(86px + env(safe-area-inset-bottom))!important}html.ezm.ezskin body{padding-bottom:calc(210px + env(safe-area-inset-bottom))!important}html.ezm.ezskin.skconv #ezvab{bottom:calc(10px + env(safe-area-inset-bottom))!important}</style><div id="ezvab" style="position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483600;background:var(--acc,' + monthColor() + ');color:#fff;font:14px -apple-system,\'Open Sans\',sans-serif;padding:8px 8px 8px 14px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:640px;margin:0 auto">' +
     '<span style="min-width:0;line-height:1.25"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Viewing as ' + esc(name || PARAMS.as) + '</b><span style="font-size:12px;opacity:.9">Look only</span></span><span style="display:flex;gap:6px;flex:none">' +
-    '<button type="button" onclick="ezVA.open()" style="font:inherit;color:#fff;font-weight:700;background:rgba(255,255,255,.2);border:0;border-radius:999px;padding:9px 14px;cursor:pointer">Switch</button>' +
-    '<button type="button" onclick="ezVA.go(\'\')" style="font:inherit;color:#2f3133;font-weight:700;background:#fff;border:0;border-radius:999px;padding:9px 14px;cursor:pointer">Exit</button></span></div>';
+    '<button type="button" data-ezva="open" style="font:inherit;color:#fff;font-weight:700;background:rgba(255,255,255,.2);border:0;border-radius:999px;padding:9px 14px;cursor:pointer">Switch</button>' +
+    '<button type="button" data-ezva="exit" style="font:inherit;color:#2f3133;font-weight:700;background:#fff;border:0;border-radius:999px;padding:9px 14px;cursor:pointer">Exit</button></span></div>';
 }
 // View as: the picker opens at once from the saved list (refreshed quietly), and choosing someone stays on the same page.
 function vaInitials(n) { return String(n || '').replace(/^(Pastor|Pr\.?|Rev\.?|Dr\.?)\s+/i, '').split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(); }
@@ -416,7 +433,7 @@ function viewAsPicker() {
   }).catch(function (e) { if (!data) L.innerHTML = '<p style="padding:8px">' + esc(e.message) + '</p>'; });
 }
 function parseParams() { var p = {}; location.search.replace(/^\?/, '').split('&').forEach(function (kv) { if (!kv) return; var i = kv.indexOf('=');
-  var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i)), v = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); if (k !== 'v') p[k] = v; }); return p; }
+  var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i)), v = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); if (k && k !== '__proto__' && k !== 'constructor' && k !== 'prototype') p[k] = v; }); return p; }
 function vaLoading(name) {
   var t = document.createElement('div');
   t.style.cssText = 'position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483647;background:#2f3133;color:#fff;font:600 14px -apple-system,\'Open Sans\',sans-serif;padding:12px 18px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:nowrap';
@@ -519,16 +536,18 @@ function skinLoader(page, L) {
   var i = Math.floor(Math.random() * TIPS.length);
   appEl().innerHTML = css + '<div id="ezsl" class="' + (desk ? 'dk' : '') + '" role="status" aria-label="Loading ' + esc(title) + '"><div class="pr"><i></i></div><div class="in"><div class="top"><span class="ez" aria-label="Ask Ezer"><svg viewBox="78 70 176 132" width="26" height="20" aria-hidden="true"><path fill="currentColor" d="M233 158 L134 158 C118 158 110 144 104 122 C98 108 80 112 84 128 C88 162 110 194 160 196 C196 198 224 194 233 190 A16 16 0 0 0 233 158 Z"/><path fill="currentColor" d="M142.2890625 148.0H190.7109375V134.5H158.8359375V119.3125H188.2265625V106.09375H158.8359375V91.65625H190.7578125V78.15625H142.2890625Z"/></svg></span><span class="me"></span></div>' +
     '<div class="k">' + esc(CFG.church) + ' · Team HUB</div><h1>' + esc(title) + '</h1>' + body + '<div class="tip" id="ldtip">' + esc(TIPS[i]) + '</div>' +
-    '<div id="ldslow" style="display:none;text-align:center;margin-top:14px;font-size:13px;opacity:.8">Taking longer than usual · <a href="" onclick="location.reload();return false" style="color:' + a + '">Try again</a></div></div>' +
+    '<div id="ldslow" style="display:none;text-align:center;margin-top:14px;font-size:13px;opacity:.8">Taking longer than usual · <a href="" id="ldretry" style="color:' + a + '">Try again</a></div></div>' +
     '<div class="nav">' + tabs.map(function (t) { return '<span class="' + (t[0] === cur ? 'on' : '') + '">' + (t[2] || '<b></b>') + esc(t[1]) + '</span>'; }).join('') + '</div></div>';
+  var rt = document.getElementById('ldretry'); if (rt) rt.addEventListener('click', function (e) { e.preventDefault(); location.reload(); });
   var tip = document.getElementById('ldtip'); if (tip) tip.onclick = function () { i = (i + 1) % TIPS.length; tip.textContent = TIPS[i]; };
   setTimeout(function () { var s = document.getElementById('ldslow'); if (s) s.style.display = 'block'; }, 8000);
-  setTimeout(function () { var box = document.querySelector('#ezsl .in'); if (!box) return;   // still loading: something worth reading
-    // At most one card every 10 minutes; once it shows, it stays up to 4 s (tap to skip) so it can be read (Gage, Dec 14)
+  var box = document.querySelector('#ezsl .in'), learnShow = function (keep) { if (!box || !box.isConnected || box.querySelector('.lc')) return;   // still loading: something worth reading
+    // At most one card every 10 minutes stays up to 4 s (tap to skip) so it can be read (Gage, Dec 14). In between, a load
+    // that is still going after 1.5 s gets a card too, not empty boxes, and it leaves as soon as the page is ready (Dec 29).
     var last = 0; try { last = Number(localStorage.getItem('ez_learn_last')) || 0; } catch (e) {}
-    if (Date.now() - last < 600000) return;
-    try { localStorage.setItem('ez_learn_last', String(Date.now())); } catch (e) {}
-    LEARN_HOLD = Date.now() + 4000;
+    if (keep && Date.now() - last < 600000) { setTimeout(function () { learnShow(false); }, 900); return; }
+    if (keep) { try { localStorage.setItem('ez_learn_last', String(Date.now())); } catch (e) {}
+      LEARN_HOLD = Date.now() + 4000; }
     [].forEach.call(box.querySelectorAll('.g,.two,.tip'), function (el) { el.style.display = 'none'; });
     var w = document.createElement('div'); w.innerHTML = learnHtml(learnNext(), a); var c = w.firstChild; box.insertBefore(c, document.getElementById('ldslow'));
     var nx = function () { if (LEARN_PEND) return learnGo(); var n = document.createElement('div'); n.innerHTML = learnHtml(learnNext(), a); c.parentNode.replaceChild(n.firstChild, c); c = box.querySelector('.lc'); c.onclick = nx; }; c.onclick = nx;
@@ -542,7 +561,8 @@ function skinLoader(page, L) {
         LEARN_HOLD = 0; var cc = document.querySelector('#ezsl .lc'); if (cc) cc.style.display = 'none';   // still loading: the card goes, the page comes when ready
         [].forEach.call(document.querySelectorAll('#ezsl .in .g,#ezsl .in .two'), function (el) { el.style.display = ''; }); };
       sl.addEventListener('pointerdown', press); sl.addEventListener('pointerup', lift); sl.addEventListener('pointercancel', lift); sl.addEventListener('pointerleave', lift);
-      sl.addEventListener('contextmenu', function (e) { if (LEARN_PAUSED) e.preventDefault(); }); } }, 600);
+      sl.addEventListener('contextmenu', function (e) { if (LEARN_PAUSED) e.preventDefault(); }); } };
+  setTimeout(function () { learnShow(true); }, 600);
 }
 function loader(page) {
   var L = {}; try { L = JSON.parse(store('_look') || '{}'); } catch (e) {}
@@ -555,8 +575,9 @@ function loader(page) {
   else h += '<div class="sk g"><div class="ln" style="width:45%;height:18px;margin:0"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:60%"></div></div><div class="sk g" style="height:110px"></div><div class="sk g" style="height:80px"></div>';
   var i = Math.floor(Math.random() * TIPS.length);
   h += '<div class="ldtip" id="ldtip" role="button" tabindex="0"><small>DID YOU KNOW?</small><p id="ldtt">' + esc(TIPS[i]) + '</p><div class="n"><span id="ldtc">' + (i + 1) + ' of ' + TIPS.length + '</span><span>Tap for another →</span></div></div>' +
-    '<div class="ldpg"><i></i></div><div class="ldslow" id="ldslow">Still working… <button onclick="location.reload()">Try again</button></div><div style="text-align:center;font-size:12px;opacity:.55;margin-top:18px">Team HUB · an EzerOS app</div></div>';
+    '<div class="ldpg"><i></i></div><div class="ldslow" id="ldslow">Still working… <button type="button" id="ldretry">Try again</button></div><div style="text-align:center;font-size:12px;opacity:.55;margin-top:18px">Team HUB · an EzerOS app</div></div>';
   appEl().innerHTML = h;
+  var rt = document.getElementById('ldretry'); if (rt) rt.addEventListener('click', function () { location.reload(); });
   var next = function () { var t = document.getElementById('ldtt'); if (!t) return false; i = (i + 1) % TIPS.length; t.textContent = TIPS[i]; document.getElementById('ldtc').textContent = (i + 1) + ' of ' + TIPS.length; return true; };
   var tipEl = document.getElementById('ldtip'); if (tipEl) tipEl.onclick = next;
   var tick = setInterval(function () { if (!next()) clearInterval(tick); }, 6000);
@@ -564,6 +585,10 @@ function loader(page) {
 }
 var LEARN_HOLD = 0, LEARN_PEND = null, LEARN_T = 0, LEARN_PAUSED = false, LEARN_PRESS = 0, LEARN_SWALLOW = false;
 function learnGo() { if (LEARN_PAUSED) return; var h = LEARN_PEND; LEARN_PEND = null; LEARN_HOLD = 0; clearTimeout(LEARN_T); if (h != null) render(h); }
+// The page shows right away in the phone's own font and switches when the HUB's fonts arrive (Dec 29). The browser used to
+// hold a whole page blank until Google's font list answered, after the loading screen was already gone: an empty screen on
+// a slow signal. No quotes in what it adds: some pages keep a <link> inside a script's text.
+var fontsLater = function (h) { return h.replace(/<link\b(?=[^>]*\bhref=\\?["']https:\/\/(?:fonts\.googleapis\.com|cdn\.jsdelivr\.net)\/)(?=[^>]*\brel=\\?["']stylesheet)(?![^>]*\bmedia=)/gi, '<link data-ezfont media=print'); };
 function render(html) {
   if ((LEARN_HOLD > Date.now() || LEARN_PAUSED) && document.getElementById('ezsl')) {   // a card is up: let it be read, up to 4 s, tap to go now
     var first = LEARN_PEND == null; LEARN_PEND = html; if (!first) return;
@@ -572,11 +597,12 @@ function render(html) {
     if (sl && sl.parentNode) sl.parentNode.insertBefore(r, sl); if (sl) sl.style.display = 'none';
     LEARN_T = setTimeout(learnGo, Math.max(0, left)); return;
   }
-  html = fixLinks(html); lookSave(html);
-  var c = Object.assign({}, CFG, { pages: JSON.parse(store('_pages') || '["home"]'), params: PARAMS });
+  html = fontsLater(fixLinks(html)); lookSave(html);
+  var c = Object.assign({}, CFG, { pages: JSON.parse(store('_pages') || '["home"]'), params: PARAMS, nonce: CSP_NONCE });
   var tags = ['<meta name="apple-mobile-web-app-capable" content="yes">', '<meta name="mobile-web-app-capable" content="yes">', '<meta name="apple-mobile-web-app-title" content="Team HUB">',
     '<link rel="manifest" href="bethelchurch-app.webmanifest">', '<link rel="apple-touch-icon" href="bethelchurch-icon-180.png?v=2">', '<link rel="icon" type="image/png" href="bethelchurch-icon-192.png?v=2">'].join('');
-  var shim = tags + '<script>(' + ezShim.toString() + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ');<\/script>';
+  var nAttr = CSP_NONCE ? ' nonce="' + CSP_NONCE + '"' : '';
+  var shim = tags + '<script' + nAttr + '>(' + ezShim.toString() + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ');<\/script>';
   html = html.replace(/(<iframe\b[^>]*?)\ssrc="([^"]*)"/g, function (m, a, u) { return u.replace(/&amp;/g, '&').indexOf(CFG.hub) === 0 ? a + ' data-ezsrc="' + u + '"' : m; });
   html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (m) { return m + shim; }) : shim + html;
   if (PARAMS.as) html = /<body[^>]*>/i.test(html) ? html.replace(/<body[^>]*>/i, function (m) { return m + viewAsBar(VA_NAME); }) : viewAsBar(VA_NAME) + html;
@@ -606,13 +632,12 @@ function show() {
   function toGoogle() { var q = location.search.replace(/([?&])v=[^&]*&?/, '$1').replace(/[?&]$/, ''); location.replace(CFG.hub + q); }
   // Pages that refresh themselves (home, and the fast pages) open from the kept copy. Others open from it too but are
   // swapped for the fresh page when it arrives; pages where people edit settings always load fresh.
-  var SELF = ['home', 'board', 'budget', 'reimb'], NOKEEP = ['settings', 'staff', 'passwords', 'packet', 'decide'];   // Passwords always opens fresh: a kept copy was swapped mid-tap (Dec 20); packet: a private PDF is never kept on the phone; decide: always today's status
+  var SELF = ['home', 'board', 'budget', 'reimb'], NOKEEP = ['settings', 'staff', 'look', 'passwords', 'packet', 'decide', 'rampsetup', 'tools', 'toolsetup'];   // Passwords always opens fresh: a kept copy was swapped mid-tap (Dec 20); packet: a private PDF is never kept on the phone; decide: always today's status; look: Light/Dark reload never flashes a kept copy
   var saved = NOKEEP.indexOf(PAGE) < 0 ? store(homeKey()) : null;
-  // a copy kept from the Classic look isn't shown to someone on the New Look (View As used to flash the old page, Dec 14)
-  var LK0 = {}; try { LK0 = JSON.parse(store('_look') || '{}'); } catch (e) {}
-  if (saved && LK0.skin && saved.indexOf('id="ezskincss"') < 0) saved = null;
+  // a page kept from the retired Classic look is never shown (issue 883)
+  if (saved && saved.indexOf('id="ezskincss"') < 0) saved = null;
   if (saved) render(saved); else loader(PAGE);
-  call('page', { args: { page: PAGE, params: PARAMS } }).then(function (d) {
+  call('page', Object.assign({ args: { page: PAGE, params: PARAMS } }, CSP_NONCE ? { nonce: CSP_NONCE } : {})).then(function (d) {
     if (d.pages) store('_pages', JSON.stringify(d.pages));
     if (d.tester === false && !PARAMS.as) { store('_t', '0'); toGoogle(); return; }   // not using the app yet: the Google HUB
     if (d.tester) store('_t', '1');
@@ -626,7 +651,7 @@ function show() {
     if (!saved || (SELF.indexOf(PAGE) < 0 && keep !== saved) || sig(keep) !== sig(saved)) render(html);
     if (PAGE === 'home' && !PARAMS.as) setTimeout(pushSetup, 2500);
     if (PARAMS.viewas && !PARAMS.as) setTimeout(viewAsPicker, 300);
-  }).catch(function (e) { if (/not in the app/.test(e.message)) { toGoogle(); return; } if (e.message !== 'signin' && !saved) appEl().innerHTML = '<div class="card"><p class="err">' + esc(e.message) + '</p><p><button onclick="location.reload()" style="border:0;background:#E97B5F;color:#fff;font-weight:700;border-radius:12px;padding:12px 22px;font-size:16px">Try again</button></p></div>'; });
+  }).catch(function (e) { if (/not in the app/.test(e.message)) { toGoogle(); return; } if (e.message !== 'signin' && !saved) { appEl().innerHTML = '<div class="card"><p class="err">' + esc(e.message) + '</p><p><button type="button" id="ezretry" style="border:0;background:#E97B5F;color:#fff;font-weight:700;border-radius:12px;padding:12px 22px;font-size:16px">Try again</button></p></div>'; var rb = document.getElementById('ezretry'); if (rb) rb.addEventListener('click', function () { location.reload(); }); } });
 }
 // ── Notifications and the number on the icon (ezeros-sw.js + Push.gs) ──
 // iPhone allows them only for the app saved to the home screen, and asks once, after a tap.
@@ -706,7 +731,7 @@ function startOnce() { if (started) return; started = true; setTimeout(start, 0)
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startOnce, { once: true }); else startOnce();
 })();
 </script>
-<script>/* EzerOS master admin (Console > Open as EzerOS admin): a bar on top while signed in that way; Exit ends it. The page
+<script data-ez-app>/* EzerOS master admin (Console > Open as EzerOS admin): a bar on top while signed in that way; Exit ends it. The page
    rewrites itself as it loads, so the bar puts itself back each second. */
 (function(){try{var m=localStorage.getItem('ez_app_master'),c=localStorage.getItem('ez_app_church');if(!m||m!==c)return;
 function put(){if(!document.body||document.getElementById('ezMasterBar'))return;var b=document.createElement('div');b.id='ezMasterBar';

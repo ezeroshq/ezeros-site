@@ -6,11 +6,18 @@ import { seedSample } from './seed-data.js';
 import { lookNow, lookRestore, lookKeep } from './look.js';
 import config from './config.js';
 import sample from './sample.js';
+import { VERSION } from '../dist/hub.mjs';
 const ME = sample.me, KEY = sample.key;
 const church = { workbook: new Workbook(memoryStorage(), { mainId: 'MAIN' }), props: Object.assign(settingsProps(config), { PW_SHEET: 'PWBOOK' }), cache: new Map(),
   tz: 'America/New_York', hubUrl: 'https://hub.sample/exec', owner: ME, overrides: sampleOverrides, calendar: [] };
 const t0 = performance.now();
-seedSample(church, new Date());
+// A framed sample keeps what you change in this browser (Start Over clears it); the others are made up fresh on every page.
+const KEEP = KEY + '_church', DAYS = 3 * 864e5;
+let kept = null; if (sample.framed) try { kept = JSON.parse(localStorage.getItem(KEEP) || 'null'); if (!kept || kept.v !== VERSION || Date.now() - kept.at > DAYS) kept = null; } catch (e) { kept = null; }
+if (kept) { Object.keys(church.props).forEach(k => delete church.props[k]); Object.assign(church.props, kept.props); church.workbook = new Workbook(memoryStorage(kept.data), { mainId: 'MAIN' }); church.calendar.push(...kept.cal); }
+else seedSample(church, new Date());
+const startedAt = kept ? kept.at : Date.now(), keepAll = () => { if (sample.framed) try { localStorage.setItem(KEEP, JSON.stringify({ v: VERSION, at: startedAt, props: church.props, data: church.workbook.storage.data, cal: church.calendar })); } catch (e) {} };
+window.EZOVER = () => { try { Object.keys(localStorage).forEach(k => { if (k.indexOf(KEY) === 0 || k === 'ez_campus') localStorage.removeItem(k); }); } catch (e) {} location.reload(); };
 // The sample is made up fresh on every page, but the visitor's look choices (photo, tabs, More order, light or dark and color)
 // stay in their own browser so a switch sticks while they look around.
 const LOOK = KEY + '_skinprefs'; let store = { getItem: () => null, setItem() {} }; try { store = localStorage || store; } catch (e) {}
@@ -25,6 +32,8 @@ window.EZDOOR = (url, opts) => new Promise(ok => setTimeout(() => {
   if (body.action === 'login') { ok(new Response(JSON.stringify({ ok: true, data: { session: s.value, email: ME, days: 30, tester: true } }))); return; }
   const was = lookNow(church.props), r = runHub(church, '', hub => hub.doPost({ postData: { contents: JSON.stringify(body) } }).getContent());
   lookKeep(church.props, was, store, LOOK);
+  if (body.action === 'run') keepAll();
+  if (window.framedText && r.ok && body.action === 'page') { const j = JSON.parse(r.value); if (j.data && j.data.html) { j.data.html = window.framedText(j.data.html); r.value = JSON.stringify(j); } }
   ok(new Response(r.ok ? r.value : JSON.stringify({ ok: false, error: r.needsGoogle ? 'That part of the HUB is turned off in the sample.' : r.error })));
 }, 30));
 window.EZREADY_OK();

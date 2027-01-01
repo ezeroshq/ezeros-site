@@ -8,7 +8,7 @@ import { zonedDateClass } from './dates.js';
 /**
  * church: { workbook, props, cache, tz, hubUrl, owner, saveProps(props) }
  * job(hub, ctx) does the work with the HUB's functions (hub.doGet, hub.doPost, hub.chatPoll, ...).
- * Returns { ok, value, error, needs: [Google services it tried], outbox: [emails to send], ms }
+ * Returns { ok, value, error, needs: [Google services it tried], outbox: [emails to send], pushes: [phone app notifications], ms }
  */
 export function runHub(church, viewer, job, opts) {
   const t0 = Date.now(), before = JSON.stringify(church.props);
@@ -38,7 +38,7 @@ export function runHub(church, viewer, job, opts) {
   }
   const tabs = church.workbook.flush();
   if (ctx.propsChanged && church.saveProps) church.saveProps(church.props);
-  return { ok: true, value, needs, outbox: ctx.outbox, tabsSaved: tabs, ms: Date.now() - t0 };
+  return { ok: true, value, needs, outbox: ctx.outbox, pushes: ctx.pushes || [], tabsSaved: tabs, ms: Date.now() - t0 };
 }
 
 /** Settings go into Script Properties in 8,000-character pieces, exactly as the Google version keeps them. */

@@ -1,1 +1,1 @@
-export default {"me":"rachel.carter@wcs.demo","key":"ez_wcsdemo"};
+export default {"me":"rachel.carter@wcs.demo","key":"ez_wcsdemo","framed":false};

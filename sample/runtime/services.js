@@ -1,7 +1,8 @@
 // Stand-ins for the Google services the HUB code calls, so the same code runs on the EzerOS server.
 //   Fast, local:   SpreadsheetApp (sheets.js), PropertiesService, CacheService, LockService, Utilities, Session,
 //                  HtmlService, ContentService, ScriptApp (address and timers)
-//   Sent later:    MailApp (queued, sent by the server after the answer goes back)
+//   Sent later:    MailApp (queued, sent by the server after the answer goes back), EzPush (phone app notifications,
+//                  queued the same way and sent by server/worker/push.js; Google has no EzPush)
 //   Still Google:  UrlFetchApp, CalendarApp, DriveApp, Maps. While a church is moving over, a request that needs one
 //                  of these is noted in ctx.needs and is handed to the church's Google version instead (worker.js).
 import * as C from './crypto.js';
@@ -16,7 +17,7 @@ export class NeedsGoogle extends Error {
  *        needs [], templates (filled in by the built hub), owner }
  */
 export function makeServices(ctx) {
-  ctx.needs = ctx.needs || []; ctx.outbox = ctx.outbox || []; ctx.propsChanged = false;
+  ctx.needs = ctx.needs || []; ctx.outbox = ctx.outbox || []; ctx.pushes = ctx.pushes || []; ctx.propsChanged = false;
   const need = what => { ctx.needs.push(what); return new NeedsGoogle(what); };
   const google = what => new Proxy(function () {}, { get: (t, k) => (k === 'then' || typeof k === 'symbol') ? undefined : google(what + '.' + String(k)), apply: () => { throw need(what); } });
 
@@ -119,11 +120,16 @@ export function makeServices(ctx) {
     getRemainingDailyQuota: () => 1000
   };
 
+  // ── Phone app notifications (Push.gs): queued like mail. Only the phone's address and badge count go along (no message bodies). ──
+  const EzPush = {
+    send: m => { if (m && (m.native === 'apns' || m.native === 'fcm') && m.token) ctx.pushes.push({ native: m.native, token: String(m.token), count: Math.max(0, Math.min(999, Number(m.count) || 0)) }); }
+  };
+
   const Logger = { log: (...a) => { (ctx.log || (ctx.log = [])).push(a.map(String).join(' ')); }, clear: () => {}, getLog: () => (ctx.log || []).join('\n') };
   const MimeType = { GOOGLE_SHEETS: 'application/vnd.google-apps.spreadsheet', GOOGLE_DOCS: 'application/vnd.google-apps.document', PDF: 'application/pdf', PNG: 'image/png', JPEG: 'image/jpeg', PLAIN_TEXT: 'text/plain', HTML: 'text/html', CSV: 'text/csv', FOLDER: 'application/vnd.google-apps.folder', MICROSOFT_WORD: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
 
   return {
-    SpreadsheetApp: ctx.workbook.app(), PropertiesService, CacheService, LockService, Utilities, Session, HtmlService, ContentService, ScriptApp, MailApp, Logger, MimeType,
+    SpreadsheetApp: ctx.workbook.app(), PropertiesService, CacheService, LockService, Utilities, Session, HtmlService, ContentService, ScriptApp, MailApp, EzPush, Logger, MimeType,
     UrlFetchApp: google('UrlFetchApp'), CalendarApp: google('CalendarApp'), DriveApp: google('DriveApp'), Maps: google('Maps'), GmailApp: google('GmailApp'),
     DocumentApp: google('DocumentApp'), Drive: google('Drive'), Calendar: google('Calendar'), AdminDirectory: google('AdminDirectory'), People: google('People')
   };

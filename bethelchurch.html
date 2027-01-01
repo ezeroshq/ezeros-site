@@ -39,12 +39,14 @@ h1{font-size:22px;margin:0 0 6px}p{color:#6b6e71;line-height:1.5;margin:0 0 16px
 </style>
 </head>
 <body>
-<script>
+<script data-ez-app>
+/* Inside the Team HUB phone app (mobile/) only: the app's extras (native.js). The website never loads it. */
+if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) document.write('<script src="/app/native.js"><\/script>');
 // Refresh opens at the top of the HUB, not halfway down (Gage, Dec 20). The page draws itself after it loads, so the
 // browser's own "put you back where you were" lands somewhere in the middle of the new page.
 try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; window.scrollTo(0, 0); } catch (e) {}
 </script>
-<script>
+<script data-ez-app>
 var ezPreset = {"id": "bethelchurch", "name": "Bethel"};   // a church's own page sets this (tools/web-app-churches.json)
 // This tab's church (Dec 28): with two churches open, the other tab's church used to take this one over on its next page.
 var ezTab = ezPreset || (function () { var t = null; try { t = JSON.parse(sessionStorage.getItem('ez_tab_church') || 'null'); } catch (e) {}
@@ -52,21 +54,32 @@ var ezTab = ezPreset || (function () { var t = null; try { t = JSON.parse(sessio
   try { return { id: localStorage.getItem('ez_app_church') || '', name: localStorage.getItem('ez_app_church_name') || '' }; } catch (e) { return { id: '', name: '' }; } })();
 function ezKeepTab(id, name) { ezTab = { id: id, name: name || id }; try { sessionStorage.setItem('ez_tab_church', JSON.stringify(ezTab)); } catch (e) {} }
 // The loading screen wears your HUB from the start: dark or light, your color and first name, remembered from the last page (Dec 9).
-(function () { try { var L = JSON.parse(localStorage.getItem('ez_app_' + (ezTab.id || '') + '_look') || '{}'), r = document.documentElement.style;
+(function () { try { var L = JSON.parse(localStorage.getItem('ez_app_' + (/^[a-z0-9-]+\.ezeros\.app$/.test(location.hostname) ? location.hostname.split('.')[0] : (ezTab.id || '')) + '_look') || '{}'), r = document.documentElement.style;
   if (L.acc) r.setProperty('--la', L.acc);
   if (L.dark) { r.setProperty('--lt', '#ecebe8'); r.setProperty('--lc', '#26282a'); r.setProperty('--lk', '#34373a'); r.setProperty('--lsh', 'rgba(255,255,255,.06)'); document.documentElement.style.background = '#1b1c1e';
     document.write('<style>body{background:#1b1c1e!important}</style>'); var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', '#1b1c1e'); }
 } catch (e) {} })();
 </script>
 <div id="app"></div>
-<script>
+<script data-ez-app>
 // Everything stays inside this wrapper: HUB pages written into this document define their own globals (call, show, D...)
 // and would otherwise replace the app's.
 (function () {
+var CSP_NONCE = (function () {
+  var s = document.currentScript, n = s ? (s.nonce || s.getAttribute('nonce') || '') : '';
+  return /^[A-Za-z0-9_-]{22,64}$/.test(n) ? n : '';
+})();
 var W = 'https://ezeros-bethel-test.gage-c0c.workers.dev';   // the EzerOS server
+// Church web addresses (step 4, Kyle's plan): at <church>.ezeros.app the app talks only to its own address. The session
+// lives in a __Host- HttpOnly cookie the page can't read; each call carries the CSRF header, and sign-in goes through
+// login.ezeros.app (/auth/start). Nothing about the session is kept in localStorage there.
+var HOSTED = /^[a-z0-9-]+\.ezeros\.app$/.test(location.hostname);
+var NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+if (HOSTED) W = location.origin;
+window.EZ_DOOR_BASE = W;
 var PRESET = ezPreset;
 if (PRESET) try { localStorage.setItem('ez_app_church', PRESET.id); localStorage.setItem('ez_app_church_name', PRESET.name); } catch (e) {}
-var CHURCH = ezTab.id;
+var CHURCH = HOSTED ? location.hostname.split('.')[0] : ezTab.id;
 var CFG = {
   church: ezTab.name || 'EzerOS',
   domain: '',
@@ -76,11 +89,13 @@ var CFG = {
   doorId: 'no-google-door', hub: location.origin + '/app/hub', hubId: 'no-google-hub',   // the HUB's own address (native.js hubUrl); must differ from the app page or links relink forever
   clientId: '855217310153-ac7ul6ghe1nsqqfo3hrg5qd77h0qe1s6.apps.googleusercontent.com',
   key: 'ez_app_' + CHURCH,
-  app: location.origin + location.pathname
+  app: location.origin + location.pathname,
+  hosted: HOSTED,
+  native: NATIVE
 };
 CFG.door = CFG.server;
 if (CHURCH) ezKeepTab(CHURCH, CFG.church);
-function setChurch(c) { try { localStorage.setItem('ez_app_church', c.id); localStorage.setItem('ez_app_church_name', c.short || c.name); } catch (e) {}
+function setChurch(c) { if (HOSTED && c && c.id !== CHURCH) return; try { localStorage.setItem('ez_app_church', c.id); localStorage.setItem('ez_app_church_name', c.short || c.name); } catch (e) {}
   ezKeepTab(c.id, c.short || c.name);
   try { localStorage.removeItem('ez_app_' + c.id + '_m'); if (localStorage.getItem('ez_app_master') === c.id) localStorage.removeItem('ez_app_master'); } catch (e) {}   // their own sign-in, not an EzerOS admin's
   CHURCH = c.id; CFG.church = c.short || c.name; CFG.key = 'ez_app_' + c.id; CFG.door = CFG.server = W + '/app/door?church=' + encodeURIComponent(c.id); }
@@ -91,6 +106,12 @@ function ezShim(c) {
   // Each page the app draws gets its own copy of this shim. A copy left over from the page before (View as switched in
   // place, Dec 12) must not load the new page's cards: it would load them as the signed-in person, not the one viewed.
   var ezGen = window.__ezGen = (window.__ezGen || 0) + 1, ezLive = function () { return window.__ezGen === ezGen; };
+  var ezN = c.nonce && /^[A-Za-z0-9_-]{22,64}$/.test(c.nonce) ? c.nonce : '', ezNAttr = ezN ? ' nonce="' + ezN + '"' : '';
+  // Fonts never hold a page or a card (see fontsLater): their links start as media=print and go on here once they arrive. A
+  // listener, not an onload on the link, because the planned content security policy blocks inline handlers (issue 691).
+  var fontOn = function (l) { if (l && l.tagName === 'LINK' && l.hasAttribute('data-ezfont') && l.media !== 'all') l.media = 'all'; };
+  document.addEventListener('load', function (e) { fontOn(e.target); }, true);
+  document.addEventListener('DOMContentLoaded', function () { [].forEach.call(document.querySelectorAll('link[data-ezfont]'), function (l) { if (l.sheet) fontOn(l); }); });
   // Saved page copies (Dec 10): at most 40, oldest dropped first, and a full browser drops old copies instead of failing,
   // so the sign-in and settings always have room.
   function ezKeep(L, pre, key, val) {
@@ -125,7 +146,7 @@ function ezShim(c) {
         T.location.reload(); } else hide(); });
   })();
   // Any spelling of the door or HUB address (Google gives a few) becomes the one HUB address the app knows.
-  function fix(t) { return String(t).replace(/(^|["'(=\s])undefined\?/g, function (m, a) { return a + c.hub + '?'; }).split(c.gdoor || c.door).join(c.hub).replace(new RegExp('https://script\\.google\\.com/[^"\'\\s]*(?:' + c.doorId + '|' + c.hubId + ')/exec', 'g'), c.hub); }
+  function fix(t) { var s = String(t).replace(/(^|["'(=\s])undefined\?/g, function (m, a) { return a + c.hub + '?'; }).split(c.gdoor || c.door).join(c.hub).replace(new RegExp('https://script\\.google\\.com/[^"\'\\s]*(?:' + c.doorId + '|' + c.hubId + ')/exec', 'g'), c.hub); return c.hosted ? s.split('https://ezeros.com/app/hub').join(c.hub) : s; }
   // Every HUB link on the page points at the app itself (EzerOS.com), not the Google address ('decide' and 'packet'
   // too since Dec 20: the app shows them). Then a tap that the click catcher below misses (iPhone link previews, long press,
   // a new tab) still opens the app: the Google address opened Google Drive's "Sorry, unable to open the file" on iPhone (Dec 10).
@@ -136,11 +157,13 @@ function ezShim(c) {
   }
   function relink(root) { try { [].forEach.call((root || document).querySelectorAll('a[href]'), function (a) { var u = appHref(a.getAttribute('href')); if (u) a.setAttribute('href', u); }); } catch (e) {} }
   function post(body) {
-    body.session = localStorage.getItem(c.key + '_s') || '';
+    var ezNat = typeof window !== 'undefined' ? (window.EZ_NATIVE || (function () { try { return window.top && window.top.EZ_NATIVE; } catch (e) { return null; } })()) : null;
+    if (ezNat && ezNat.isLocked && ezNat.isLocked()) return Promise.reject(new Error('locked'));
+    body.session = c.hosted ? 'cookie' : (c.native ? ((ezNat && ezNat.getSession && ezNat.getSession(String(c.key || '').replace(/^ez_app_/, ''))) || '') : (localStorage.getItem(c.key + '_s') || ''));   // hosted: cookie; native: hardware-backed SecureSession
     if (c.params && c.params.as) body.as = c.params.as;   // View as (admins): look only
     var noRetry = body.action === 'run' && body.args && body.args.fn === 'guideCopy';
-    var b = JSON.stringify(body);
-    function go(n) { return fetch(c.door, { method: 'POST', body: b }).then(function (r) { return r.text(); }).catch(function (e) {
+    var b = JSON.stringify(body), hd = c.hosted ? { 'x-ez-csrf': (document.cookie.match(/(?:^|; )__Host-ez_csrf=([^;]+)/) || [])[1] || '' } : {};
+    function go(n) { return fetch(c.door, { method: 'POST', body: b, headers: hd }).then(function (r) { return r.text(); }).catch(function (e) {
       if (noRetry) throw new Error('Couldn\u2019t confirm the copy. Check the list of processes before trying Duplicate again.');
       if (n >= 2) throw new Error('Couldn\u2019t reach the HUB. Check your connection and try again.');
       return new Promise(function (ok) { setTimeout(ok, 700 * (n + 1)); }).then(function () { return go(n + 1); }); }); }
@@ -155,7 +178,7 @@ function ezShim(c) {
         var args = [].slice.call(arguments);
         post({ action: 'run', args: { fn: name, args: args } }).then(function (j) {
           if (j.ok) { if (h.ok) h.ok(j.data, h.u); return; }
-          if (j.auth) { localStorage.removeItem(c.key + '_s'); top_.location.href = c.app + (c.retQ || ''); return; }
+          if (j.auth) { if (!c.native) localStorage.removeItem(c.key + '_s'); if (top_.EZ_NATIVE && top_.EZ_NATIVE.onAuthFail) top_.EZ_NATIVE.onAuthFail(String(c.key || '').replace(/^ez_app_/, '')); top_.location.href = (c.hosted ? '/auth/start' : c.app) + (c.retQ || ''); return; }
           if (h.fail) h.fail(new Error(j.error || 'Something went wrong.'), h.u); else setTimeout(function () { throw new Error(name + ': ' + (j.error || 'failed')); });
         }).catch(function (e) { if (h.fail) h.fail(e, h.u); });
       };
@@ -181,7 +204,7 @@ function ezShim(c) {
   // app fetches those pages through the door and puts them in the frame itself.
   var top_ = window.top || window;
   // Same as fontsLater below: a card never sits blank waiting for its fonts.
-  var fontsLater = function (h) { return h.replace(/<link\b(?=[^>]*\bhref=\\?["']https:\/\/(?:fonts\.googleapis\.com|cdn\.jsdelivr\.net)\/)(?=[^>]*\brel=\\?["']stylesheet)(?![^>]*\bmedia=)/gi, '<link media=print onload=this.media=/all/.source'); };
+  var fontsLater = function (h) { return h.replace(/<link\b(?=[^>]*\bhref=\\?["']https:\/\/(?:fonts\.googleapis\.com|cdn\.jsdelivr\.net)\/)(?=[^>]*\brel=\\?["']stylesheet)(?![^>]*\bmedia=)/gi, '<link data-ezfont media=print'); };
   function hold(html) {
     return fontsLater(String(html)).replace(/(<iframe\b[^>]*?)\ssrc="([^"]*)"/g, function (m, a, u) {
       return u.replace(/&amp;/g, '&').indexOf(c.hub) === 0 ? a + ' data-ezsrc="' + u + '"' : m; });
@@ -189,7 +212,7 @@ function ezShim(c) {
   function fill(f, html) {
     f.setAttribute('data-ezready', '1');
     // Smoother touch scrolling for the lists inside cards on iPhone (receipts, budget, church overall).
-    f.srcdoc = '<style>html,body{overscroll-behavior:contain}*{-webkit-overflow-scrolling:touch;touch-action:manipulation}</style><script>(' + ezShim.toString() + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ');<\/script>' + hold(html);
+    f.srcdoc = '<style>html,body{overscroll-behavior:contain}*{-webkit-overflow-scrolling:touch;touch-action:manipulation}</style><script' + ezNAttr + '>(' + ezShim.toString() + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ');<\/script>' + hold(html);
   }
   function loadFrame(f) {
     if (!ezLive()) return;
@@ -198,12 +221,13 @@ function ezShim(c) {
     q.split('&').forEach(function (kv) { if (!kv) return; var i = kv.indexOf('='); params[decodeURIComponent(i < 0 ? kv : kv.slice(0, i))] = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); });
     if (c.params && c.params.look) params.look = c.params.look;   // a one-off look (audit, previews) carries into the cards
     var key = c.key + '_fr_' + (localStorage.getItem(c.key + '_e') || '') + (c.params && c.params.as ? '_as_' + c.params.as : '') + '_' + q, kept = null;
-    try { kept = localStorage.getItem(key); } catch (e) {}
+    if (!c.hosted && !c.native) { try { kept = localStorage.getItem(key); } catch (e) {} }   // hosted/native: cards are never kept on the device
     if (kept) fill(f, kept);
-    post({ action: 'page', args: { page: params.page || 'home', params: params } }).then(function (j) {
-      if (!j.ok) { if (j.auth) { localStorage.removeItem(c.key + '_s'); top_.location.href = c.app + (c.retQ || ''); } return; }
+    var pReq = { action: 'page', args: { page: params.page || 'home', params: params } }; if (c.hosted && ezN) pReq.nonce = ezN;
+    post(pReq).then(function (j) {
+      if (!j.ok) { if (j.auth) { if (!c.native) localStorage.removeItem(c.key + '_s'); if (top_.EZ_NATIVE && top_.EZ_NATIVE.onAuthFail) top_.EZ_NATIVE.onAuthFail(String(c.key || '').replace(/^ez_app_/, '')); top_.location.href = (c.hosted ? '/auth/start' : c.app) + (c.retQ || ''); } return; }
       var html = j.data.html;
-      ezKeep(localStorage, c.key, key, html);
+      if (!c.hosted && !c.native) ezKeep(localStorage, c.key, key, html);
       if (html !== kept) fill(f, html);
     }).catch(function () {});
   }
@@ -260,6 +284,8 @@ function ezShim(c) {
   window.google = { script: { run: runner({}), host: { close: function () {}, setHeight: function () {}, setWidth: function () {} },
     url: { getLocation: function (cb) { var p = c.params || {}, ps = {}; Object.keys(p).forEach(function (k) { ps[k] = [p[k]]; }); cb({ parameter: p, parameters: ps, hash: '' }); } } } };
   document.addEventListener('click', function (e) {
+    var va = e.target.closest && e.target.closest('[data-ezva]');
+    if (va && window.ezVA) { var act = va.getAttribute('data-ezva'); if (act === 'open') window.ezVA.open(); else if (act === 'exit') window.ezVA.go(''); return; }
     var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
     var raw = (a.getAttribute('href') || '').replace(/&amp;/g, '&'), h = fix(raw);   // any spelling of the HUB address
     if (raw.indexOf(c.app) === 0 && (raw.length === c.app.length || /^[?#]/.test(raw.slice(c.app.length)))) h = c.hub + raw.slice(c.app.length);   // links relink() pointed at the app
@@ -282,15 +308,30 @@ var BOOT_ROOT = document.documentElement.getAttribute('style') || '';
 function appEl() {
   var a = document.getElementById('app'); if (a && a.isConnected) return (app = a);
   document.open(); document.write('<!DOCTYPE html><html style="' + esc(BOOT_ROOT) + '"><head>' + BOOT_HEAD + '</head><body><div id="app"></div></body></html>'); document.close();
-  window.onpopstate = vaPop;
+  window.onpopstate = vaPop; window.addEventListener('storage', ezOutSeen); window.addEventListener('pageshow', ezBackSeen);
   return (app = document.getElementById('app'));
 }
 function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-function store(k, v) { try { if (v === undefined) return localStorage.getItem(CFG.key + k); if (v === null) localStorage.removeItem(CFG.key + k); else localStorage.setItem(CFG.key + k, v); } catch (e) { return null; } }
+function hostedIn() { return /(?:^|; )__Host-ez_csrf=/.test(document.cookie); }   // set with the session at sign-in; gone means signed out
+// Hosted: View As names (_van_), the staff list (_val_) and recent picks (_var_) stay in this page's memory only. Hosted mode
+// never stores _e, so saved ones would be shared by everyone who signs in on this device (Kyle, PR 277 Dec 28-29); any left
+// from before are cleared at startup.
+var VAN_MEM = {}, VAN_SWEPT = false;
+function store(k, v) { if (HOSTED && k === '_s') return v === undefined ? (hostedIn() ? 'cookie' : '') : null;   // hosted: the session is the HttpOnly cookie, never stored here
+  var isNat = typeof NATIVE !== 'undefined' && NATIVE;
+  if (isNat && k === '_s') { var nat = typeof window !== 'undefined' ? window.EZ_NATIVE : null, cid = String(CFG.key || '').replace(/^ez_app_/, '');
+    if (v === undefined) return nat && nat.getSession ? nat.getSession(cid) : '';
+    if (v === null) { if (nat && nat.clearSession) nat.clearSession(cid); return null; }
+    if (nat && nat.saveSession) nat.saveSession(cid, String(v)); return null; }
+  if ((HOSTED || isNat) && /^_va[nlr]_/.test(k)) { if (!VAN_SWEPT) { VAN_SWEPT = true; try { Object.keys(localStorage).forEach(function (x) { if (isNat ? /^ez_app_.+_va/i.test(x) : (x.indexOf(CFG.key) === 0 && /^_va[nlr]_/.test(x.slice(CFG.key.length)))) localStorage.removeItem(x); }); } catch (e) {} }
+    if (v === undefined) return VAN_MEM[k] || null; if (v === null) delete VAN_MEM[k]; else VAN_MEM[k] = String(v); return; }
+  try { if (v === undefined) return localStorage.getItem(CFG.key + k); if (v === null) localStorage.removeItem(CFG.key + k); else localStorage.setItem(CFG.key + k, v); } catch (e) { return null; } }
+if (HOSTED || (typeof NATIVE !== 'undefined' && NATIVE)) { store('_van_');   // clears any saved View As lists at startup
+  if (HOSTED) { try { var LK1 = JSON.parse(store('_look') || '{}'); if (LK1 && LK1.first) { delete LK1.first; store('_look', JSON.stringify(LK1)); } } catch (e) {} } }   // and a first name saved before (Kyle, Dec 29)
 // Phones on cell data sometimes drop a request ("Load failed"). Try up to 3 times before showing an error.
 function doorFetch(body, n) {
   n = n || 0;
-  return fetch(CFG.door, { method: 'POST', body: body }).then(function (r) { return r.json(); }).then(function (j) {
+  return fetch(CFG.door, { method: 'POST', body: body, headers: HOSTED ? { 'x-ez-csrf': (document.cookie.match(/(?:^|; )__Host-ez_csrf=([^;]+)/) || [])[1] || '' } : {} }).then(function (r) { return r.json(); }).then(function (j) {
     if (j && j.moved && /^https:\/\/(www\.)?ezeros\.com\//.test(j.moved)) { location.replace(j.moved); throw new Error('The HUB moved.'); }   // the HUB moved to the web app (Bethel move, Dec 19)
     return j; }, function (e) {
     if (n >= 2) throw new Error('Couldn\u2019t reach the HUB. Check your connection and tap Try again.');
@@ -298,14 +339,113 @@ function doorFetch(body, n) {
   });
 }
 function call(action, extra) {
+  if (typeof window !== 'undefined' && window.EZ_NATIVE && window.EZ_NATIVE.isLocked && window.EZ_NATIVE.isLocked()) return Promise.reject(new Error('locked'));
   var body = Object.assign({ action: action, session: store('_s') || '', app: CFG.app }, PARAMS.as ? { as: PARAMS.as } : {}, extra || {});   // app: so HUB emails can link here
   return doorFetch(JSON.stringify(body)).then(function (j) {
-    if (!j.ok && j.auth) { store('_s', null); signIn(); throw new Error('signin'); }
+    if (!j.ok && j.auth) { store('_s', null); if (typeof window !== 'undefined' && window.EZ_NATIVE && window.EZ_NATIVE.onAuthFail) window.EZ_NATIVE.onAuthFail(CHURCH); signIn(); throw new Error('signin'); }
     if (!j.ok) throw new Error(j.error || 'Something went wrong.');
     return j.data;
   });
 }
+window.EZ_CALL = call;
+// Sign out (Kyle's PR 277/289 reviews): at a church address POST /auth/out with the CSRF header ends the session on the
+// church's side and the router clears both cookies; on EzerOS.com the door's signOut ends it. An already-ended session counts
+// as signed out (Kyle, Dec 28).
+var EZ_GONE_NOTE = '';   // a gone church's notice, kept until the signed-out page shows it
+function signOutPage(msg, note) {
+  var card = function (h) { appEl().innerHTML = '<div class="card"><img src="/logo.svg" alt="" style="height:44px;margin-bottom:8px"><h1>Team HUB</h1>' + h + '</div>'; };
+  // EzerOS.com keeps one session per church on this device: sign-out ends every one of them (Kyle, PR 289 Dec 28).
+  var SHARED = ['ez_app_church', 'ez_app_church_name', 'ez_app_master', 'ez_app_list', 'ez_app_pick', 'ez_app_ret', 'ez_app_out'];
+  var mine = function () { if (typeof window !== 'undefined' && window.EZ_NATIVE && window.EZ_NATIVE.listSessions) return window.EZ_NATIVE.listSessions(); var out = []; try { Object.keys(localStorage).forEach(function (k) { var m = /^ez_app_([a-z0-9-]{2,40})_s$/.exec(k); if (m && localStorage.getItem(k)) out.push({ id: m[1], s: localStorage.getItem(k) }); }); } catch (e) {} return out; };
+  // Churches whose session already ended (only _s is removed then) still keep their email and pages: cleared too (Kyle, Dec 29).
+  var leftovers = function () { var live = {}, out = []; mine().forEach(function (c) { live[c.id] = 1; });
+    try { Object.keys(localStorage).forEach(function (k) { if (SHARED.indexOf(k) >= 0) return; var m = /^ez_app_([a-z0-9-]{2,40})_/.exec(k); if (m && !live[m[1]] && out.indexOf(m[1]) < 0) out.push(m[1]); }); } catch (e) {} return out; };
+  var nameOf = function (id) { try { var l = JSON.parse(localStorage.getItem('ez_app_list') || '[]'); for (var i = 0; i < l.length; i++) if (l[i] && l[i].id === id) return l[i].short || l[i].name || id; } catch (e) {} return id; };
+  var forget = function (id) { if (typeof window !== 'undefined' && window.EZ_NATIVE && window.EZ_NATIVE.clearSession) window.EZ_NATIVE.clearSession(id); try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('ez_app_' + id + '_') === 0) localStorage.removeItem(k); }); } catch (e) {} };
+  var shared = function () { try { SHARED.forEach(function (k) { if (k !== 'ez_app_out') localStorage.removeItem(k); }); } catch (e) {}
+    try { sessionStorage.removeItem('ez_tab_church'); } catch (e) {} };
+  var tellTabs = function () { try { localStorage.setItem('ez_app_out', String(Date.now())); } catch (e) {} };   // other open tabs see this
+  // A request that hangs is cancelled after 10 seconds (or ms) and counts as not signed out (Kyle, Dec 29).
+  var within = function (go, ms) { var ac = typeof AbortController === 'function' ? new AbortController() : null, t;
+    return Promise.race([go(ac ? ac.signal : undefined), new Promise(function (ok, no) { t = setTimeout(function () { if (ac) ac.abort(); no(new Error('timeout')); }, ms || 10000); })])
+      .then(function (v) { clearTimeout(t); return v; }, function (e) { clearTimeout(t); throw e; }); };
+  // This phone's push subscription: the server is told while the session still works (signedIn), then the browser drops it.
+  // The three steps share about 6 seconds (find 1.5 s, tell the server 3 s, unsubscribe 1.5 s), so sign-out starts soon;
+  // the server is still told first, and when a subscription is found the page attempts to unsubscribe it after (Kyle, Dec 29).
+  // Answers PUSH_OFF: true when this browser had no subscription or dropped it, false when that isn't known (then messages don't claim it's off).
+  var PUSH_OFF = false;
+  var dropPush = function (sess) { PUSH_OFF = false;
+    if (typeof window !== 'undefined' && window.EZ_NATIVE && window.EZ_NATIVE.unregisterPush) {
+      var targets = HOSTED
+        ? (sess ? [{ door: CFG.door, session: sess, headers: { 'x-ez-csrf': (document.cookie.match(/(?:^|; )__Host-ez_csrf=([^;]+)/) || [])[1] || '' } }] : [])
+        : mine().map(function (c) { return { door: W + '/app/door?church=' + encodeURIComponent(c.id), session: c.s, headers: {} }; });
+      return window.EZ_NATIVE.unregisterPush(targets, CFG.app, within).then(function (ok) { PUSH_OFF = ok !== false; return PUSH_OFF; }).catch(function () { return false; });
+    }
+    if (!('serviceWorker' in navigator)) { PUSH_OFF = true; return Promise.resolve(true); }
+    return within(function () { return navigator.serviceWorker.getRegistration().then(function (reg) { return reg && reg.pushManager ? reg.pushManager.getSubscription() : null; }); }, 1500)
+      .then(function (sub) { if (!sub) { PUSH_OFF = true; return true; }
+        var tell = sess ? within(function (sig) { return fetch(CFG.door, { method: 'POST', signal: sig, headers: HOSTED ? { 'x-ez-csrf': (document.cookie.match(/(?:^|; )__Host-ez_csrf=([^;]+)/) || [])[1] || '' } : {}, body: JSON.stringify({ action: 'pushUnsubscribe', session: sess, app: CFG.app, args: { endpoint: sub.endpoint } }) }); }, 3000).catch(function () {}) : Promise.resolve();
+        return tell.then(function () { return within(function () { return sub.unsubscribe(); }, 1500); }).then(function (done) { PUSH_OFF = done !== false; return PUSH_OFF; }); })
+      .catch(function () { return false; }); };
+  var pushWord = function () { return PUSH_OFF ? 'notifications on this device are off' : 'notifications on this device may still be on'; };
+  var signedIn = HOSTED ? hostedIn() : mine().length > 0;
+  if (!signedIn) { if (typeof window !== 'undefined' && window.EZ_NATIVE && window.EZ_NATIVE.clearAllSessions) window.EZ_NATIVE.clearAllSessions(); if (HOSTED) forget(CHURCH); else { forget(CHURCH); leftovers().forEach(forget); } shared();   // nothing left to end: still clear what this device kept
+    note = note || EZ_GONE_NOTE; EZ_GONE_NOTE = '';
+    var lead = (note ? '<p>' + esc(note) + '</p>' : '') + '<p>You\u2019re signed out.</p>';
+    var tail = '<p><a class="btn" href="' + (HOSTED ? '/auth/start' : location.pathname) + '">Sign In</a></p>';
+    card(lead + tail);
+    var el = appEl(), shown = el.innerHTML, node = el.firstChild;
+    var warn = dropPush('').then(function (ok) {
+      if (ok !== false || appEl() !== el || el.firstChild !== node || el.innerHTML !== shown) return;
+      card(lead + '<p class="err">Notifications on this device may still be on.</p>' + tail);
+    });
+    Promise.all([warn, kvDel('cfg')]);   // this phone's notifications and the service worker's settings too, side by side (Kyle, Dec 29)
+    return; }
+  card((msg ? '<p class="err">' + esc(msg) + '</p>' : '') + '<p>Sign out of the HUB on this device?</p><p><button type="button" class="btn" id="ezout">Sign Out</button> <a href="' + (HOSTED ? '/' : location.pathname) + '" style="margin-left:12px">Cancel</a></p>');
+  document.getElementById('ezout').addEventListener('click', function () {
+    this.disabled = true;
+    var sess = store('_s') || '';
+    // This phone's notifications stop first, while the session still works. Direct fetch (3 s abort, no retry), not call():
+    // a signed-out answer must not send the page to sign-in part way. A failure here doesn't stop sign-out.
+    var unpush = dropPush(sess);
+    var leave = function (note) { tellTabs();
+      return kvDel('cfg').then(function () { if (HOSTED) location.replace('/signout'); else signOutPage('', note); }); };   // the service worker's settings too, before leaving
+    if (HOSTED) {
+      unpush.then(function () { return within(function (sig) { return fetch('/auth/out', { method: 'POST', redirect: 'error', signal: sig, headers: { 'x-ez-csrf': (document.cookie.match(/(?:^|; )__Host-ez_csrf=([^;]+)/) || [])[1] || '' } }).then(function (r) { return r.ok ? r.json() : null; }); }); })
+        .then(function (j) { if (!(j && j.ok === true && j.signedOut === true)) { signOutPage('Sign-out didn\u2019t finish, and ' + pushWord() + '. Please try again in a minute.'); return; }   // only the router's own answer counts
+          forget(CHURCH); shared(); return leave(); })
+        .catch(function () { signOutPage('Couldn\u2019t reach the HUB, and ' + pushWord() + '. Check your connection and try again.'); });
+      return;
+    }
+    // EzerOS.com: every church's own door ends that church's session; ended now or already ended both count. A church that
+    // can no longer answer (removed, ended, not set up: gone: true; a paused one still ends it) is cleared here, and the
+    // person is told its sign-in may still exist on the server until it runs out, even after a retry (Kyle, Dec 29).
+    var list = mine(), left = [], gone = [], done = 0;
+    unpush.then(function () { return Promise.all(list.map(function (c) {
+      return within(function (sig) { return fetch(W + '/app/door?church=' + encodeURIComponent(c.id), { method: 'POST', signal: sig, body: JSON.stringify({ action: 'signOut', session: c.s }) }).then(function (r) { return r.json(); }); })
+        .then(function (j) { if (j && (j.ok === true || j.auth === true)) { forget(c.id); done++; } else if (j && j.gone === true) { forget(c.id); gone.push(c.id); done++; } else left.push(c.id); })
+        .catch(function () { left.push(c.id); }); })); })
+      .then(function () {
+        leftovers().forEach(forget);
+        if (gone.length) EZ_GONE_NOTE = (EZ_GONE_NOTE ? EZ_GONE_NOTE + ' ' : '') + gone.map(nameOf).join(', ') + ' couldn\u2019t be reached any more, so its sign-in may still exist on the server until it runs out.';   // names before the list is cleared; kept for a retry
+        var note = EZ_GONE_NOTE;
+        if (left.length) { if (done) tellTabs();   // tabs of a church that is signed out follow, even if another failed
+          signOutPage('Still signed in to ' + left.map(nameOf).join(', ') + ' (couldn\u2019t reach it). ' + pushWord().charAt(0).toUpperCase() + pushWord().slice(1) + '. Please try again in a minute.' + (note ? ' ' + note : '')); return; }
+        EZ_GONE_NOTE = ''; shared(); return leave(note); });
+  });
+}
+// Other tabs follow a sign-out, and a page brought back by the Back button reloads if a sign-out happened since it was
+// shown or its session is gone. document.open() (each HUB page written into this page) drops listeners, so both are added
+// again beside window.onpopstate each time (Kyle, PR 289 Dec 28-29).
+var EZ_OUT0 = (function () { try { return localStorage.getItem('ez_app_out') || ''; } catch (e) { return ''; } })();
+function ezOutSeen(e) { if (e && e.key === 'ez_app_out' && e.newValue) { if (HOSTED) location.replace('/signout'); else location.reload(); } }
+function ezBackSeen(e) { if (!e || !e.persisted) return; var out = ''; try { out = localStorage.getItem('ez_app_out') || ''; } catch (x) {}
+  if (out !== EZ_OUT0 || !(HOSTED ? hostedIn() : store('_s'))) location.reload(); }
+window.addEventListener('storage', ezOutSeen);
+window.addEventListener('pageshow', ezBackSeen);
+window.EZ_SIGNIN = signIn;
 function signIn(msg) {
+  if (HOSTED) { location.href = '/auth/start' + ezRetQ(location.search); return; }   // login.ezeros.app: Google (code + PKCE) or an emailed code
   var nonce = Math.random().toString(36).slice(2) + Date.now().toString(36);
   store('_n', nonce);
   try { localStorage.setItem('ez_app_ret', location.pathname + ezRetQ(location.search)); localStorage.setItem('ez_app_pick', PRESET ? PRESET.id : ''); } catch (e) {}
@@ -369,11 +509,12 @@ function appLogin(tok, pick) {
     if (!j.ok) { signIn(j.error || 'Sign-in didn\u2019t work. Try again.'); return; }
     var d = j.data;
     if (d.choose) { pickChurch(tok, d.choose, d.email); return; }
-    setChurch(d.church); store('_s', d.session); store('_e', d.email); store('_t', '1');
+    setChurch(d.church); store('_e', d.email); store('_t', '1');
     try { localStorage.setItem('ez_app_list', JSON.stringify(d.churches || [])); } catch (e) {}
     var ret = ''; try { ret = ezSafeRet(localStorage.getItem('ez_app_ret') || ''); localStorage.removeItem('ez_app_ret'); localStorage.removeItem('ez_app_pick'); } catch (e) {}
-    if (ret && ret !== location.pathname + location.search) { location.replace(ret); return; }   // back to the church's link and allowed query
-    show();
+    var goAfter = function () { if (ret && ret !== location.pathname + location.search) { location.replace(ret); return; } show(); };
+    if (typeof window !== 'undefined' && typeof NATIVE !== 'undefined' && NATIVE && window.EZ_NATIVE && window.EZ_NATIVE.saveSession) { window.EZ_NATIVE.saveSession(d.church.id, d.session).then(goAfter); return; }
+    store('_s', d.session); goAfter();
   }).catch(function () { signIn('Couldn\u2019t reach EzerOS. Check your connection and try again.'); });
 }
 // One button per church on Pick Your Church. The church's web address sits under its name, so two copies of the same
@@ -420,13 +561,14 @@ function verifyCode(email, code, church) {
       Array.prototype.forEach.call(appEl().querySelectorAll('button[data-i]'), function (b) { b.onclick = function () { verifyCode(email, d.code, d.choose[+b.dataset.i].id); }; });
       return;
     }
-    setChurch(d.church); store('_s', d.session); store('_e', d.email); store('_t', '1');
+    setChurch(d.church); store('_e', d.email); store('_t', '1');
     try { localStorage.setItem('ez_app_list', JSON.stringify(d.churches || [])); localStorage.removeItem('ez_app_ret'); localStorage.removeItem('ez_app_pick'); } catch (e) {}
-    show();
+    if (typeof window !== 'undefined' && typeof NATIVE !== 'undefined' && NATIVE && window.EZ_NATIVE && window.EZ_NATIVE.saveSession) { window.EZ_NATIVE.saveSession(d.church.id, d.session).then(show); return; }
+    store('_s', d.session); show();
   }).catch(function () { codeScreen(email, 'Couldn’t reach EzerOS. Try again.'); });
 }
 function jwtPayload(t) { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) { return {}; } }
-function fixLinks(html) { return String(html).replace(/(^|["'(=\s])undefined\?/g, function (m, a) { return a + CFG.hub + '?'; }).split(CFG.gdoor).join(CFG.hub).replace(new RegExp('https://script\\.google\\.com/[^"\'\\s]*(?:' + CFG.doorId + '|' + CFG.hubId + ')/exec', 'g'), CFG.hub); }
+function fixLinks(html) { var s = String(html).replace(/(^|["'(=\s])undefined\?/g, function (m, a) { return a + CFG.hub + '?'; }).split(CFG.gdoor).join(CFG.hub).replace(new RegExp('https://script\\.google\\.com/[^"\'\\s]*(?:' + CFG.doorId + '|' + CFG.hubId + ')/exec', 'g'), CFG.hub); return HOSTED ? s.split('https://ezeros.com/app/hub').join(CFG.hub) : s; }
 /** Show a HUB page: the shim goes in first so the page's own scripts find google.script.run. */
 // View as (HUB owner and people they choose): a bar on every page while looking as someone, and the picker.
 // This month's HUB color (same palette as THEME_PALETTE in Code.gs), for pages that don't set --acc.
@@ -435,8 +577,8 @@ function viewAsBar(name) {
   // Pinned to the bottom so it never sits under Ask Ezer and the photo in the top corner. Switch and Exit never reload.
   return '<style>@media print{#ezvab{display:none!important}body{padding-bottom:0!important}}body{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}.arrbar{bottom:calc(122px + env(safe-area-inset-bottom))!important}html.ezm.ezskin #ezvab{bottom:calc(86px + env(safe-area-inset-bottom))!important}html.ezm.ezskin body{padding-bottom:calc(210px + env(safe-area-inset-bottom))!important}html.ezm.ezskin.skconv #ezvab{bottom:calc(10px + env(safe-area-inset-bottom))!important}</style><div id="ezvab" style="position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483600;background:var(--acc,' + monthColor() + ');color:#fff;font:14px -apple-system,\'Open Sans\',sans-serif;padding:8px 8px 8px 14px;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:640px;margin:0 auto">' +
     '<span style="min-width:0;line-height:1.25"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Viewing as ' + esc(name || PARAMS.as) + '</b><span style="font-size:12px;opacity:.9">Look only</span></span><span style="display:flex;gap:6px;flex:none">' +
-    '<button type="button" onclick="ezVA.open()" style="font:inherit;color:#fff;font-weight:700;background:rgba(255,255,255,.2);border:0;border-radius:999px;padding:9px 14px;cursor:pointer">Switch</button>' +
-    '<button type="button" onclick="ezVA.go(\'\')" style="font:inherit;color:#2f3133;font-weight:700;background:#fff;border:0;border-radius:999px;padding:9px 14px;cursor:pointer">Exit</button></span></div>';
+    '<button type="button" data-ezva="open" style="font:inherit;color:#fff;font-weight:700;background:rgba(255,255,255,.2);border:0;border-radius:999px;padding:9px 14px;cursor:pointer">Switch</button>' +
+    '<button type="button" data-ezva="exit" style="font:inherit;color:#2f3133;font-weight:700;background:#fff;border:0;border-radius:999px;padding:9px 14px;cursor:pointer">Exit</button></span></div>';
 }
 // View as: the picker opens at once from the saved list (refreshed quietly), and choosing someone stays on the same page.
 function vaInitials(n) { return String(n || '').replace(/^(Pastor|Pr\.?|Rev\.?|Dr\.?)\s+/i, '').split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(); }
@@ -511,7 +653,7 @@ var TIPS = ['Tap Arrange on your home page to make any tile Square, Slim or Larg
   'Tap the 🔔 on a project board to follow it.', 'Pull down at the top of any page to refresh it.', 'Hourly staff: My Hours is at the bottom of your time clock card.'];
 function lookSave(html) { try {
   var dark = /<!--ezsig:[^:>]*:dark:/.test(html), acc = (/<!--ezacc:(#[0-9a-f]{6})-->/i.exec(html) || [])[1], first = (typeof PARAMS !== 'undefined' && PARAMS.as) ? '' : ((/"hub":"[^"\\]*","first":"([^"\\]{1,30})"/.exec(html) || /"years":\[[^\]]*\],"first":"([^"\\]{1,30})"/.exec(html) || [])[1]);   // your own name only (Gage, Dec 14: a team list's first name, or View As, showed someone else's)
-  var L = JSON.parse(store('_look') || '{}'); if (/<!--ezsig:/.test(html)) { L.dark = dark; L.skin = /id="ezskincss"/.test(html); } if (acc) L.acc = acc; if (first) L.first = first; store('_look', JSON.stringify(L)); } catch (e) {} }
+  var L = JSON.parse(store('_look') || '{}'); if (/<!--ezsig:/.test(html)) { L.dark = dark; L.skin = /id="ezskincss"/.test(html); } if (acc) L.acc = acc; if (first && !HOSTED) L.first = first; if (HOSTED) delete L.first; store('_look', JSON.stringify(L)); } catch (e) {} }
 // Learn while you wait (Gage, Dec 14): leadership quotes, current numbers with their source, Scripture and a question.
 // Shows only on slower loads (after 0.6 s), never repeats until all have been seen, tap for the next one.
 // Numbers are checked yearly; each one carries its source and year.
@@ -586,8 +728,9 @@ function skinLoader(page, L) {
   var i = Math.floor(Math.random() * TIPS.length);
   appEl().innerHTML = css + '<div id="ezsl" class="' + (desk ? 'dk' : '') + '" role="status" aria-label="Loading ' + esc(title) + '"><div class="pr"><i></i></div><div class="in"><div class="top"><span class="ez" aria-label="Ask Ezer"><svg viewBox="78 70 176 132" width="26" height="20" aria-hidden="true"><path fill="currentColor" d="M233 158 L134 158 C118 158 110 144 104 122 C98 108 80 112 84 128 C88 162 110 194 160 196 C196 198 224 194 233 190 A16 16 0 0 0 233 158 Z"/><path fill="currentColor" d="M142.2890625 148.0H190.7109375V134.5H158.8359375V119.3125H188.2265625V106.09375H158.8359375V91.65625H190.7578125V78.15625H142.2890625Z"/></svg></span><span class="me"></span></div>' +
     '<div class="k">' + esc(CFG.church) + ' · Team HUB</div><h1>' + esc(title) + '</h1>' + body + '<div class="tip" id="ldtip">' + esc(TIPS[i]) + '</div>' +
-    '<div id="ldslow" style="display:none;text-align:center;margin-top:14px;font-size:13px;opacity:.8">Taking longer than usual · <a href="" onclick="location.reload();return false" style="color:' + a + '">Try again</a></div></div>' +
+    '<div id="ldslow" style="display:none;text-align:center;margin-top:14px;font-size:13px;opacity:.8">Taking longer than usual · <a href="" id="ldretry" style="color:' + a + '">Try again</a></div></div>' +
     '<div class="nav">' + tabs.map(function (t) { return '<span class="' + (t[0] === cur ? 'on' : '') + '">' + (t[2] || '<b></b>') + esc(t[1]) + '</span>'; }).join('') + '</div></div>';
+  var rt = document.getElementById('ldretry'); if (rt) rt.addEventListener('click', function (e) { e.preventDefault(); location.reload(); });
   var tip = document.getElementById('ldtip'); if (tip) tip.onclick = function () { i = (i + 1) % TIPS.length; tip.textContent = TIPS[i]; };
   setTimeout(function () { var s = document.getElementById('ldslow'); if (s) s.style.display = 'block'; }, 8000);
   var box = document.querySelector('#ezsl .in'), learnShow = function (keep) { if (!box || !box.isConnected || box.querySelector('.lc')) return;   // still loading: something worth reading
@@ -624,8 +767,9 @@ function loader(page) {
   else h += '<div class="sk g"><div class="ln" style="width:45%;height:18px;margin:0"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:60%"></div></div><div class="sk g" style="height:110px"></div><div class="sk g" style="height:80px"></div>';
   var i = Math.floor(Math.random() * TIPS.length);
   h += '<div class="ldtip" id="ldtip" role="button" tabindex="0"><small>DID YOU KNOW?</small><p id="ldtt">' + esc(TIPS[i]) + '</p><div class="n"><span id="ldtc">' + (i + 1) + ' of ' + TIPS.length + '</span><span>Tap for another →</span></div></div>' +
-    '<div class="ldpg"><i></i></div><div class="ldslow" id="ldslow">Still working… <button onclick="location.reload()">Try again</button></div><div style="text-align:center;font-size:12px;opacity:.55;margin-top:18px">Team HUB · an EzerOS app</div></div>';
+    '<div class="ldpg"><i></i></div><div class="ldslow" id="ldslow">Still working… <button type="button" id="ldretry">Try again</button></div><div style="text-align:center;font-size:12px;opacity:.55;margin-top:18px">Team HUB · an EzerOS app</div></div>';
   appEl().innerHTML = h;
+  var rt = document.getElementById('ldretry'); if (rt) rt.addEventListener('click', function () { location.reload(); });
   var next = function () { var t = document.getElementById('ldtt'); if (!t) return false; i = (i + 1) % TIPS.length; t.textContent = TIPS[i]; document.getElementById('ldtc').textContent = (i + 1) + ' of ' + TIPS.length; return true; };
   var tipEl = document.getElementById('ldtip'); if (tipEl) tipEl.onclick = next;
   var tick = setInterval(function () { if (!next()) clearInterval(tick); }, 6000);
@@ -636,7 +780,7 @@ function learnGo() { if (LEARN_PAUSED) return; var h = LEARN_PEND; LEARN_PEND = 
 // The page shows right away in the phone's own font and switches when the HUB's fonts arrive (Dec 29). The browser used to
 // hold a whole page blank until Google's font list answered, after the loading screen was already gone: an empty screen on
 // a slow signal. No quotes in what it adds: some pages keep a <link> inside a script's text.
-var fontsLater = function (h) { return h.replace(/<link\b(?=[^>]*\bhref=\\?["']https:\/\/(?:fonts\.googleapis\.com|cdn\.jsdelivr\.net)\/)(?=[^>]*\brel=\\?["']stylesheet)(?![^>]*\bmedia=)/gi, '<link media=print onload=this.media=/all/.source'); };
+var fontsLater = function (h) { return h.replace(/<link\b(?=[^>]*\bhref=\\?["']https:\/\/(?:fonts\.googleapis\.com|cdn\.jsdelivr\.net)\/)(?=[^>]*\brel=\\?["']stylesheet)(?![^>]*\bmedia=)/gi, '<link data-ezfont media=print'); };
 function render(html) {
   if ((LEARN_HOLD > Date.now() || LEARN_PAUSED) && document.getElementById('ezsl')) {   // a card is up: let it be read, up to 4 s, tap to go now
     var first = LEARN_PEND == null; LEARN_PEND = html; if (!first) return;
@@ -646,15 +790,16 @@ function render(html) {
     LEARN_T = setTimeout(learnGo, Math.max(0, left)); return;
   }
   html = fontsLater(fixLinks(html)); lookSave(html);
-  var c = Object.assign({}, CFG, { pages: JSON.parse(store('_pages') || '["home"]'), params: PARAMS, retQ: ezRetQ(location.search) });
+  var c = Object.assign({}, CFG, { pages: JSON.parse(store('_pages') || '["home"]'), params: PARAMS, nonce: CSP_NONCE, retQ: ezRetQ(location.search) });
   var tags = ['<meta name="apple-mobile-web-app-capable" content="yes">', '<meta name="mobile-web-app-capable" content="yes">', '<meta name="apple-mobile-web-app-title" content="Team HUB">',
     '<link rel="manifest" href="/bethelchurch.webmanifest">', '<link rel="apple-touch-icon" href="/bethelchurch-icon-180.png">', '<link rel="icon" type="image/png" href="/bethelchurch-icon-192.png">'].join('');
-  var shim = tags + '<script>(' + ezShim.toString() + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ');<\/script>';
+  var nAttr = CSP_NONCE ? ' nonce="' + CSP_NONCE + '"' : '';
+  var shim = tags + '<script' + nAttr + '>(' + ezShim.toString() + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ');<\/script>';
   html = html.replace(/(<iframe\b[^>]*?)\ssrc="([^"]*)"/g, function (m, a, u) { return u.replace(/&amp;/g, '&').indexOf(CFG.hub) === 0 ? a + ' data-ezsrc="' + u + '"' : m; });
   html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (m) { return m + shim; }) : shim + html;
   if (PARAMS.as) html = /<body[^>]*>/i.test(html) ? html.replace(/<body[^>]*>/i, function (m) { return m + viewAsBar(VA_NAME); }) : viewAsBar(VA_NAME) + html;
   document.open(); document.write(html); document.close();
-  window.onpopstate = vaPop;
+  window.onpopstate = vaPop; window.addEventListener('storage', ezOutSeen); window.addEventListener('pageshow', ezBackSeen);
 }
 // Which HUB page this address shows: EzerOS.com/<church>-app.html?page=reimb&tab=trip (no page = home).
 var PARAMS = parseParams();
@@ -674,33 +819,44 @@ function ezKeepTop(k, v) { try { (function () {
   ezKeep(localStorage, CFG.key, k, v); })(); } catch (e) {} }
 function homeKey() { return '_pg_' + (store('_e') || '') + '_' + JSON.stringify(PARAMS); }
 function show() {
+  if (typeof window !== 'undefined' && window.EZ_NATIVE && window.EZ_NATIVE.isLocked && window.EZ_NATIVE.isLocked()) { window.EZ_NATIVE.whenUnlocked().then(function () { if (store('_s')) show(); }); return; }
   // Pages not in the app yet open the Google version. Ask the HUB rather than trusting the saved list, so a page
   // that was just moved opens in the app right away.
   function toGoogle() { appEl().innerHTML = '<div class="card"><p>This page isn\u2019t on the new EzerOS app yet.</p><p><a class="btn" href="' + CFG.app + '">Back to Home</a></p></div>'; return; var q = location.search.replace(/([?&])v=[^&]*&?/, '$1').replace(/[?&]$/, ''); location.replace(CFG.hub + q); }
   // Pages that refresh themselves (home, and the fast pages) open from the kept copy. Others open from it too but are
   // swapped for the fresh page when it arrives; pages where people edit settings always load fresh.
   var SELF = ['home', 'board', 'budget', 'reimb'], NOKEEP = ['settings', 'staff', 'look', 'passwords', 'packet', 'decide', 'rampsetup', 'tools', 'toolsetup'];   // Passwords always opens fresh: a kept copy was swapped mid-tap (Dec 20); packet: a private PDF is never kept on the phone; decide: always today's status; look: Light/Dark reload never flashes a kept copy
-  var saved = NOKEEP.indexOf(PAGE) < 0 ? store(homeKey()) : null;
+  var saved = NOKEEP.indexOf(PAGE) < 0 && !HOSTED && !NATIVE ? store(homeKey()) : null;   // hosted/native: no saved copies on device
   // a page kept from the retired Classic look is never shown (issue 883)
   if (saved && saved.indexOf('id="ezskincss"') < 0) saved = null;
   if (saved) render(saved); else loader(PAGE);
-  call('page', { args: { page: PAGE, params: PARAMS } }).then(function (d) {
+  call('page', Object.assign({ args: { page: PAGE, params: PARAMS } }, HOSTED && CSP_NONCE ? { nonce: CSP_NONCE } : {})).then(function (d) {
     if (d.pages) store('_pages', JSON.stringify(d.pages));
     if (d.tester) store('_t', '1');
     if (PARAMS.as && d.me && !VA_NAME) { VA_NAME = d.me.name; store('_van_' + PARAMS.as, VA_NAME); }
     var html = fixLinks(d.html);
     // the kept copy always asks for today's data when it opens (pages refresh themselves when they were a saved copy)
     var keep = html.replace('"cached":false', '"cached":true');
-    if (NOKEEP.indexOf(PAGE) < 0) ezKeepTop(CFG.key + homeKey(), keep);
+    if (NOKEEP.indexOf(PAGE) < 0 && !HOSTED && !NATIVE) ezKeepTop(CFG.key + homeKey(), keep);
     // A kept copy made with another look (dark/light, font) or an older EzerOS is swapped for the fresh page right away.
     var sig = function (h) { h = String(h || ''); return (h.match(/<!--ezsig:[^>]*-->/) || [''])[0] + (h.indexOf('id="ezskincss"') >= 0 ? ':new' : ':classic') + ((h.match(/"home":(null|\{[^}]*\})/) || [''])[0]); };   // and a new Home order (Arrange Home) redraws too   // a switch between the New Look and Classic redraws too (Dec 14)
     if (!saved || (SELF.indexOf(PAGE) < 0 && keep !== saved) || sig(keep) !== sig(saved)) render(html);
     if (PAGE === 'home' && !PARAMS.as) setTimeout(pushSetup, 2500);
     if (PARAMS.viewas && !PARAMS.as) setTimeout(viewAsPicker, 300);
-  }).catch(function (e) { if (/not in the app/.test(e.message)) { toGoogle(); return; } if (e.message !== 'signin' && !saved) appEl().innerHTML = '<div class="card"><p class="err">' + esc(e.message) + '</p><p><button onclick="location.reload()" style="border:0;background:#E97B5F;color:#fff;font-weight:700;border-radius:12px;padding:12px 22px;font-size:16px">Try again</button></p></div>'; });
+  }).catch(function (e) { if (/not in the app/.test(e.message)) { toGoogle(); return; } if (e.message !== 'signin' && !saved) { appEl().innerHTML = '<div class="card"><p class="err">' + esc(e.message) + '</p><p><button type="button" id="ezretry" style="border:0;background:#E97B5F;color:#fff;font-weight:700;border-radius:12px;padding:12px 22px;font-size:16px">Try again</button></p></div>'; var rb = document.getElementById('ezretry'); if (rb) rb.addEventListener('click', function () { location.reload(); }); } });
 }
 // ── Notifications and the number on the icon (ezeros-sw.js + Push.gs) ──
 // iPhone allows them only for the app saved to the home screen, and asks once, after a tap.
+function kvDel(k) {
+  return new Promise(function (done) {
+    try { var r = indexedDB.open('ezeros', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
+      r.onsuccess = function () { try { var t = r.result.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = t.onerror = t.onabort = function () { done(); }; } catch (e) { done(); } };
+      r.onerror = function () { done(); };
+    } catch (e) { done(); }
+    setTimeout(done, 1500);
+  });
+}
 function kvPut(k, v) {
   try { var r = indexedDB.open('ezeros', 1);
     r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
@@ -738,6 +894,7 @@ function pushBar() {
 }
 function alertBar(t) { var d = document.createElement('div'); d.textContent = t; d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483646;background:#2f3133;color:#fff;border-radius:14px;padding:12px 14px;font:15px -apple-system,sans-serif;max-width:520px;margin:0 auto'; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 5000); }
 function pushSetup() {
+  if (window.EZ_NATIVE) { window.EZ_NATIVE.pushSetup(); return; }   // the phone app: its own alerts (native.js, mobile/)
   return;   // phase 2 (notifications come with email and jobs)
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !window.Notification) return;
   var standalone = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
@@ -756,7 +913,7 @@ function pushSetup() {
 function start() {
   // Kyle, Dec 17: the EzerOS Console (its workers.dev address until ezeros.com's DNS is on Cloudflare, then console.ezeros.com) opens this tab with ?ezopen=1 and hands over an EzerOS admin
   // session by postMessage (never in the address). Only that exact site, only the tab that opened us, only once.
-  if (/[?&]ezopen=1(&|$)/.test(location.search)) {
+  if (!HOSTED && !NATIVE && /[?&]ezopen=1(&|$)/.test(location.search)) {   // never at a church address or phone app shell
     history.replaceState(null, '', location.pathname);
     var CONS = ['https://console.ezeros.com', 'https://ezeros-console.gage-c0c.workers.dev'], op = window.opener, got = false;
     if (op) {
@@ -771,30 +928,38 @@ function start() {
       return;
     }
   }
+  // At a church address or inside the phone app shell, nothing of the HUB's pages or View As caches is kept on the device: clear any copies left from before.
+  if (HOSTED || NATIVE) { try { Object.keys(localStorage).forEach(function (k) { if (/_pg_|_fr_|_copies$/.test(k) || (NATIVE && (/^ez_app_.+_va/i.test(k) || /^ez_app_.+_s$/.test(k)))) localStorage.removeItem(k); }); } catch (e) {} }
   // Saved copies made during the 8:15–8:50 link slip on Dec 7 point their cards nowhere: drop them so they're fetched fresh.
-  try { Object.keys(localStorage).forEach(function (k) { if (/_pg_|_fr_/.test(k) && /undefined\?|\bDate2\b/.test(String(localStorage.getItem(k) || ''))) localStorage.removeItem(k); }); } catch (e) {}   // and copies saved during the Dec 20 .490 release (Date2), which broke on phones
-  var m = /[#&]id_token=([^&]+)/.exec(location.hash);
+  try { Object.keys(localStorage).forEach(function (k) { if (/_pg_|_fr_/.test(k) && /undefined\?|\bDate2\b/.test(String(localStorage.getItem(k) || ''))) localStorage.removeItem(k); }); } catch (e) {}   // and copies saved during the Dec 20 .490 release (Date2)
+  var m = HOSTED ? null : /[#&]id_token=([^&]+)/.exec(location.hash);
   if (m) {
     var tok = decodeURIComponent(m[1]); history.replaceState(null, '', location.pathname);
     if (jwtPayload(tok).nonce !== store('_n')) { signIn(); return; }
     appLogin(tok, (function () { try { return localStorage.getItem('ez_app_pick') || ''; } catch (e) { return ''; } })());
     return;
   }
-  if (!CHURCH || !store('_s')) { signIn(); return; }
+  if (HOSTED && location.pathname === '/signout') { signOutPage(); return; }
+  if (!HOSTED && PARAMS.signout !== undefined) { signOutPage(); return; }   // EzerOS.com: the Sign Out tile (Kyle, PR 289)
+  var natMsg = '';
+  if (NATIVE) { try { natMsg = sessionStorage.getItem('ez_native_msg') || ''; if (natMsg) sessionStorage.removeItem('ez_native_msg'); } catch (e) {} }
+  if (!CHURCH && NATIVE && window.EZ_NATIVE && window.EZ_NATIVE.firstChurch) { var fc = window.EZ_NATIVE.firstChurch(); if (fc) setChurch({ id: fc, name: fc }); }
+  var hasNativeLocked = !!(NATIVE && window.EZ_NATIVE && window.EZ_NATIVE.isLocked && window.EZ_NATIVE.isLocked() && window.EZ_NATIVE.hasSession && window.EZ_NATIVE.hasSession(CHURCH));
+  if (!CHURCH || (!store('_s') && !hasNativeLocked)) { signIn(natMsg); return; }
   // (Dec 10) A phone that signed in before the church moved everyone to the app kept '_t' = '0' and was sent to the Google
   // HUB for up to 30 days. Each page answer now says whether this person uses the app; only that sends them to Google.
-  if (!store('_e')) { var p = (store('_s') || '').split('.')[0]; try { store('_e', atob(p.replace(/-/g, '+').replace(/_/g, '/')).split('|')[0]); } catch (e) {} }
+  if (!HOSTED && !store('_e')) { var p = (store('_s') || '').split('.')[0]; try { store('_e', atob(p.replace(/-/g, '+').replace(/_/g, '/')).split('|')[0]); } catch (e) {} }
   show();
 }
 // Start once this page has finished loading: writing the HUB page while this page is still being read would add it
 // below this page instead of replacing it.
 // Only once: writing the HUB page reuses this same document, which fires its "loaded" event again.
 var started = false;
-function startOnce() { if (started) return; started = true; setTimeout(start, 0); }
+function startOnce() { if (started) return; started = true; var go = function () { setTimeout(start, 0); }; if (NATIVE && window.EZ_NATIVE && window.EZ_NATIVE.ready) window.EZ_NATIVE.ready().then(go, go); else go(); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startOnce, { once: true }); else startOnce();
 })();
 </script>
-<script>/* EzerOS master admin (Console > Open as EzerOS admin): a bar on top while signed in that way; Exit ends it. The page
+<script data-ez-app>/* EzerOS master admin (Console > Open as EzerOS admin): a bar on top while signed in that way; Exit ends it. The page
    rewrites itself as it loads, so the bar puts itself back each second. */
 (function(){try{var c=ezTab.id,n=ezTab.name||c;if(!c||(!localStorage.getItem('ez_app_'+c+'_m')&&localStorage.getItem('ez_app_master')!==c))return;
 function put(){if(!document.body||document.getElementById('ezMasterBar'))return;var b=document.createElement('div');b.id='ezMasterBar';

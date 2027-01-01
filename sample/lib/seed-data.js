@@ -35,7 +35,7 @@ export function seedSample(church, now) {
 
   // Chat: a few channels and messages
   as('sam', hub => { try { const h = hub.chatHome(); const ch = n => (h.channels.find(c => new RegExp(n, 'i').test(c.name)) || {}).id;
-    const all = ch('all-staff|all staff'); if (all) {
+    const all = ch('all-staff|all staff|^central$'); if (all) {
       as('dana', x => x.chatSend(all, 'Morning, team! Christmas Eve volunteer schedule is posted in Projects.'));
       as('tom', x => x.chatSend(all, 'Heads up: the parking lot gets restriped Thursday after lunch.'));
       as('priya', x => x.chatSend(all, 'Lobby slides are ready for review. Link is in Comms Requests.'));

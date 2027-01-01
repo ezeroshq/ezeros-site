@@ -68,7 +68,7 @@ details[open] .plus{transform:rotate(45deg)}
 // Founder spots and welcome banner come from founders.json (see docs/founder-welcome.md).
 fetch('/founders.json', { cache: 'no-store' }).then(r => r.json()).then(f => {
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const p = (f.partners || []).filter(x => x && x.name), left = Math.max(0, (f.spots || 5) - p.length);
+  const p = (f.partners || []).filter(x => x && x.name), left = Number.isInteger(f.left) ? f.left : Math.max(0, (f.spots || 5) - p.length);
   const word = ['no', 'one', 'two', 'three', 'four', 'five'][left] || left;
   const sb=document.getElementById('spotsBadge'); if(sb) sb.textContent = left ? left + ' OF ' + f.spots + ' FOUNDER SPOTS LEFT · ' + (f.deadline ? 'APPLY BY ' + String(f.deadline).toUpperCase() : 'APPLY NOW') : 'FOUNDER SPOTS ARE FULL · JOIN THE WAITLIST';
   const sl=document.getElementById('spotsLine'); if(sl) sl.textContent = 'FOUNDER CHURCH PROGRAM · ' + (left ? left + ' OF ' + f.spots + ' SPOTS LEFT' : 'FULL') + ' · ' + (f.deadline ? 'APPLY BY ' + String(f.deadline).toUpperCase() : 'APPLY NOW');

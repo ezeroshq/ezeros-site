@@ -42,7 +42,7 @@ details[open] .plus{transform:rotate(45deg)}
 </section><section id="founding" style="max-width:1180px;margin:0 auto;padding:48px 24px">
 <div style="background:#2a6db0;color:#fff;border-radius:26px;padding:48px 40px;display:flex;flex-wrap:wrap;gap:36px;align-items:center">
 <div style="flex:1 1 460px;display:flex;flex-direction:column;gap:14px">
-<span id="spotsLine" style="font:700 15px 'Plus Jakarta Sans',sans-serif;letter-spacing:.8px">FOUNDER CHURCH PROGRAM · 5 SPOTS · APPLY NOW</span>
+<span id="spotsLine" style="font:700 15px 'Plus Jakarta Sans',sans-serif;letter-spacing:.8px">FOUNDER CHURCH PROGRAM · 1 OF 5 SPOTS LEFT · APPLY NOW</span>
 <p id="partners" hidden style="margin:0;font-size:16px;background:rgba(255,255,255,.14);border-radius:12px;padding:10px 14px"></p>
 <h2 style="font-size:clamp(32px,4vw,48px)">Free for life, for helping us build it</h2>
 <p style="font-size:18px">Five founder churches get Team HUB free for life: the full build with no setup fee, every add-on, and no monthly bill, ever. It’s our thank-you for helping us build it. In return, you use it with your staff and tell us honestly what works and what doesn't.</p>
@@ -80,7 +80,7 @@ details[open] .plus{transform:rotate(45deg)}
 // Founder spots and welcome banner come from founders.json (see docs/founder-welcome.md).
 fetch('/founders.json', { cache: 'no-store' }).then(r => r.json()).then(f => {
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const p = (f.partners || []).filter(x => x && x.name), left = Math.max(0, (f.spots || 5) - p.length);
+  const p = (f.partners || []).filter(x => x && x.name), left = Number.isInteger(f.left) ? f.left : Math.max(0, (f.spots || 5) - p.length);
   const word = ['no', 'one', 'two', 'three', 'four', 'five'][left] || left;
   const sb=document.getElementById('spotsBadge'); if(sb) sb.textContent = left ? left + ' OF ' + f.spots + ' FOUNDER SPOTS LEFT · ' + (f.deadline ? 'APPLY BY ' + String(f.deadline).toUpperCase() : 'APPLY NOW') : 'FOUNDER SPOTS ARE FULL · JOIN THE WAITLIST';
   const sl=document.getElementById('spotsLine'); if(sl) sl.textContent = 'FOUNDER CHURCH PROGRAM · ' + (left ? left + ' OF ' + f.spots + ' SPOTS LEFT' : 'FULL') + ' · ' + (f.deadline ? 'APPLY BY ' + String(f.deadline).toUpperCase() : 'APPLY NOW');

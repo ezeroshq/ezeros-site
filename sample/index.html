@@ -51,7 +51,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
 } catch (e) {} })();
 </script>
 <script>window.EZREADY = new Promise(function (ok) { window.EZREADY_OK = ok; });</script>
-<script type="module" src="lib/boot.js?v=2027.01.01.1010"></script>
+<script type="module" src="lib/boot.js?v=2027.01.01.1017"></script>
 <div id="app"></div>
 <script>window.EZBANNER = function () {   // the sample's bar, drawn again after every page: "See it as" uses the HUB's own View as
   if (document.getElementById('ezsample')) return;
@@ -69,7 +69,7 @@ try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; 
     a.style.cssText = 'padding:5px 10px;border-radius:11px;text-decoration:none;color:' + (on ? '#fff;background:#016e8f' : '#ecebe8;background:rgba(255,255,255,.1)');
     d.querySelector('div').appendChild(a);
   });
-  var NEWS = [["AIM - Goals","One clear goal a month for everyone on staff","?page=aim"],["Growth & Opportunities","Reviews that show what’s going well and what’s next","?page=reviews&p=LASTQ"],["My Growth","What a staff member sees when it’s shared","?page=myreview&as=luis@cedarhill.church"],["Time Study","See where the team’s hours really go","?page=timestudy"],["Time Clock Work Areas","Hourly staff say what each shift went to","?page=hours"],["Campuses","A second sample: one church, three locations","/sample-campuses/?page=campuses"],["Settings By Topic","Every switch in one place, no coding","?page=settings"]], n = new Date(), q = Math.floor(n.getMonth() / 3), lastq = q ? n.getFullYear() + '-Q' + q : (n.getFullYear() - 1) + '-Q4';
+  var NEWS = [["AIM - Goals","Clear goals for everyone on staff, from a few weeks to a year","?page=aim"],["Growth & Opportunities","Reviews that show what’s going well and what’s next","?page=reviews&p=LASTQ"],["My Growth","What a staff member sees when it’s shared","?page=myreview&as=luis@cedarhill.church"],["Time Study","See where the team’s hours really go","?page=timestudy"],["Time Clock Work Areas","Hourly staff say what each shift went to","?page=hours"],["Campuses","A second sample: one church, three locations","/sample-campuses/?page=campuses"],["Settings By Topic","Every switch in one place, no coding","?page=settings"]], n = new Date(), q = Math.floor(n.getMonth() / 3), lastq = q ? n.getFullYear() + '-Q' + q : (n.getFullYear() - 1) + '-Q4';
   var nb = document.createElement('button'); nb.type = 'button'; nb.textContent = 'What’s New'; nb.style.cssText = 'padding:7px 11px;border:0;border-radius:11px;background:#f5b544;color:#1b1d1f;font:700 12.5px Lexend,Arial,sans-serif;cursor:pointer;margin-right:4px';
   nb.onclick = function () { var o = document.createElement('div'); o.id = 'eznews'; o.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center'; o.onclick = function (e) { if (e.target === o) o.remove(); };
     o.innerHTML = '<div role="dialog" aria-label="What’s new" style="width:100%;max-width:460px;max-height:86vh;overflow:auto;box-sizing:border-box;background:#1b1d1f;color:#ecebe8;border-radius:22px 22px 0 0;padding:20px 16px 24px;font:400 15px Lexend,Arial,sans-serif;text-align:left"><div style="display:flex;justify-content:space-between;align-items:center;margin:0 4px 12px"><b style="font-size:20px">What’s New</b><button type="button" aria-label="Close" style="border:0;background:#2c2f32;color:#ecebe8;border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer">✕</button></div></div>';

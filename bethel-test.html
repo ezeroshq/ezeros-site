@@ -348,6 +348,7 @@ function signIn(msg) {
   var u = 'https://accounts.google.com/o/oauth2/v2/auth?' + ['client_id=' + encodeURIComponent(CFG.clientId),
     'redirect_uri=' + encodeURIComponent(CFG.app), 'response_type=id_token', 'scope=' + encodeURIComponent('openid email profile'),
     'nonce=' + nonce, 'hd=' + encodeURIComponent(CFG.domain), 'prompt=select_account'].join('&');
+  if (document.documentElement && document.documentElement.getAttribute('data-skpage')) { var a = document.getElementById('app'); if (a) a.removeAttribute('id'); }
   appEl().innerHTML = '<div class="card"><h1>' + esc(CFG.church) + ' Team HUB</h1><p style="margin:-4px 0 12px;font-size:13px;opacity:.65">An EzerOS app</p>' + (msg ? '<p class="err">' + esc(msg) + '</p>' : '') +
     '<p>Staff: sign in with your ' + esc(CFG.domain) + ' Google account. Ministry leaders and anyone else: get a code by email. You stay signed in for 30 days.</p>' +
     '<a class="btn" href="' + u + '"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.2 5.6c4.2-3.9 7.1-9.6 7.1-17z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2 1.4-4.7 2.3-8.7 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Sign in with Google</a>' +
@@ -651,7 +652,7 @@ function show() {
     if (!saved || (SELF.indexOf(PAGE) < 0 && keep !== saved) || sig(keep) !== sig(saved)) render(html);
     if (PAGE === 'home' && !PARAMS.as) setTimeout(pushSetup, 2500);
     if (PARAMS.viewas && !PARAMS.as) setTimeout(viewAsPicker, 300);
-  }).catch(function (e) { if (/not in the app/.test(e.message)) { toGoogle(); return; } if (e.message !== 'signin' && !saved) { appEl().innerHTML = '<div class="card"><p class="err">' + esc(e.message) + '</p><p><button type="button" id="ezretry" style="border:0;background:#E97B5F;color:#fff;font-weight:700;border-radius:12px;padding:12px 22px;font-size:16px">Try again</button></p></div>'; var rb = document.getElementById('ezretry'); if (rb) rb.addEventListener('click', function () { location.reload(); }); } });
+  }).catch(function (e) { if (/not in the app/.test(e.message)) { toGoogle(); return; } if (e.message !== 'signin' && !saved) { if (document.documentElement && document.documentElement.getAttribute('data-skpage')) { var a = document.getElementById('app'); if (a) a.removeAttribute('id'); } appEl().innerHTML = '<div class="card"><p class="err">' + esc(e.message) + '</p><p><button type="button" id="ezretry" style="border:0;background:#E97B5F;color:#fff;font-weight:700;border-radius:12px;padding:12px 22px;font-size:16px">Try again</button></p></div>'; var rb = document.getElementById('ezretry'); if (rb) rb.addEventListener('click', function () { location.reload(); }); } });
 }
 // ── Notifications and the number on the icon (ezeros-sw.js + Push.gs) ──
 // iPhone allows them only for the app saved to the home screen, and asks once, after a tap.
